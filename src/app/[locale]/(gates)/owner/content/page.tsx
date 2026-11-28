@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnitsImport } from "@/features/units/components/units-import";
 import { AiCheck } from "@/features/units/components/ai-check";
+import { MakeRecordings } from "@/features/units/components/make-recordings";
 import { WordPictures } from "@/features/units/components/word-pictures";
 import { aiPictures } from "@/lib/ai";
 import { ContentSync } from "@/features/content/components/content-sync";
@@ -14,6 +15,7 @@ import { serverEnv } from "@/lib/env";
 import { formatDateTime } from "@/lib/i18n-names";
 import { googleConnection } from "@/lib/storage/secret";
 import { createClient } from "@/lib/supabase/server";
+import { ttsReady } from "@/lib/tts";
 
 // Importing a few hundred unit files from Drive takes longer than the default limit.
 export const maxDuration = 60;
@@ -78,6 +80,7 @@ export default async function ContentPage({ params }: PageProps<"/[locale]/owner
           {ready && !actor.viewAs && <UnitsImport />}
           {!actor.viewAs && <AiCheck />}
           {ready && !actor.viewAs && aiPictures() && <WordPictures />}
+          {ready && !actor.viewAs && ttsReady() && <MakeRecordings />}
         </CardContent>
       </Card>
       <div className="grid gap-4 md:grid-cols-2">

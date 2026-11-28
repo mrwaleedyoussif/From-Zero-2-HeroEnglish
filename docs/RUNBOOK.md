@@ -124,6 +124,17 @@ Off until you turn it on.
    keep their data. Adults only (they confirm they are 18 or older). Each learner is also listed under
    Owner → Users in the school **General learners**, where any account can be switched off.
 
+## 6c. Recorded voices for course units (ElevenLabs) — optional
+
+Without this the units use the device's own voice. With it, Owner → Content shows "Recorded voices".
+
+1. In ElevenLabs: profile → API keys → create a key (text to speech access is enough).
+2. In Vercel → Settings → Environment Variables (Production) add `TTS_PROVIDER` = `elevenlabs` and `ELEVENLABS_API_KEY` = the key, then redeploy. Never send the key by chat or email.
+3. Owner → Content → "Count what is still to record", type a credit limit, "Start recording". It can be stopped and carries on later; nothing is recorded twice. Files go to Drive `02_Media/audio/units`.
+4. Another account: replace `ELEVENLABS_API_KEY` in Vercel and redeploy.
+
+Optional: `TTS_MODEL` (default `eleven_v4`; use `eleven_v3` if the service refuses it), `TTS_VOICES_FEMALE` / `TTS_VOICES_MALE` (voice ids, comma separated). To replace one recording, delete its file in Drive, press "Import units", then record again.
+
 ## 7. Check that it works (smoke test)
 
 From a computer with the code:

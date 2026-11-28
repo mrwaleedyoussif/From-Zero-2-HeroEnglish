@@ -164,7 +164,12 @@
     "aiOff": "AI feedback is switched off.",
     "aiFailed": "The AI reader did not answer. Wait a minute and try again.",
     "messageNobody": "Choose who to send the message to.",
-    "messageTooMany": "You have sent many messages this hour. Please wait a little."
+    "messageTooMany": "You have sent many messages this hour. Please wait a little.",
+    "ttsOff": "Recorded voices are switched off.",
+    "ttsKey": "The recording service refused the key. Check the ElevenLabs key in the site settings.",
+    "ttsQuota": "The recording account has no credits left. Wait for the monthly renewal or switch to another account's key.",
+    "ttsBusy": "The recording service is busy. Wait a minute and try again.",
+    "ttsFailed": "The recording service did not answer. Wait a minute and try again."
   },
   "Done": {
     "saved": "Saved",
@@ -1910,6 +1915,18 @@
       "slow": "Slow",
       "normal": "Normal",
       "fast": "Fast"
+    },
+    "recordings": {
+      "help": "Recorded voices: natural recordings of every unit's words, shadowing lines, speaking phrases, listening scripts and reading texts, saved in Drive 02_Media / audio / units. They play instead of the device voice as soon as they are made. Recording uses credits from your ElevenLabs account (one for each letter); nothing is recorded twice.",
+      "count": "Count what is still to record",
+      "toMake": "{files, plural, =0 {Everything is recorded.} other {# recordings still to make, about {credits} credits.}}",
+      "creditsLeft": "Your account has {left} credits left.",
+      "limit": "Use at most this many credits now",
+      "start": "Start recording",
+      "stop": "Stop",
+      "progress": "{made} recordings made, {used} credits used",
+      "done": "{made} recordings made with {used} credits.",
+      "limitReached": "The credit limit was reached: count again to carry on."
     }
   },
   "OwnerDepartments": {

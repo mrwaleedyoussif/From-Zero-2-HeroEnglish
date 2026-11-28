@@ -1,6 +1,7 @@
 import { Ear, Mic, Repeat2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Answered } from "../queries";
+import { frameId, frameText, lineId } from "../recordings";
 import type { Unit } from "../schema";
 import { PlayScript } from "./play-script";
 import { SpeakButton } from "./speak-button";
@@ -9,7 +10,6 @@ import { Bi, UnitPanel } from "./unit-panel";
 import { VoiceSpeed } from "./voice-speed";
 import type { Audio } from "./unit-sections";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 type T = Awaited<ReturnType<typeof getTranslations<"Units">>>;
 const speedNames = (t: T) => ({
   "0.6": t("speed.verySlow"),
@@ -30,7 +30,7 @@ export async function UnitScript({
 }) {
   const t = await getTranslations("Units");
   // Line recordings are numbered in order: <unit>-LIN01, -LIN02, …
-  const lines = script.lines.map((l, i) => ({ ...l, src: audio[`${unitId}-LIN${pad(i + 1)}`] }));
+  const lines = script.lines.map((l, i) => ({ ...l, src: audio[lineId(unitId, i)] }));
   return (
     <UnitPanel hue="blue" icon={Ear} title={script.title} part="script">
       {script.setting && <p className="text-muted-foreground">{script.setting}</p>}
@@ -60,11 +60,13 @@ export async function UnitScript({
 export async function UnitSpeaking({
   task,
   unitId,
-  best,
+  audio,
+  answers,
 }: {
   task: NonNullable<Unit["speaking_task"]>;
   unitId: string;
-  best?: number;
+  audio: Audio;
+  answers: Record<string, Answered>;
 }) {
   const t = await getTranslations("Units");
   return (
@@ -84,14 +86,21 @@ export async function UnitSpeaking({
       )}
       {task.frames.length > 0 && <VoiceSpeed label={t("speed.label")} names={speedNames(t)} />}
       <ul dir="ltr" className="flex flex-col gap-2">
-        {task.frames.map((f) => (
+        {task.frames.map((f, i) => (
           <li key={f} className="flex items-center gap-2">
-            <SpeakButton text={f.replace(/\.{2,}|_+/g, " ")} label={t("listen")} />
+            <SpeakButton text={frameText(f)} label={t("listen")} src={audio[frameId(unitId, i)]} />
             <span className="unit-chip rounded-full px-3 py-1 text-sm">{f}</span>
           </li>
         ))}
       </ul>
-      {task.targets && <SpeechCheck unitId={unitId} target="speaking" long best={best} />}
+      {task.targets && (
+        <SpeechCheck
+          unitId={unitId}
+          target="speaking"
+          long
+          best={answers["speech:speaking"]?.score}
+        />
+      )}
     </UnitPanel>
   );
 }

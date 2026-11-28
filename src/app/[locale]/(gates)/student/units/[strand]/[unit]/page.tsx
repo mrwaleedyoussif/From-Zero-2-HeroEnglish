@@ -107,11 +107,7 @@ export default async function UnitPage({
         answers={answers}
       />
       {unit.speaking_task && (
-        <UnitSpeaking
-          task={unit.speaking_task}
-          unitId={unit.id}
-          best={answers["speech:speaking"]?.score}
-        />
+        <UnitSpeaking task={unit.speaking_task} unitId={unit.id} audio={audio} answers={answers} />
       )}
       {unit.model_text && (
         <UnitShadow model={unit.model_text} unitId={unit.id} audio={audio} answers={answers} />

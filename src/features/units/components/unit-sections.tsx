@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { Hue } from "@/features/departments/catalog";
 import type { Answered } from "../queries";
 import type { SetName } from "../marking";
+import { paragraphId } from "../recordings";
 import { publicQuestion, type Question, shownAnswer, triesAllowed, type Unit } from "../schema";
 import { PlayScript } from "./play-script";
 import { SpeakButton } from "./speak-button";
@@ -36,13 +37,20 @@ export async function UnitText({
     <UnitPanel hue="green" icon={BookOpenText} title={text.title} part={part}>
       <PlayScript
         src={audio[text.id]}
-        lines={text.paragraphs.map((p) => ({ text: p.replaceAll("**", "") }))}
+        lines={text.paragraphs.map((p, i) => ({
+          text: p.replaceAll("**", ""),
+          src: audio[paragraphId(text.id, i)],
+        }))}
         labels={{ play: t("playPassage"), stop: t("stop") }}
       />
       <div dir="ltr" className="unit-passage flex flex-col gap-3 text-start text-lg">
         {text.paragraphs.map((p, i) => (
           <div key={p} className="flex items-start gap-2">
-            <SpeakButton text={p.replaceAll("**", "")} label={t("listenPara", { n: i + 1 })} />
+            <SpeakButton
+              text={p.replaceAll("**", "")}
+              label={t("listenPara", { n: i + 1 })}
+              src={audio[paragraphId(text.id, i)]}
+            />
             <p>
               <Marked text={p} />
             </p>

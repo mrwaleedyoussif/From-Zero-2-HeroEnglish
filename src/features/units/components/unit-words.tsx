@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Answered } from "../queries";
 import type { Unit } from "../schema";
 import { SpeakButton } from "./speak-button";
+import { VoiceSpeed } from "./voice-speed";
 import { SpeechCheck } from "./speech-check";
 import { Bi, UnitPanel } from "./unit-panel";
 import type { Audio } from "./unit-sections";
@@ -26,6 +27,7 @@ export async function UnitWords({
   return (
     <UnitPanel hue="violet" icon={Languages} title={t("words")} part="words">
       <p className="text-sm text-muted-foreground">{t("wordsHelp")}</p>
+      <VoiceSpeed />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {unit.vocabulary.map((w) => (
           <li

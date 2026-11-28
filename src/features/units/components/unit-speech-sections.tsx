@@ -10,14 +10,6 @@ import { Bi, UnitPanel } from "./unit-panel";
 import { VoiceSpeed } from "./voice-speed";
 import type { Audio } from "./unit-sections";
 
-type T = Awaited<ReturnType<typeof getTranslations<"Units">>>;
-const speedNames = (t: T) => ({
-  "0.6": t("speed.verySlow"),
-  "0.8": t("speed.slow"),
-  "1": t("speed.normal"),
-  "1.2": t("speed.fast"),
-});
-
 /** Listening: hear the script first; the written script stays folded until asked for. */
 export async function UnitScript({
   script,
@@ -34,6 +26,7 @@ export async function UnitScript({
   return (
     <UnitPanel hue="blue" icon={Ear} title={script.title} part="script">
       {script.setting && <p className="text-muted-foreground">{script.setting}</p>}
+      <VoiceSpeed />
       <PlayScript
         src={audio[script.id]}
         lines={lines}
@@ -84,7 +77,7 @@ export async function UnitSpeaking({
           ))}
         </ul>
       )}
-      {task.frames.length > 0 && <VoiceSpeed label={t("speed.label")} names={speedNames(t)} />}
+      {task.frames.length > 0 && <VoiceSpeed />}
       <ul dir="ltr" className="flex flex-col gap-2">
         {task.frames.map((f, i) => (
           <li key={f} className="flex items-center gap-2">
@@ -121,7 +114,7 @@ export async function UnitShadow({
   return (
     <UnitPanel hue="violet" icon={Repeat2} title={model.title} part="shadow">
       <p className="text-muted-foreground">{t("shadowHelp")}</p>
-      <VoiceSpeed label={t("speed.label")} names={speedNames(t)} />
+      <VoiceSpeed />
       <PlayScript
         slow
         src={audio[`${unitId}-SPD01`]}

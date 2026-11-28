@@ -1911,10 +1911,10 @@
     },
     "speed": {
       "label": "Voice speed",
-      "verySlow": "Very slow",
-      "slow": "Slow",
-      "normal": "Normal",
-      "fast": "Fast"
+      "slower": "Slower",
+      "faster": "Faster",
+      "normal": "Back to normal speed",
+      "reset": "Speed {percent}%. Back to normal speed"
     },
     "recordings": {
       "help": "Recorded voices: natural recordings of every unit's words, shadowing lines, speaking phrases, listening scripts and reading texts, saved in Drive 02_Media / audio / units. They play instead of the device voice as soon as they are made. Recording uses credits from your ElevenLabs account (one for each letter); nothing is recorded twice.",

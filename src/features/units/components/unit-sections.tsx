@@ -8,6 +8,7 @@ import { paragraphId } from "../recordings";
 import { publicQuestion, type Question, shownAnswer, triesAllowed, type Unit } from "../schema";
 import { PlayScript } from "./play-script";
 import { SpeakButton } from "./speak-button";
+import { VoiceSpeed } from "./voice-speed";
 import { Bi, UnitPanel } from "./unit-panel";
 import { QuestionSet } from "./question-set";
 import type { Checked } from "./unit-question";
@@ -35,6 +36,7 @@ export async function UnitText({
   const t = await getTranslations("Units");
   return (
     <UnitPanel hue="green" icon={BookOpenText} title={text.title} part={part}>
+      <VoiceSpeed />
       <PlayScript
         src={audio[text.id]}
         lines={text.paragraphs.map((p, i) => ({

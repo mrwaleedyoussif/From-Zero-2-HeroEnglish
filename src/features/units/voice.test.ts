@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paceFor, rankVoices, sentences, voiceScore } from "./voice";
+import { fitSpeed, paceFor, rankVoices, sentences, voiceScore } from "./voice";
 
 describe("device voice", () => {
   it("speaks slower for lower levels and never faster than normal", () => {
@@ -33,5 +33,12 @@ describe("device voice", () => {
       "Yes!",
     ]);
     expect(sentences("apple")).toEqual(["apple"]);
+  });
+
+  it("keeps the chosen speed to a tenth between half and one and a half times normal", () => {
+    expect(fitSpeed(0.8 + 0.1)).toBe(0.9);
+    expect(fitSpeed(0.2)).toBe(0.5);
+    expect(fitSpeed(3)).toBe(1.5);
+    expect(fitSpeed(Number.NaN)).toBe(1);
   });
 });

@@ -27,7 +27,8 @@ export function stopSound(): void {
 
 /**
  * Plays an English word or sentence: the recorded audio when the Owner has provided it,
- * otherwise the device's own voice. `natural` (vocabulary) keeps the normal speed of speech.
+ * otherwise the device's own voice, at the learner's chosen speed. `natural` (vocabulary) is
+ * not slowed for the unit's level.
  */
 export function SpeakButton({
   text,
@@ -47,7 +48,7 @@ export function SpeakButton({
       title={label}
       data-recorded={src ? "" : undefined}
       onClick={() => {
-        if (src && playRecording(src, undefined, natural ? 1 : undefined)) return;
+        if (src && playRecording(src)) return;
         try {
           stopSound();
           speak(text, { natural });

@@ -45,7 +45,7 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     const page = await (await browser.newContext()).newPage();
     await signInStudent(page);
     const cards = page.locator("[data-widget='widget.student.departments'] [data-department]");
-    expect(await cards.count()).toBeGreaterThan(1);
+    await expect(cards.nth(1)).toBeVisible(); // more than one
     await page.goto("/en/student/units/RW");
     await expect(page.locator("[data-unit='RW-A1-U02'][data-locked]")).toBeVisible();
 

@@ -52,26 +52,35 @@ export interface UnitCard {
 /** A strand's units in course order, with the learner's progress on each. */
 export async function strandUnits(actor: Actor, strand: string): Promise<UnitCard[]> {
   const admin = createAdminClient();
-  const [{ data: units }, { data: progress }, { data: recs }] = await Promise.all([
-    admin
-      .from("course_units")
-      .select("id, level, unit, title, title_ar")
-      .eq("strand", strand)
-      .eq("status", "active")
-      .limit(1000),
-    admin
-      .from("course_unit_progress")
-      .select("unit_id, correct, total, completed_at")
-      .eq("student_id", actor.effective.id)
-      .limit(1000),
-    admin
-      .from("unit_recommendations")
-      .select("unit_id")
-      .eq("student_id", actor.effective.id)
-      .limit(1000),
-  ]);
-  // A unit the teacher recommended is open to the learner wherever it sits in the course.
-  const recommended = new Set((recs ?? []).map((r) => r.unit_id));
+  const [{ data: units }, { data: progress }, { data: recs }, { data: courses }] =
+    await Promise.all([
+      admin
+        .from("course_units")
+        .select("id, level, unit, title, title_ar")
+        .eq("strand", strand)
+        .eq("status", "active")
+        .limit(1000),
+      admin
+        .from("course_unit_progress")
+        .select("unit_id, correct, total, completed_at")
+        .eq("student_id", actor.effective.id)
+        .limit(1000),
+      admin
+        .from("unit_recommendations")
+        .select("unit_id")
+        .eq("student_id", actor.effective.id)
+        .limit(1000),
+      admin
+        .from("course_recommendations")
+        .select("level")
+        .eq("student_id", actor.effective.id)
+        .eq("strand", strand)
+        .not("level", "is", null)
+        .limit(20),
+    ]);
+  // A unit the teacher recommended, or any unit of a recommended level, is open at once.
+  const levels = new Set((courses ?? []).map((c) => c.level));
+  const picked = new Set((recs ?? []).map((r) => r.unit_id));
   const mine = new Map((progress ?? []).map((p) => [p.unit_id, p]));
   const order = (l: string) => LEVELS.indexOf(l as Level);
   const cards = (units ?? [])
@@ -85,7 +94,7 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
       total: mine.get(u.id)?.total ?? 0,
       done: !!mine.get(u.id)?.completed_at,
       locked: false,
-      recommended: recommended.has(u.id),
+      recommended: picked.has(u.id) || levels.has(u.level),
     }))
     .sort((a, b) => order(a.level) - order(b.level) || a.unit - b.unit);
   if (!(await stepByStep(actor))) return cards;

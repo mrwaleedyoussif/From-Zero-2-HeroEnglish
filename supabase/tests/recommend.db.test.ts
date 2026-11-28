@@ -72,6 +72,50 @@ describe("recommending units", () => {
       await as(db, demo.student11); // 4B
       expect(await count(db, "select 1 from unit_recommendations")).toBe(0);
     }));
+
+  it("a teacher recommends a department or one level of it to their own class only", () =>
+    inTx(db, async () => {
+      const course = "select public.recommend_course($1, $2, $3, $4, $5::jsonb, $6)";
+      await asAdmin(db);
+      await db.query(
+        `insert into course_units (id, strand, level, unit, title, content, hash)
+         values ('RW-A2-U09', 'RW', 'A2', 9, 'Nine', '{}'::jsonb, 'h')`,
+      );
+      await as(db, demo.teacher);
+      await db.query(course, [demo.class4A, "RW", "A2", "Reading · A2", whole(demo.class4A), ""]);
+      await db.query(course, [demo.class4A, "RW", "", "Reading", whole(demo.class4A), "All of it"]);
+      // Sending the same level again replaces it rather than adding a second one.
+      await db.query(course, [demo.class4A, "RW", "A2", "Reading · A2", whole(demo.class4A), ""]);
+      await expectRejects(
+        db,
+        course,
+        [demo.class4B, "RW", "A2", "Reading · A2", whole(demo.class4B), ""],
+        /forbidden/,
+      );
+      // A level or a department with no units cannot be recommended.
+      for (const [strand, level] of [
+        ["RW", "C2"],
+        ["ZZ", ""],
+      ])
+        await expectRejects(
+          db,
+          course,
+          [demo.class4A, strand, level, "x", whole(demo.class4A), ""],
+          /not available/,
+        );
+
+      await as(db, demo.student1);
+      expect(await count(db, "select 1 from course_recommendations")).toBe(2);
+      expect(await count(db, "select 1 from notifications where kind = 'recommendation'")).toBe(3);
+      await expectRejects(
+        db,
+        course,
+        [demo.class4A, "RW", "A2", "x", whole(demo.class4A), ""],
+        /forbidden/,
+      );
+      await as(db, demo.student11); // 4B
+      expect(await count(db, "select 1 from course_recommendations")).toBe(0);
+    }));
 });
 
 describe("general learners are the Owner's until given to a teacher", () => {

@@ -1906,8 +1906,13 @@
       "send": "Recommend",
       "badge": "Recommended by your teacher",
       "from": "Recommended by {name}",
-      "hint": "Teachers: open any unit below and press \"Recommend\" beside its title to send it to a class, a group or a student.",
-      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you general learners, then you can recommend this unit."
+      "hint": "Teachers: press \"Recommend this department\" above to send the department or one level to a class, a group or a student. To send one unit, open it and press \"Recommend\" beside its title.",
+      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you general learners, then you can recommend this unit.",
+      "courseOpen": "Recommend this department",
+      "courseTitle": "Recommend this department or a level",
+      "courseHelp": "Choose the whole department or one level, then who should do it. They get a notice and see it on their home page; a recommended level opens for them at once.",
+      "what": "What to recommend",
+      "wholeCourse": "The whole department"
     },
     "speed": {
       "label": "Voice speed",

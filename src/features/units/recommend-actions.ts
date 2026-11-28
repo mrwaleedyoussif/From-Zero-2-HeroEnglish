@@ -7,16 +7,51 @@ import { assertCanWrite, ForbiddenError } from "@/lib/auth/can";
 import { classTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { courseLabel } from "./recommended";
+import { LEVELS } from "./schema";
 
 const ids = z.array(z.guid()).max(200);
-const input = z.object({
-  unit: z.string().regex(/^[A-Z0-9-]{3,40}$/),
+const who = z.object({
   class_id: z.guid(),
   whole: z.boolean(),
   groups: ids,
   students: ids,
   note: z.string().trim().max(300).optional(),
 });
+const unitInput = who.extend({ unit: z.string().regex(/^[A-Z0-9-]{3,40}$/) });
+const courseInput = who.extend({
+  strand: z.string().regex(/^[A-Z]{1,8}$/),
+  level: z.enum(LEVELS).optional(),
+});
+
+const whoFrom = (form: FormData) => ({
+  class_id: form.get("class_id"),
+  whole: form.get("whole") === "on",
+  groups: form.getAll("group").map(String),
+  students: form.getAll("student").map(String),
+  note: form.get("note") ?? undefined,
+});
+
+/** Check the right to set lessons for the class, and turn the ticked boxes into targets. */
+async function targetsOf(i: z.infer<typeof who>) {
+  const actor = await getActor();
+  if (!actor) throw new ActionError("signedOut");
+  await assertCanWrite(actor, "lessons:assign", await classTarget(i.class_id));
+  const targets = [
+    ...(i.whole ? [{ type: "class", id: i.class_id }] : []),
+    ...i.groups.map((id) => ({ type: "group", id })),
+    ...i.students.map((id) => ({ type: "student", id })),
+  ];
+  if (targets.length === 0) throw new ActionError("messageNobody");
+  return targets;
+}
+
+function refused(error: { code?: string; message: string }): never {
+  if (error.code === "42501") throw new ForbiddenError("lessons:assign");
+  throw new ActionError(error.message.includes("nobody") ? "messageNobody" : "failed");
+}
+
+const sent = (r: ActionResult): ActionResult => (r.ok ? { ok: true, message: "recommended" } : r);
 
 /**
  * A teacher recommends a unit to one student, some groups or the whole class. Needs the right
@@ -25,23 +60,8 @@ const input = z.object({
  */
 export async function recommendUnit(_p: unknown, form: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    const i = input.parse({
-      unit: form.get("unit"),
-      class_id: form.get("class_id"),
-      whole: form.get("whole") === "on",
-      groups: form.getAll("group").map(String),
-      students: form.getAll("student").map(String),
-      note: form.get("note") ?? undefined,
-    });
-    const actor = await getActor();
-    if (!actor) throw new ActionError("signedOut");
-    await assertCanWrite(actor, "lessons:assign", await classTarget(i.class_id));
-    const targets = [
-      ...(i.whole ? [{ type: "class", id: i.class_id }] : []),
-      ...i.groups.map((id) => ({ type: "group", id })),
-      ...i.students.map((id) => ({ type: "student", id })),
-    ];
-    if (targets.length === 0) throw new ActionError("messageNobody");
+    const i = unitInput.parse({ ...whoFrom(form), unit: form.get("unit") });
+    const targets = await targetsOf(i);
     const db = await createClient();
     const { error } = await db.rpc("recommend_unit", {
       p_class: i.class_id,
@@ -49,11 +69,32 @@ export async function recommendUnit(_p: unknown, form: FormData): Promise<Action
       p_targets: targets,
       p_note: i.note ?? "",
     });
-    if (error) {
-      if (error.code === "42501") throw new ForbiddenError("lessons:assign");
-      throw new ActionError(error.message.includes("nobody") ? "messageNobody" : "failed");
-    }
+    if (error) refused(error);
     revalidatePath("/", "layout");
     return undefined;
-  }).then((r) => (r.ok ? { ok: true, message: "recommended" } : r));
+  }).then(sent);
+}
+
+/** The same for a whole department (a course) or one level of it. */
+export async function recommendCourse(_p: unknown, form: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const i = courseInput.parse({
+      ...whoFrom(form),
+      strand: form.get("strand"),
+      level: form.get("level") || undefined,
+    });
+    const targets = await targetsOf(i);
+    const db = await createClient();
+    const { error } = await db.rpc("recommend_course", {
+      p_class: i.class_id,
+      p_strand: i.strand,
+      p_level: i.level ?? "",
+      p_label: await courseLabel(i.strand, i.level, "en"),
+      p_targets: targets,
+      p_note: i.note ?? "",
+    });
+    if (error) refused(error);
+    revalidatePath("/", "layout");
+    return undefined;
+  }).then(sent);
 }

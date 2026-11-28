@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LessonTile } from "@/features/learning/components/lesson-tile";
 import { fromMyTeacher, lessonsByIds, shownStatus } from "@/features/learning/lessons/queries";
-import { recommendedUnits } from "@/features/units/recommended";
+import { courseLabel, recommendedCourses, recommendedUnits } from "@/features/units/recommended";
+import { getLocale } from "next-intl/server";
 import { recommendedFor } from "@/features/learning/lessons/recommended";
 import { Link } from "@/i18n/navigation";
 import type { WidgetProps } from ".";
@@ -13,7 +14,17 @@ export async function StudentFromMyTeacherWidget({ actor }: WidgetProps) {
   const t = await getTranslations("Registry");
   const tl = await getTranslations("Learning");
   const tu = await getTranslations("Units");
-  const [work, picks] = await Promise.all([fromMyTeacher(actor), recommendedUnits(actor)]);
+  const [work, picks, wanted, locale] = await Promise.all([
+    fromMyTeacher(actor),
+    recommendedUnits(actor),
+    recommendedCourses(actor),
+    getLocale(),
+  ]);
+  const courses = await Promise.all(
+    wanted
+      .slice(0, 3)
+      .map(async (c) => ({ ...c, label: await courseLabel(c.strand, c.level, locale) })),
+  );
   const open = work.filter((a) => a.status !== "done").slice(0, 3);
   const units = picks.filter((u) => !u.done).slice(0, 4);
   return (
@@ -36,7 +47,21 @@ export async function StudentFromMyTeacherWidget({ actor }: WidgetProps) {
             </span>
           </Link>
         ))}
-        {open.length + units.length === 0 && (
+        {courses.map((c) => (
+          <Link
+            key={`${c.strand}-${c.level ?? ""}`}
+            href={`/student/units/${c.strand}`}
+            data-recommended-course={`${c.strand}:${c.level ?? ""}`}
+            className="flex flex-col rounded-xl border border-primary/40 bg-primary/5 px-3 py-2 hover:bg-primary/10"
+          >
+            <span className="font-semibold">⭐ {c.label}</span>
+            <span className="text-sm text-muted-foreground">
+              {tu("recommend.from", { name: c.from })}
+              {c.note ? ` · ${c.note}` : ""}
+            </span>
+          </Link>
+        ))}
+        {open.length + units.length + courses.length === 0 && (
           <p className="text-sm text-muted-foreground">{tl("allDone")}</p>
         )}
         {open.map((a) =>

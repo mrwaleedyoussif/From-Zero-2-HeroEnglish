@@ -1,19 +1,41 @@
 "use client";
 
 import { Volume2 } from "lucide-react";
+import { setReading, wordAtTime } from "../read-along";
 import { speak, voiceSpeed } from "../voice";
 
 let current: HTMLAudioElement | null = null;
+let frame = 0;
 
-/** Play a recording, stopping whatever was playing; false when it cannot be played. */
-export function playRecording(src: string, onEnd?: () => void, rate = voiceSpeed()): boolean {
+/**
+ * Play a recording, stopping whatever was playing; false when it cannot be played. With
+ * `read` the words of that text light up as the recording goes.
+ */
+export function playRecording(
+  src: string,
+  onEnd?: () => void,
+  read?: { track: string; text: string },
+): boolean {
   try {
-    current?.pause();
-    window.speechSynthesis?.cancel();
-    current = new Audio(src);
-    current.playbackRate = rate; // the browser keeps the voice's pitch
-    if (onEnd) current.onended = onEnd;
-    void current.play().catch(() => onEnd?.());
+    stopSound();
+    const audio = new Audio(src);
+    current = audio;
+    audio.playbackRate = voiceSpeed(); // the browser keeps the voice's pitch
+    const done = () => {
+      if (read && current === audio) setReading(null);
+      onEnd?.();
+    };
+    audio.onended = done;
+    if (read) {
+      const tick = () => {
+        if (current !== audio || audio.ended) return;
+        if (audio.duration > 0 && !audio.paused)
+          setReading(read.track, wordAtTime(read.text, audio.currentTime / audio.duration));
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }
+    void audio.play().catch(done);
     return true;
   } catch {
     return false;
@@ -21,8 +43,11 @@ export function playRecording(src: string, onEnd?: () => void, rate = voiceSpeed
 }
 
 export function stopSound(): void {
+  cancelAnimationFrame(frame);
   current?.pause();
+  current = null;
   window.speechSynthesis?.cancel();
+  setReading(null);
 }
 
 /**
@@ -35,11 +60,14 @@ export function SpeakButton({
   label,
   src,
   natural,
+  track,
 }: {
   text: string;
   label: string;
   src?: string;
   natural?: boolean;
+  /** The id of the text on screen (a ReadAlong) whose words light up while this plays. */
+  track?: string;
 }) {
   return (
     <button
@@ -48,10 +76,10 @@ export function SpeakButton({
       title={label}
       data-recorded={src ? "" : undefined}
       onClick={() => {
-        if (src && playRecording(src)) return;
+        if (src && playRecording(src, undefined, track ? { track, text } : undefined)) return;
         try {
           stopSound();
-          speak(text, { natural });
+          speak(text, { natural, track });
         } catch {
           // no speech on this device: the written word is still there
         }

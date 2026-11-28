@@ -7,6 +7,7 @@ import type { SetName } from "../marking";
 import { paragraphId } from "../recordings";
 import { publicQuestion, type Question, shownAnswer, triesAllowed, type Unit } from "../schema";
 import { PlayScript } from "./play-script";
+import { ReadAlong } from "./read-along";
 import { SpeakButton } from "./speak-button";
 import { VoiceSpeed } from "./voice-speed";
 import { Bi, UnitPanel } from "./unit-panel";
@@ -15,13 +16,6 @@ import type { Checked } from "./unit-question";
 
 /** Recorded audio by item id (see loadUnit). */
 export type Audio = Record<string, string>;
-
-/** "a **key** word" → the key word in bold. */
-function Marked({ text }: { text: string }) {
-  return text
-    .split(/\*\*(.+?)\*\*/g)
-    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <span key={i}>{part}</span>));
-}
 
 /** A text to read (and hear): a reading passage or a grammar text in context. */
 export async function UnitText({
@@ -42,6 +36,7 @@ export async function UnitText({
         lines={text.paragraphs.map((p, i) => ({
           text: p.replaceAll("**", ""),
           src: audio[paragraphId(text.id, i)],
+          track: paragraphId(text.id, i),
         }))}
         labels={{ play: t("playPassage"), stop: t("stop") }}
       />
@@ -52,9 +47,10 @@ export async function UnitText({
               text={p.replaceAll("**", "")}
               label={t("listenPara", { n: i + 1 })}
               src={audio[paragraphId(text.id, i)]}
+              track={paragraphId(text.id, i)}
             />
             <p>
-              <Marked text={p} />
+              <ReadAlong track={paragraphId(text.id, i)} text={p} />
             </p>
           </div>
         ))}

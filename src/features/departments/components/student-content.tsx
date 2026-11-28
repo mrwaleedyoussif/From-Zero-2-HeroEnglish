@@ -5,6 +5,7 @@ import { LEVELS } from "@/features/units/schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audienceFor, departmentHref } from "../catalog";
 import { saveStudentContent } from "../content-actions";
+import { MOCKS } from "../content-limit";
 import { allDepartments, contentLimit, departmentsFor } from "../states";
 
 const box =
@@ -70,6 +71,17 @@ export async function StudentContent({ studentId }: { studentId: string }) {
               />
               {td(`names.${d.key}`)} <span className="font-normal">· {t("whole")}</span>
             </label>
+            {d.key === "step" && (
+              <label className={box} data-content-mocks>
+                <input
+                  type="checkbox"
+                  name="department"
+                  value={MOCKS}
+                  defaultChecked={limit?.whole.has(MOCKS)}
+                />
+                {t("mocks")}
+              </label>
+            )}
             {levels.length > 0 && (
               <details open={!!limit && (limit.levels.has(d.key) || limit.units.has(d.key))}>
                 <summary className="cursor-pointer text-sm font-semibold">{t("part")}</summary>

@@ -7,7 +7,7 @@ import { MockResult } from "@/features/mocks/components/mock-result";
 import { StartMock } from "@/features/mocks/components/start-mock";
 import { mockAudio } from "@/features/mocks/list";
 import { publicSection, questionsIn } from "@/features/mocks/schema";
-import { mayOpenStrand } from "@/features/units/access";
+import { mayOpenMocks } from "@/features/units/access";
 import { requirePermission } from "@/lib/auth/guard";
 
 // Marking an exam reads and writes one row: well inside a request's time.
@@ -20,7 +20,7 @@ export default async function MockPage({
   const { locale, exam } = await params;
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.mocks");
-  if (!(await mayOpenStrand(actor, "SG"))) notFound();
+  if (!(await mayOpenMocks(actor))) notFound();
   const mock = await loadMock(exam);
   if (!mock) notFound();
   const t = await getTranslations("Mocks");

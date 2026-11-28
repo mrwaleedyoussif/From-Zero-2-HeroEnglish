@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { limitFrom, picksUnit, showsDepartment, showsUnit } from "./content-limit";
+import { limitFrom, picksUnit, showsDepartment, showsMocks, showsUnit } from "./content-limit";
 
 describe("what one student is shown", () => {
   it("no list means everything", () => {
@@ -33,5 +33,21 @@ describe("what one student is shown", () => {
     expect(showsUnit(limit, "shadowing", { id: "SH-A1-U01", level: "A1" })).toBe(false);
     expect(picksUnit(limit, "languageUsage", { id: "LU-B1-U03", level: "B1" })).toBe(true);
     expect(showsUnit(limit, "languageUsage", { id: "LU-B1-U04", level: "B1" })).toBe(false);
+  });
+
+  it("mock exams come with the whole STEP department, or when ticked themselves", () => {
+    const row = (department: string, level: string | null = null) => ({
+      department,
+      level,
+      unit_id: null,
+    });
+    expect(showsMocks(null)).toBe(true);
+    expect(showsMocks(limit)).toBe(false);
+    expect(showsMocks(limitFrom([row("step")]))).toBe(true);
+    expect(showsMocks(limitFrom([row("step", "B1")]))).toBe(false);
+    const only = limitFrom([row("stepMocks")]);
+    expect(showsMocks(only)).toBe(true);
+    expect(showsDepartment(only, "step")).toBe(true); // the way in to the mock exams
+    expect(showsUnit(only, "step", { id: "SG-B1-U01", level: "B1" })).toBe(false);
   });
 });

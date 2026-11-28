@@ -29,9 +29,21 @@ export function limitFrom(rows: ContentRow[]): ContentLimit | null {
   return limit;
 }
 
+/** STEP's mock exams are ticked on their own: kept in the list under this name. */
+export const MOCKS = "stepMocks";
+const STEP = "step";
+
 /** Whether any of the department is shown to the student. */
 export const showsDepartment = (limit: ContentLimit | null, key: string) =>
-  !limit || limit.whole.has(key) || limit.levels.has(key) || limit.units.has(key);
+  !limit ||
+  limit.whole.has(key) ||
+  limit.levels.has(key) ||
+  limit.units.has(key) ||
+  (key === STEP && limit.whole.has(MOCKS));
+
+/** Mock exams: with the whole STEP department, or when ticked themselves. */
+export const showsMocks = (limit: ContentLimit | null) =>
+  !limit || limit.whole.has(STEP) || limit.whole.has(MOCKS);
 
 /** A unit chosen by name or by its level (not just through its whole department). */
 export const picksUnit = (

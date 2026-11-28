@@ -16,6 +16,7 @@ import {
 } from "@/features/users/queries";
 import { scopeValueSchema } from "@/features/users/schema";
 import { scopeOptions } from "@/features/users/scope-options";
+import { Link } from "@/i18n/navigation";
 import { can, canSomewhere } from "@/lib/auth/can";
 import type { Target } from "@/lib/auth/engine";
 import { requirePermission } from "@/lib/auth/guard";
@@ -112,6 +113,15 @@ export default async function UserPage({
         targetOptions={targetOptions}
         labels={labels}
       />
+      {detail.profile.kind === "student" && writable && (
+        <Link
+          href={`/owner/users/${id}/content`}
+          data-content-open
+          className="self-start rounded-md border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
+        >
+          {(await getTranslations("StudentContent"))("open")}
+        </Link>
+      )}
       {detail.profile.kind === "student" && writable && (await canEraseStudents(actor)) && (
         <PrivacyCard studentId={id} username={detail.profile.username ?? ""} />
       )}

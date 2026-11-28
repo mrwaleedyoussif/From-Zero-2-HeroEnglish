@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { mockCards } from "@/features/mocks/list";
-import { mayOpenStrand } from "@/features/units/queries";
+import { mayOpenStrand } from "@/features/units/access";
 import { Link } from "@/i18n/navigation";
 import { requirePermission } from "@/lib/auth/guard";
 import "@/features/units/components/units.css";

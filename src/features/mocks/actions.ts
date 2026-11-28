@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { mayOpenStrand } from "@/features/units/queries";
+import { mayOpenStrand } from "@/features/units/access";
 import { ActionError, type ActionResult, runAction } from "@/lib/action-result";
 import { getActor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";

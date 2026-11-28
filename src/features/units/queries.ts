@@ -1,38 +1,14 @@
 import "server-only";
-import { audienceFor } from "@/features/departments/catalog";
-import { departmentsFor } from "@/features/departments/states";
+import { departmentOfStrand, picksUnit, showsUnit } from "@/features/departments/content-limit";
+import { allDepartments, contentLimit } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
+import { mayOpenStrand } from "./access";
 import type { Actor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import type { WritingFeedback } from "./writing-feedback";
 import { isVisible } from "@/lib/visibility/server";
 import { courseLevel, openUnits } from "./order";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
-
-/**
- * Who may open a strand's units: staff who may see content (to preview), and learners whose
- * department list offers that strand as open. Units hold answer keys, so learners never read
- * the table themselves: after this check the server reads for them.
- */
-export async function mayOpenStrand(actor: Actor, strand: string): Promise<boolean> {
-  if (await canSomewhere(actor, "content:view")) return true;
-  const schoolId = actor.effective.school_id;
-  if (!schoolId) return false;
-  const db = await createClient();
-  const { data: school } = await db
-    .from("schools")
-    .select("code, name_en")
-    .eq("id", schoolId)
-    .maybeSingle();
-  const audience = school && audienceFor(school);
-  return (
-    !!audience &&
-    (await departmentsFor(audience)).some(
-      (d) => !d.soon && (d.strand === strand || d.strands?.includes(strand)),
-    )
-  );
-}
 
 export interface UnitCard {
   id: string;
@@ -47,6 +23,8 @@ export interface UnitCard {
   locked: boolean;
   /** Recommended to this learner by a teacher. */
   recommended: boolean;
+  /** Picked out for this learner (their own list of content): open whatever the order. */
+  chosen: boolean;
 }
 
 /** A strand's units in course order, with the learner's progress on each. */
@@ -81,9 +59,13 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
   // A unit the teacher recommended, or any unit of a recommended level, is open at once.
   const levels = new Set((courses ?? []).map((c) => c.level));
   const picked = new Set((recs ?? []).map((r) => r.unit_id));
+  // A student limited to chosen content sees only that; what was chosen for them is open.
+  const limit = await contentLimit(actor.effective.id);
+  const dept = departmentOfStrand(allDepartments(), strand)?.key ?? "";
   const mine = new Map((progress ?? []).map((p) => [p.unit_id, p]));
   const order = (l: string) => LEVELS.indexOf(l as Level);
   const cards = (units ?? [])
+    .filter((u) => showsUnit(limit, dept, u))
     .map((u) => ({
       id: u.id,
       level: u.level as Level,
@@ -95,11 +77,12 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
       done: !!mine.get(u.id)?.completed_at,
       locked: false,
       recommended: picked.has(u.id) || levels.has(u.level),
+      chosen: picksUnit(limit, dept, u),
     }))
     .sort((a, b) => order(a.level) - order(b.level) || a.unit - b.unit);
   if (!(await stepByStep(actor))) return cards;
   const open = openUnits(cards, await placedLevel(actor.effective.id));
-  return cards.map((c) => ({ ...c, locked: !open.has(c.id) && !c.recommended }));
+  return cards.map((c) => ({ ...c, locked: !open.has(c.id) && !c.recommended && !c.chosen }));
 }
 
 /** Learners go unit by unit (the Owner can switch this off: feature.unitOrder); staff never. */
@@ -155,7 +138,8 @@ export async function loadUnit(
     .maybeSingle();
   if (!row || row.status !== "active" || !(await mayOpenStrand(actor, row.strand))) return null;
   // A unit the learner has not reached yet cannot be opened, nor answered (actions load it too).
-  if ((await strandUnits(actor, row.strand)).find((u) => u.id === unitId)?.locked) return null;
+  const card = (await strandUnits(actor, row.strand)).find((u) => u.id === unitId);
+  if (!card || card.locked) return null;
   const unit = unitSchema.safeParse(row.content);
   if (!unit.success) return null;
   const { data: progress } = await admin

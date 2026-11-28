@@ -10,6 +10,7 @@ import { learnerLevels, learnerProfile, profileOptions } from "@/features/learni
 import { addLearnerNote } from "@/features/learning/teacher/assign-actions";
 import { resetPin } from "@/features/users/actions";
 import { SecretResultForm } from "@/features/users/components/secret-result-form";
+import { Link } from "@/i18n/navigation";
 import { can } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
 import { formatDate, localName } from "@/lib/i18n-names";
@@ -44,6 +45,8 @@ export default async function LearnerPage({
   ]);
   if (!person) notFound();
   const canResetPin = !actor.viewAs && (await can(actor, "users:reset_pin", { userId: student }));
+  const maySetContent = !actor.viewAs && (await can(actor, "lessons:assign", { userId: student }));
+  const tc = await getTranslations("StudentContent");
   const label = (kind: string, key: string) => {
     const o = options.find((x) => x.kind === kind && x.key === key);
     return o ? `${o.emoji ?? ""} ${locale === "ar" ? o.name_ar : o.name_en}`.trim() : key;
@@ -85,6 +88,13 @@ export default async function LearnerPage({
           </p>
         </section>
       ))}
+      {maySetContent && (
+        <Button asChild variant="outline" size="sm" className="self-start">
+          <Link href={`/teacher/groups/${student}/content`} data-content-open>
+            {tc("open")}
+          </Link>
+        </Button>
+      )}
       {canResetPin && (
         <section className="flex flex-col gap-2">
           <h2 className="font-semibold">{t("signIn")}</h2>

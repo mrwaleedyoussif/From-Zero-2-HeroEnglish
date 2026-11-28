@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { audienceFor, departmentHref } from "@/features/departments/catalog";
-import { allDepartments, departmentsFor } from "@/features/departments/states";
+import { allDepartments, departmentsForLearner } from "@/features/departments/states";
 import { departmentIcon } from "@/features/departments/icons";
 import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
@@ -44,7 +44,11 @@ async function Departments({ actor }: { actor: Actor }) {
       : await db.from("schools").select("code, name_en").eq("id", schoolId).maybeSingle();
   const audience = school && audienceFor(school);
   if (!staff && !audience) return null;
-  const list = staff ? allDepartments() : audience ? await departmentsFor(audience) : [];
+  const list = staff
+    ? allDepartments()
+    : audience
+      ? await departmentsForLearner(audience, actor.effective.id)
+      : [];
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
   const t = await getTranslations({ locale, namespace: "Departments" });
   return (

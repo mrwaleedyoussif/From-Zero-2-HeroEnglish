@@ -1805,6 +1805,44 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"student_content": {
+                  Row: {
+                    "created_at": string,"department": string,"id": string,"level": string | null,"school_id": string,"set_by": string | null,"student_id": string,"unit_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"department": string,"id"?: string,"level"?: string | null,"school_id": string,"set_by"?: string | null,"student_id": string,"unit_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"department"?: string,"id"?: string,"level"?: string | null,"school_id"?: string,"set_by"?: string | null,"student_id"?: string,"unit_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_content_school_id_fkey"
+      columns: ["school_id"]
+isOneToOne: false
+      referencedRelation: "schools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "course_units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"submission_scores": {
                   Row: {
                     "cefr": string,"comment": string | null,"created_at": string,"id": string,"rubric_id": string | null,"school_id": string,"scorer_id": string,"scores": NonNullable<Json>,"submission_id": string,"updated_at": string
@@ -2528,6 +2566,9 @@ isOneToOne: false
                            },
 "send_message":
 { Args: { "p_audience": string,"p_body": string,"p_targets": Json }; Returns: string
+                           },
+"set_student_content":
+{ Args: { "p_items": Json,"p_student": string }; Returns: number
                            },
 "staff_last_seen":
 { Args: { "p_school": string }; Returns: {

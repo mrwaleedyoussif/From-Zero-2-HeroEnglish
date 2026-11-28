@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { type Audience, type Department, departmentHref } from "../catalog";
 import { departmentIcon } from "../icons";
-import { departmentsFor } from "../states";
+import { departmentsFor, departmentsForLearner } from "../states";
 import "./department-grid.css";
 
 /**
@@ -14,7 +14,10 @@ export async function DepartmentGrid({
   locale,
   linked = false,
   all,
+  studentId,
 }: {
+  /** A learner's own list: less whatever has been kept from this student. */
+  studentId?: string;
   audience: Audience | "all";
   /** Staff who may see content get every department (see `allDepartments`). */
   all?: Department[];
@@ -25,7 +28,13 @@ export async function DepartmentGrid({
   const other = locale === "ar" ? "en" : "ar";
   const t = await getTranslations({ locale, namespace: "Departments" });
   const o = await getTranslations({ locale: other, namespace: "Departments" });
-  const departments = all ?? (audience === "all" ? [] : await departmentsFor(audience));
+  const departments =
+    all ??
+    (audience === "all"
+      ? []
+      : studentId
+        ? await departmentsForLearner(audience, studentId)
+        : await departmentsFor(audience));
 
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-departments={audience}>

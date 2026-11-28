@@ -169,7 +169,8 @@
     "ttsKey": "The recording service refused the key. Check the ElevenLabs key in the site settings.",
     "ttsQuota": "The recording account has no credits left. Wait for the monthly renewal or switch to another account's key.",
     "ttsBusy": "The recording service is busy. Wait a minute and try again.",
-    "ttsFailed": "The recording service did not answer. Wait a minute and try again."
+    "ttsFailed": "The recording service did not answer. Wait a minute and try again.",
+    "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\"."
   },
   "Done": {
     "saved": "Saved",
@@ -2154,5 +2155,20 @@
       "missed": "missed",
       "off": "off the line"
     }
+  },
+  "StudentContent": {
+    "title": "What {name} sees",
+    "intro": "Choose the departments, levels and units this student is shown. Other students are not affected.",
+    "mode": "This student sees",
+    "all": "Everything the school offers (normal)",
+    "only": "Only what I tick below",
+    "help": "Tick a whole department, or open it to tick single levels or units. What you tick here opens for the student at once; everything else is hidden from them.",
+    "whole": "the whole department",
+    "part": "Choose levels or units instead",
+    "wholeLevel": "the whole level",
+    "units": "Units of {level}",
+    "save": "Save",
+    "open": "Choose what this student sees",
+    "limited": "This student is shown only chosen content."
   }
 }

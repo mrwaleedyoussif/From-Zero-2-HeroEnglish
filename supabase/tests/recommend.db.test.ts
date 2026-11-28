@@ -118,6 +118,37 @@ describe("recommending units", () => {
     }));
 });
 
+describe("choosing what one student is shown", () => {
+  it("a teacher sets it for their own student only; the change is recorded", () =>
+    inTx(db, async () => {
+      const set = "select public.set_student_content($1, $2::jsonb)";
+      const items = JSON.stringify([
+        { department: "readingWriting" },
+        { department: "shadowing", level: "A2" },
+        { department: "shadowing", level: "A2" },
+      ]);
+      await as(db, demo.teacher);
+      const { rows } = await db.query(set, [demo.student1, items]);
+      expect(Number(Object.values(rows[0] ?? {})[0])).toBe(2); // the repeated row is kept once
+      await expectRejects(db, set, [demo.student11, items], /forbidden/); // a student of 4B
+      await expectRejects(db, set, [demo.teacher, items], /forbidden/); // not a student
+
+      await as(db, demo.student1);
+      expect(await count(db, "select 1 from student_content")).toBe(2);
+      await expectRejects(db, set, [demo.student1, "[]"], /forbidden/);
+      await as(db, demo.student11);
+      expect(await count(db, "select 1 from student_content")).toBe(0);
+
+      // The Owner may do it for anyone; an empty list removes the limit.
+      await as(db, demo.owner);
+      await db.query(set, [demo.student1, "[]"]);
+      expect(await count(db, "select 1 from student_content")).toBe(0);
+      expect(await count(db, "select 1 from audit_log where action = 'student_content.set'")).toBe(
+        2,
+      );
+    }));
+});
+
 describe("general learners are the Owner's until given to a teacher", () => {
   it("no teacher or school leader sees a general learner; the one the Owner chooses does", () =>
     inTx(db, async () => {

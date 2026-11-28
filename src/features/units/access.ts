@@ -1,6 +1,7 @@
 import "server-only";
 import { audienceFor } from "@/features/departments/catalog";
-import { departmentsForLearner } from "@/features/departments/states";
+import { showsMocks } from "@/features/departments/content-limit";
+import { contentLimit, departmentsForLearner } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -27,4 +28,11 @@ export async function mayOpenStrand(actor: Actor, strand: string): Promise<boole
       (d) => !d.soon && (d.strand === strand || d.strands?.includes(strand)),
     )
   );
+}
+
+/** STEP's mock exams: the department is open to the person, and the exams were not kept back. */
+export async function mayOpenMocks(actor: Actor): Promise<boolean> {
+  if (!(await mayOpenStrand(actor, "SG"))) return false;
+  if (await canSomewhere(actor, "content:view")) return true;
+  return showsMocks(await contentLimit(actor.effective.id));
 }

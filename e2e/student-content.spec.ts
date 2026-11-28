@@ -50,6 +50,9 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     await expect(page.locator("[data-unit='RW-A1-U01']")).toBeVisible();
     await expect(page.locator("[data-unit='RW-A1-U02']")).toBeVisible();
 
+    await page.goto("/en/student/step/mocks");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("STEP mock exams");
+
     // 2. The teacher opens the student's page and ticks only unit 2 of Reading and Writing.
     const teacher = await (await browser.newContext()).newPage();
     await signInByEmail(teacher, "teacher@demo.linguapath.test");
@@ -78,6 +81,10 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Shown unit 1")).toHaveCount(0);
     await expect(page.locator("[data-part]")).toHaveCount(0);
+
+    // STEP was not ticked, so its mock exams are closed to this student too.
+    await page.goto("/en/student/step/mocks");
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("STEP mock exams");
 
     // 4. Back to "everything": the limit is gone.
     await teacher.reload();

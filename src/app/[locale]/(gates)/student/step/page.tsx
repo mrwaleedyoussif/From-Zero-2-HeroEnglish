@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { strandUnits } from "@/features/units/queries";
-import { mayOpenStrand } from "@/features/units/access";
+import { mayOpenMocks, mayOpenStrand } from "@/features/units/access";
 import { Link } from "@/i18n/navigation";
 import { requirePermission } from "@/lib/auth/guard";
 import "@/features/units/components/units.css";
@@ -23,6 +23,7 @@ export default async function StepPage({ params }: PageProps<"/[locale]/student/
   const actor = await requirePermission(locale, "learning:self", "page.student.step");
   if (!(await mayOpenStrand(actor, "SG"))) notFound();
   const t = await getTranslations("Step");
+  const mocks = await mayOpenMocks(actor);
   const books = await Promise.all(
     BOOKLETS.map(async (b) => ({ ...b, units: await strandUnits(actor, b.strand) })),
   );
@@ -62,22 +63,24 @@ export default async function StepPage({ params }: PageProps<"/[locale]/student/
             </li>
           );
         })}
-        <li>
-          <Link
-            href="/student/step/mocks"
-            data-booklet="mocks"
-            data-hue="teal"
-            className="unit-panel flex min-h-28 items-center gap-4 rounded-2xl p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span aria-hidden className="icon-tile size-12 rounded-xl">
-              <ClipboardList className="size-6" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-lg font-bold">{t("mocks")}</span>
-              <span className="text-sm text-muted-foreground">{t("mocksHelp")}</span>
-            </span>
-          </Link>
-        </li>
+        {mocks && (
+          <li>
+            <Link
+              href="/student/step/mocks"
+              data-booklet="mocks"
+              data-hue="teal"
+              className="unit-panel flex min-h-28 items-center gap-4 rounded-2xl p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span aria-hidden className="icon-tile size-12 rounded-xl">
+                <ClipboardList className="size-6" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-lg font-bold">{t("mocks")}</span>
+                <span className="text-sm text-muted-foreground">{t("mocksHelp")}</span>
+              </span>
+            </Link>
+          </li>
+        )}
       </ul>
     </>
   );

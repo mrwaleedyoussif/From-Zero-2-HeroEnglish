@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { mayOpenStrand } from "@/features/units/access";
+import { mayOpenMocks } from "@/features/units/access";
 import { ActionError, type ActionResult, runAction } from "@/lib/action-result";
 import { getActor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,7 +28,7 @@ export async function startMock(examId: string): Promise<ActionResult<{ attempt:
     const actor = await getActor();
     if (!actor) throw new ActionError("signedOut");
     if (actor.viewAs) throw new ActionError("readOnly");
-    if (!(await mayOpenStrand(actor, "SG"))) throw new ActionError("forbidden");
+    if (!(await mayOpenMocks(actor))) throw new ActionError("forbidden");
     const mock = await loadMock(z.string().parse(examId));
     if (!mock) throw new ActionError("forbidden");
     const last = await latestAttempt(actor.effective.id, mock);

@@ -4,19 +4,12 @@ import type { Answered } from "../queries";
 import { frameId, frameText, lineId } from "../recordings";
 import type { Unit } from "../schema";
 import { PlayScript } from "./play-script";
+import { ReadAlong } from "./read-along";
 import { SpeakButton } from "./speak-button";
 import { SpeechCheck } from "./speech-check";
 import { Bi, UnitPanel } from "./unit-panel";
 import { VoiceSpeed } from "./voice-speed";
 import type { Audio } from "./unit-sections";
-
-type T = Awaited<ReturnType<typeof getTranslations<"Units">>>;
-const speedNames = (t: T) => ({
-  "0.6": t("speed.verySlow"),
-  "0.8": t("speed.slow"),
-  "1": t("speed.normal"),
-  "1.2": t("speed.fast"),
-});
 
 /** Listening: hear the script first; the written script stays folded until asked for. */
 export async function UnitScript({
@@ -30,10 +23,15 @@ export async function UnitScript({
 }) {
   const t = await getTranslations("Units");
   // Line recordings are numbered in order: <unit>-LIN01, -LIN02, …
-  const lines = script.lines.map((l, i) => ({ ...l, src: audio[lineId(unitId, i)] }));
+  const lines = script.lines.map((l, i) => ({
+    ...l,
+    src: audio[lineId(unitId, i)],
+    track: lineId(unitId, i),
+  }));
   return (
     <UnitPanel hue="blue" icon={Ear} title={script.title} part="script">
       {script.setting && <p className="text-muted-foreground">{script.setting}</p>}
+      <VoiceSpeed />
       <PlayScript
         src={audio[script.id]}
         lines={lines}
@@ -44,9 +42,9 @@ export async function UnitScript({
         <ol dir="ltr" className="mt-3 flex flex-col gap-2 text-start">
           {lines.map((line, i) => (
             <li key={`${i}-${line.text}`} className="flex items-start gap-2">
-              <SpeakButton text={line.text} label={t("listen")} src={line.src} />
+              <SpeakButton text={line.text} label={t("listen")} src={line.src} track={line.track} />
               <p>
-                <strong>{line.speaker}:</strong> {line.text}
+                <strong>{line.speaker}:</strong> <ReadAlong track={line.track} text={line.text} />
               </p>
             </li>
           ))}
@@ -84,12 +82,19 @@ export async function UnitSpeaking({
           ))}
         </ul>
       )}
-      {task.frames.length > 0 && <VoiceSpeed label={t("speed.label")} names={speedNames(t)} />}
+      {task.frames.length > 0 && <VoiceSpeed />}
       <ul dir="ltr" className="flex flex-col gap-2">
         {task.frames.map((f, i) => (
           <li key={f} className="flex items-center gap-2">
-            <SpeakButton text={frameText(f)} label={t("listen")} src={audio[frameId(unitId, i)]} />
-            <span className="unit-chip rounded-full px-3 py-1 text-sm">{f}</span>
+            <SpeakButton
+              text={frameText(f)}
+              label={t("listen")}
+              src={audio[frameId(unitId, i)]}
+              track={frameId(unitId, i)}
+            />
+            <span className="unit-chip rounded-full px-3 py-1 text-sm">
+              <ReadAlong track={frameId(unitId, i)} text={f} />
+            </span>
           </li>
         ))}
       </ul>
@@ -121,11 +126,11 @@ export async function UnitShadow({
   return (
     <UnitPanel hue="violet" icon={Repeat2} title={model.title} part="shadow">
       <p className="text-muted-foreground">{t("shadowHelp")}</p>
-      <VoiceSpeed label={t("speed.label")} names={speedNames(t)} />
+      <VoiceSpeed />
       <PlayScript
         slow
         src={audio[`${unitId}-SPD01`]}
-        lines={model.chunks.map((c) => ({ text: c.text, src: audio[c.id] }))}
+        lines={model.chunks.map((c) => ({ text: c.text, src: audio[c.id], track: c.id }))}
         labels={{ play: t("playAll"), stop: t("stop") }}
       />
       <ol dir="ltr" className="flex flex-col gap-3 text-start">
@@ -135,10 +140,10 @@ export async function UnitShadow({
             data-chunk={c.id}
             className="flex items-start gap-3 rounded-xl border border-border bg-background p-3"
           >
-            <SpeakButton text={c.text} label={t("listen")} src={audio[c.id]} />
+            <SpeakButton text={c.text} label={t("listen")} src={audio[c.id]} track={c.id} />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <p className="text-lg font-medium">
-                {c.display ?? c.text}{" "}
+                <ReadAlong track={c.id} text={c.display ?? c.text} />{" "}
                 {c.intonation && (
                   <span className="unit-chip rounded-full px-2">{c.intonation}</span>
                 )}

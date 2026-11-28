@@ -397,6 +397,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"course_recommendations": {
+                  Row: {
+                    "class_id": string | null,"created_at": string,"id": string,"level": string | null,"note": string | null,"recommended_by": string | null,"school_id": string,"strand": string,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id": string,"strand": string,"student_id": string
+                  }
+                  Update: {
+                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id"?: string,"strand"?: string,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_recommendations_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_recommendations_recommended_by_fkey"
+      columns: ["recommended_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_recommendations_school_id_fkey"
+      columns: ["school_id"]
+isOneToOne: false
+      referencedRelation: "schools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_recommendations_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"course_unit_progress": {
                   Row: {
                     "answers": NonNullable<Json>,"completed_at": string | null,"correct": number,"created_at": string,"school_id": string,"student_id": string,"total": number,"unit_id": string,"updated_at": string,"writing": string | null
@@ -1767,6 +1805,44 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"student_content": {
+                  Row: {
+                    "created_at": string,"department": string,"id": string,"level": string | null,"school_id": string,"set_by": string | null,"student_id": string,"unit_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"department": string,"id"?: string,"level"?: string | null,"school_id": string,"set_by"?: string | null,"student_id": string,"unit_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"department"?: string,"id"?: string,"level"?: string | null,"school_id"?: string,"set_by"?: string | null,"student_id"?: string,"unit_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_content_school_id_fkey"
+      columns: ["school_id"]
+isOneToOne: false
+      referencedRelation: "schools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_content_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "course_units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"submission_scores": {
                   Row: {
                     "cefr": string,"comment": string | null,"created_at": string,"id": string,"rubric_id": string | null,"school_id": string,"scorer_id": string,"scores": NonNullable<Json>,"submission_id": string,"updated_at": string
@@ -2449,6 +2525,9 @@ isOneToOne: false
               "full_name": string,"kind": string,"school_id": string,"seen_at": string,"user_id": string
             }[]
                            },
+"recommend_course":
+{ Args: { "p_class": string,"p_label": string,"p_level": string,"p_note": string,"p_strand": string,"p_targets": Json }; Returns: number
+                           },
 "recommend_unit":
 { Args: { "p_class": string,"p_note": string,"p_targets": Json,"p_unit": string }; Returns: number
                            },
@@ -2487,6 +2566,9 @@ isOneToOne: false
                            },
 "send_message":
 { Args: { "p_audience": string,"p_body": string,"p_targets": Json }; Returns: string
+                           },
+"set_student_content":
+{ Args: { "p_items": Json,"p_student": string }; Returns: number
                            },
 "staff_last_seen":
 { Args: { "p_school": string }; Returns: {

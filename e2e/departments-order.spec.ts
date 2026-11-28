@@ -38,6 +38,8 @@ test("the Owner opens a department; its units open one after another", async ({ 
     sql(`insert into course_units (id, strand, level, unit, title, content, hash)
          values ('RW-A1-U0${n}', 'RW', 'A1', ${n}, 'Order unit ${n}', '${unit(n)}'::jsonb, 'x${n}')
          on conflict (id) do nothing`);
+  sql(`insert into course_units (id, strand, level, unit, title, content, hash)
+       values ('RW-B1-U01', 'RW', 'B1', 1, 'Far unit', '{}'::jsonb, 'far') on conflict (id) do nothing`);
   try {
     // 1. The Owner closes Reading and Writing for Andalus, then opens it again.
     const owner = await (await browser.newContext()).newPage();
@@ -91,11 +93,32 @@ test("the Owner opens a department; its units open one after another", async ({ 
     const pick = page.locator("[data-recommended='RW-A1-U02']");
     await expect(pick).toContainText("Order unit 2");
     await expect(pick).toContainText("Read it before Sunday");
+    await expect(pick).toContainText(/Recommended by \S+/);
     await page.goto("/en/student/units/RW");
     await expect(page.locator("[data-unit='RW-A1-U02']:not([data-locked])")).toContainText(
       "Recommended by your teacher",
     );
     await expect(page.locator("[data-part='recommend']")).toHaveCount(0); // never for a learner
+
+    // 4. The teacher recommends a whole level of the department: it opens for the class too.
+    await expect(page.locator("[data-unit='RW-B1-U01'][data-locked]")).toBeVisible();
+    await teacher.goto("/en/student/units/RW");
+    await teacher.locator("[data-recommend-open]").click();
+    await panel
+      .getByRole("navigation", { name: "Choose a class" })
+      .getByRole("link")
+      .first()
+      .click();
+    await panel.getByLabel("What to recommend").selectOption("B1");
+    await panel.getByRole("checkbox", { name: /The whole class/ }).check();
+    await panel.locator("[data-recommend]").click();
+    await expect(teacher.getByText("Recommended", { exact: true })).toBeVisible();
+    await page.goto("/en/student");
+    await expect(page.locator("[data-recommended-course='RW:B1']")).toContainText(
+      /Reading and Writing · B1Recommended by \S+/,
+    );
+    await page.goto("/en/student/units/RW");
+    await expect(page.locator("[data-unit='RW-B1-U01']:not([data-locked])")).toBeVisible();
 
     await page.goto("/en/student/units/RW/RW-A1-U01");
     await page.locator("[data-question='Q1']").getByRole("button", { name: "True" }).click();
@@ -106,6 +129,8 @@ test("the Owner opens a department; its units open one after another", async ({ 
   } finally {
     // Finishing work sends the learner notifications; later tests count them.
     sql(`delete from notifications where created_at >= '${since}'`);
+    sql("delete from course_recommendations where strand = 'RW'");
+    sql("delete from course_units where id = 'RW-B1-U01'");
     sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
     sql("delete from department_states where audience = 'andalus-international'");
     sql("delete from course_units where id in ('RW-A1-U01', 'RW-A1-U02')");

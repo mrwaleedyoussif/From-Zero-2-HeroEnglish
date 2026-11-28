@@ -7,7 +7,7 @@ import { MockResult } from "@/features/mocks/components/mock-result";
 import { StartMock } from "@/features/mocks/components/start-mock";
 import { mockAudio } from "@/features/mocks/list";
 import { publicSection, questionsIn } from "@/features/mocks/schema";
-import { mayOpenStrand } from "@/features/units/queries";
+import { mayOpenStrand } from "@/features/units/access";
 import { requirePermission } from "@/lib/auth/guard";
 
 // Marking an exam reads and writes one row: well inside a request's time.

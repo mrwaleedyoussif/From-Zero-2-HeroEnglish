@@ -76,3 +76,16 @@
   background: var(--hue-bg);
   color: var(--hue-fg);
 }
+
+/* Reading along: the word the voice is saying now. */
+.read-now {
+  border-radius: 0.3em;
+  background: var(--color-amber-300, #fcd34d);
+  color: #1c1917;
+  box-shadow: 0 0 0 0.15em var(--color-amber-300, #fcd34d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .read-now {
+    transition: background-color 80ms linear;
+  }
+}

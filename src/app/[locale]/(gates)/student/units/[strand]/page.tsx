@@ -4,7 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
 import { CATALOG } from "@/features/departments/catalog";
-import { mayOpenStrand, strandUnits } from "@/features/units/queries";
+import { RecommendButton, RecommendUnit } from "@/features/units/components/recommend-unit";
+import { strandUnits } from "@/features/units/queries";
+import { mayOpenStrand } from "@/features/units/access";
 import { LEVELS } from "@/features/units/schema";
 import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
@@ -16,8 +18,12 @@ import "@/features/units/components/units.css";
 const HUES = ["green", "teal", "blue", "violet", "pink", "rose", "orange", "amber"] as const;
 
 /** A course's units, level by level, in the order their author gave them. */
-export default async function UnitsPage({ params }: PageProps<"/[locale]/student/units/[strand]">) {
+export default async function UnitsPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/student/units/[strand]">) {
   const { locale, strand } = await params;
+  const { recommend, class: classId } = await searchParams;
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.units");
   if (!/^[A-Z]{1,8}$/.test(strand) || !(await mayOpenStrand(actor, strand))) notFound();
@@ -30,6 +36,8 @@ export default async function UnitsPage({ params }: PageProps<"/[locale]/student
   const units = await strandUnits(actor, strand);
   const done = units.filter((u) => u.done).length;
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
+  const levels = LEVELS.filter((level) => units.some((u) => u.level === level));
+  const here = `/student/units/${strand}`;
 
   return (
     <>
@@ -42,7 +50,20 @@ export default async function UnitsPage({ params }: PageProps<"/[locale]/student
               : strand
         }
         description={t("listIntro", { done, total: units.length })}
+        actions={
+          mayRecommend && units.length > 0 ? (
+            <RecommendButton here={here} label={t("recommend.courseOpen")} />
+          ) : undefined
+        }
       />
+      {mayRecommend && recommend && (
+        <RecommendUnit
+          actor={actor}
+          course={{ strand, levels }}
+          here={here}
+          classId={typeof classId === "string" ? classId : undefined}
+        />
+      )}
       {mayRecommend && (
         <p
           data-recommend-hint
@@ -52,7 +73,7 @@ export default async function UnitsPage({ params }: PageProps<"/[locale]/student
         </p>
       )}
       {units.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
-      {LEVELS.filter((level) => units.some((u) => u.level === level)).map((level, i) => (
+      {levels.map((level, i) => (
         <section
           key={level}
           data-level={level}

@@ -1,6 +1,6 @@
 import "server-only";
 import { audienceFor } from "@/features/departments/catalog";
-import { departmentsFor } from "@/features/departments/states";
+import { departmentsForLearner } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +22,12 @@ export async function mayOpenHandwriting(actor: Actor, _style?: Style): Promise<
     .eq("id", schoolId)
     .maybeSingle();
   const audience = school && audienceFor(school);
-  return !!audience && (await departmentsFor(audience)).some((d) => !d.soon && d.home === HOME);
+  return (
+    !!audience &&
+    (await departmentsForLearner(audience, actor.effective.id)).some(
+      (d) => !d.soon && d.home === HOME,
+    )
+  );
 }
 
 export interface Step {

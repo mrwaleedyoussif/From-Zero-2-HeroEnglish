@@ -6,7 +6,7 @@ import { groupsAndTeams, myClasses, roster } from "@/features/learning/teacher/q
 import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
-import { recommendUnit } from "../recommend-actions";
+import { recommendCourse, recommendUnit } from "../recommend-actions";
 import { recommendedCount } from "../recommended";
 import { UnitPanel } from "./unit-panel";
 
@@ -20,21 +20,25 @@ const box =
 export async function RecommendUnit({
   actor,
   unitId,
+  course,
   here,
   classId,
 }: {
   actor: Actor;
-  unitId: string;
-  /** This unit's page, to come back to after choosing a class. */
+  unitId?: string;
+  /** Instead of a unit: a whole department (course), or one of its levels. */
+  course?: { strand: string; levels: readonly string[] };
+  /** This page, to come back to after choosing a class. */
   here: string;
   classId?: string;
 }) {
   if (actor.viewAs || !(await canSomewhere(actor, "lessons:assign"))) return null;
   const t = await getTranslations("Units");
+  const title = t(course ? "recommend.courseTitle" : "recommend.title");
   const classes = await myClasses(actor, "lessons:assign");
   if (classes.length === 0)
     return (
-      <UnitPanel hue="violet" icon={Send} title={t("recommend.title")} part="recommend">
+      <UnitPanel hue="violet" icon={Send} title={title} part="recommend">
         <p className="text-sm text-muted-foreground" data-no-class>
           {t("recommend.noClass")}
         </p>
@@ -45,18 +49,19 @@ export async function RecommendUnit({
   const [students, sets, already] = await Promise.all([
     chosen ? roster(chosen.id) : [],
     chosen ? groupsAndTeams(chosen.id) : { groups: [] },
-    recommendedCount(unitId),
+    unitId ? recommendedCount(unitId) : 0,
   ]);
   return (
-    <UnitPanel hue="violet" icon={Send} title={t("recommend.title")} part="recommend">
+    <UnitPanel hue="violet" icon={Send} title={title} part="recommend">
       <p className="text-sm text-muted-foreground" data-recommended={already}>
-        {t("recommend.help")} {already > 0 && t("recommend.already", { count: already })}
+        {t(course ? "recommend.courseHelp" : "recommend.help")}{" "}
+        {already > 0 && t("recommend.already", { count: already })}
       </p>
       <nav aria-label={t("recommend.pickClass")} className="flex flex-wrap gap-2">
         {classes.map((c) => (
           <Link
             key={c.id}
-            href={`${here}?class=${c.id}`}
+            href={`${here}?recommend=1&class=${c.id}`}
             aria-current={c.id === chosen?.id ? "true" : undefined}
             className={`rounded-full border px-3 py-1 text-sm font-semibold ${c.id === chosen?.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
           >
@@ -66,11 +71,28 @@ export async function RecommendUnit({
       </nav>
       {chosen && (
         <ActionForm
-          action={recommendUnit}
+          action={course ? recommendCourse : recommendUnit}
           className="flex flex-col gap-3"
           successMessage="recommended"
         >
-          <input type="hidden" name="unit" value={unitId} />
+          {unitId && <input type="hidden" name="unit" value={unitId} />}
+          {course && (
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+              {t("recommend.what")}
+              <input type="hidden" name="strand" value={course.strand} />
+              <select
+                name="level"
+                className="min-h-11 rounded-xl border border-input bg-background px-3 font-normal"
+              >
+                <option value="">{t("recommend.wholeCourse")}</option>
+                {course.levels.map((l) => (
+                  <option key={l} value={l}>
+                    {t("level", { level: l })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <input type="hidden" name="class_id" value={chosen.id} />
           <label className={`${box} font-semibold`}>
             <input type="checkbox" name="whole" />

@@ -2,7 +2,9 @@ import { Languages } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Answered } from "../queries";
 import type { Unit } from "../schema";
+import { ReadAlong } from "./read-along";
 import { SpeakButton } from "./speak-button";
+import { VoiceSpeed } from "./voice-speed";
 import { SpeechCheck } from "./speech-check";
 import { Bi, UnitPanel } from "./unit-panel";
 import type { Audio } from "./unit-sections";
@@ -26,6 +28,7 @@ export async function UnitWords({
   return (
     <UnitPanel hue="violet" icon={Languages} title={t("words")} part="words">
       <p className="text-sm text-muted-foreground">{t("wordsHelp")}</p>
+      <VoiceSpeed />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {unit.vocabulary.map((w) => (
           <li
@@ -45,8 +48,16 @@ export async function UnitWords({
               )}
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <SpeakButton text={w.word} label={t("listen")} src={audio[w.id]} natural />
-                  <strong className="text-lg">{w.word}</strong>
+                  <SpeakButton
+                    text={w.word}
+                    label={t("listen")}
+                    src={audio[w.id]}
+                    natural
+                    track={w.id}
+                  />
+                  <strong className="text-lg">
+                    <ReadAlong track={w.id} text={w.word} />
+                  </strong>
                   {w.pos && <span className="unit-chip rounded-full px-2 text-xs">{w.pos}</span>}
                 </div>
                 {(w.ipa || w.syllables) && (

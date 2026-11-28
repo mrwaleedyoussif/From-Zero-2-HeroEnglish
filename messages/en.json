@@ -169,7 +169,8 @@
     "ttsKey": "The recording service refused the key. Check the ElevenLabs key in the site settings.",
     "ttsQuota": "The recording account has no credits left. Wait for the monthly renewal or switch to another account's key.",
     "ttsBusy": "The recording service is busy. Wait a minute and try again.",
-    "ttsFailed": "The recording service did not answer. Wait a minute and try again."
+    "ttsFailed": "The recording service did not answer. Wait a minute and try again.",
+    "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\"."
   },
   "Done": {
     "saved": "Saved",
@@ -1906,15 +1907,20 @@
       "send": "Recommend",
       "badge": "Recommended by your teacher",
       "from": "Recommended by {name}",
-      "hint": "Teachers: open any unit below and press \"Recommend\" beside its title to send it to a class, a group or a student.",
-      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you general learners, then you can recommend this unit."
+      "hint": "Teachers: press \"Recommend this department\" above to send the department or one level to a class, a group or a student. To send one unit, open it and press \"Recommend\" beside its title.",
+      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you general learners, then you can recommend this unit.",
+      "courseOpen": "Recommend this department",
+      "courseTitle": "Recommend this department or a level",
+      "courseHelp": "Choose the whole department or one level, then who should do it. They get a notice and see it on their home page; a recommended level opens for them at once.",
+      "what": "What to recommend",
+      "wholeCourse": "The whole department"
     },
     "speed": {
       "label": "Voice speed",
-      "verySlow": "Very slow",
-      "slow": "Slow",
-      "normal": "Normal",
-      "fast": "Fast"
+      "slower": "Slower",
+      "faster": "Faster",
+      "normal": "Back to normal speed",
+      "reset": "Speed {percent}%. Back to normal speed"
     },
     "recordings": {
       "help": "Recorded voices: natural recordings of every unit's words, shadowing lines, speaking phrases, listening scripts and reading texts, saved in Drive 02_Media / audio / units. They play instead of the device voice as soon as they are made. Recording uses credits from your ElevenLabs account (one for each letter); nothing is recorded twice.",
@@ -2149,5 +2155,20 @@
       "missed": "missed",
       "off": "off the line"
     }
+  },
+  "StudentContent": {
+    "title": "What {name} sees",
+    "intro": "Choose the departments, levels and units this student is shown. Other students are not affected.",
+    "mode": "This student sees",
+    "all": "Everything the school offers (normal)",
+    "only": "Only what I tick below",
+    "help": "Tick a whole department, or open it to tick single levels or units. What you tick here opens for the student at once; everything else is hidden from them.",
+    "whole": "the whole department",
+    "part": "Choose levels or units instead",
+    "wholeLevel": "the whole level",
+    "units": "Units of {level}",
+    "save": "Save",
+    "open": "Choose what this student sees",
+    "limited": "This student is shown only chosen content."
   }
 }

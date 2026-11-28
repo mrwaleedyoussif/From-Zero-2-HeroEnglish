@@ -16,7 +16,7 @@ export function PlayScript({
   src,
   slow,
 }: {
-  lines: { speaker?: string; text: string; src?: string }[];
+  lines: { speaker?: string; text: string; src?: string; track?: string }[];
   labels: { play: string; stop: string };
   src?: string;
   slow?: boolean;
@@ -34,7 +34,8 @@ export function PlayScript({
       const next = (i: number) => {
         const line = lines[i];
         if (!line?.src) return end();
-        playRecording(line.src, () => next(i + 1));
+        const read = line.track ? { track: line.track, text: line.text } : undefined;
+        playRecording(line.src, () => next(i + 1), read);
       };
       return next(0);
     }
@@ -45,6 +46,7 @@ export function PlayScript({
         speak(line.text, {
           speaker: speakers.indexOf(line.speaker ?? ""),
           slow,
+          track: line.track,
           onEnd: i === lines.length - 1 ? end : undefined,
         }),
       );

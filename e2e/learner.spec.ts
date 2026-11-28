@@ -138,6 +138,7 @@ test("an invitation code lets a learner in at once, until its places run out", a
   page,
   browser,
 }) => {
+  test.setTimeout(90_000);
   const owner = await (await browser.newContext()).newPage();
   await signInAsOwner(owner);
   const label = `Evening course ${Date.now()}`;

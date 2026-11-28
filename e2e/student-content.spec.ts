@@ -47,7 +47,8 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     const cards = page.locator("[data-widget='widget.student.departments'] [data-department]");
     await expect(cards.nth(1)).toBeVisible(); // more than one
     await page.goto("/en/student/units/RW");
-    await expect(page.locator("[data-unit]")).toHaveCount(2);
+    await expect(page.locator("[data-unit='RW-A1-U01']")).toBeVisible();
+    await expect(page.locator("[data-unit='RW-A1-U02']")).toBeVisible();
 
     // 2. The teacher opens the student's page and ticks only unit 2 of Reading and Writing.
     const teacher = await (await browser.newContext()).newPage();
@@ -58,7 +59,7 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     await teacher.getByRole("radio", { name: "Only what I tick below" }).check();
     const rw = teacher.locator("[data-content-department='readingWriting']");
     await rw.getByText("Choose levels or units instead").click();
-    await rw.getByText("Units of A1").click();
+    await rw.getByText("Units of A1", { exact: true }).click();
     await rw.getByRole("checkbox", { name: /Shown unit 2/ }).check();
     await teacher.locator("[data-content-save]").click();
     await expect(teacher.getByText("Saved", { exact: true })).toBeVisible();
@@ -85,7 +86,8 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     await teacher.locator("[data-content-save]").click();
     await expect(teacher.getByText("Saved", { exact: true })).toBeVisible();
     await page.goto("/en/student/units/RW");
-    await expect(page.locator("[data-unit]")).toHaveCount(2);
+    await expect(page.locator("[data-unit='RW-A1-U01']")).toBeVisible();
+    await expect(page.locator("[data-unit='RW-A1-U02']")).toBeVisible();
   } finally {
     sql(`delete from student_content where student_id = '${omar}'`);
     sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);

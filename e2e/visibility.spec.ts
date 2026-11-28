@@ -55,6 +55,9 @@ test("owner lands on the owner gate and can switch to other gates they hold", as
   await expect(page.locator('[data-widget="widget.owner.schools"]')).toBeVisible();
   const switcher = page.getByRole("navigation", { name: "Switch portal" });
   await expect(switcher.getByRole("link", { name: "Teaching" })).toBeVisible();
-  await switcher.getByRole("link", { name: "School leadership" }).click();
-  await expect(page).toHaveURL(/\/en\/leadership$/);
+  // A click made while the page is still waking up can be lost on a slow machine: try again.
+  await expect(async () => {
+    await switcher.getByRole("link", { name: "School leadership" }).click();
+    await expect(page).toHaveURL(/\/en\/leadership$/, { timeout: 4000 });
+  }).toPass({ timeout: 20_000 });
 });

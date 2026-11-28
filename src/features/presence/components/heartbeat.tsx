@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { touchPresence } from "../actions";
 
 const EVERY = 60_000;
 
@@ -9,7 +8,8 @@ const EVERY = 60_000;
 export function Heartbeat() {
   useEffect(() => {
     const beat = () => {
-      if (document.visibilityState === "visible") void touchPresence().catch(() => undefined);
+      if (document.visibilityState !== "visible") return;
+      void fetch("/api/presence", { method: "POST", keepalive: true }).catch(() => undefined);
     };
     beat();
     const timer = setInterval(beat, EVERY);

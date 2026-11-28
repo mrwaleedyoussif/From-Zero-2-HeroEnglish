@@ -62,6 +62,13 @@ export const serverEnvSchema = publicEnvSchema
     AI_MODEL: z.string().min(3).default("claude-sonnet-5-5"),
     /** How hard the AI reader thinks: more is slower and costs a little more. */
     AI_EFFORT: z.enum(["low", "medium", "high"]).default("medium"),
+    /** Recorded voices for course units (lib/tts). "elevenlabs" needs ELEVENLABS_API_KEY. */
+    TTS_PROVIDER: z.enum(["off", "elevenlabs", "fake"]).default("off"),
+    ELEVENLABS_API_KEY: optionalString,
+    TTS_MODEL: z.string().min(3).default("eleven_v4"),
+    /** Voice ids, comma separated; a second one is used for a second speaker of that gender. */
+    TTS_VOICES_FEMALE: z.string().min(3).default("XrExE9yKIg1WjnnlVkGX,hpp4J3VqNfWAUOO0d1Us"),
+    TTS_VOICES_MALE: z.string().min(3).default("bIHbv24MWmeRgasZH58o,iP95p4xoKVk53GoZ742B"),
     DEFAULT_TIMEZONE: z.string().min(1).default("Asia/Riyadh"),
     /** Multiplies sign-in rate limits; raise only for automated test runs (default 1). */
     RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(1000).default(1),

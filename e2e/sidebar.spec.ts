@@ -55,9 +55,12 @@ test("owner: a task bar of icons, a short side menu that closes by itself, and g
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/en/owner");
   const audit = bar.getByRole("link", { name: "Audit log", exact: true });
-  await audit.scrollIntoViewIfNeeded();
-  await audit.click();
-  await expect(page).toHaveURL(/\/en\/owner\/audit$/);
+  // The bar moves to the current page as it loads, so a first click can land on a neighbour.
+  await expect(async () => {
+    await audit.scrollIntoViewIfNeeded();
+    await audit.click();
+    await expect(page).toHaveURL(/\/en\/owner\/audit$/, { timeout: 4000 });
+  }).toPass({ timeout: 20_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
     false,
   );

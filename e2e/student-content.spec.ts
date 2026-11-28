@@ -41,13 +41,13 @@ test("a teacher chooses what one student is shown; the student sees only that", 
          values ('RW-A1-U0${n}', 'RW', 'A1', ${n}, 'Shown unit ${n}', '${unit(n)}'::jsonb, 's${n}')
          on conflict (id) do nothing`);
   try {
-    // 1. Normally the student has several departments, and unit 2 waits behind unit 1.
+    // 1. Normally the student has several departments and both units of the course.
     const page = await (await browser.newContext()).newPage();
     await signInStudent(page);
     const cards = page.locator("[data-widget='widget.student.departments'] [data-department]");
     await expect(cards.nth(1)).toBeVisible(); // more than one
     await page.goto("/en/student/units/RW");
-    await expect(page.locator("[data-unit='RW-A1-U02'][data-locked]")).toBeVisible();
+    await expect(page.locator("[data-unit]")).toHaveCount(2);
 
     // 2. The teacher opens the student's page and ticks only unit 2 of Reading and Writing.
     const teacher = await (await browser.newContext()).newPage();

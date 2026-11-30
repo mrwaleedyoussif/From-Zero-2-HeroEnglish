@@ -142,6 +142,14 @@ describe("Phonics Teacher's Guides", () => {
     expect(units[1]?.quiz[2]?.text?.title).toBe("Chad and the Fish");
   });
 
+  it("keeps a plus level apart from the level below it", () => {
+    const plus = GUIDE.replace("Level 2 · A1b ·", "Level 7 · B1+ ·");
+    const name = NAME.replace("Level 2", "Level 7");
+    expect(readGuide(name, plus)?.cefr).toBe("B1+");
+    const units = guideToUnits(readGuide(name, plus)!).map((u) => unitSchema.parse(u));
+    expect(units[0]?.level).toBe("B1+");
+  });
+
   it("reads only the guides, by their file names", () => {
     expect(
       readGuide("Phonics & Word Study – Level 2 Unit 1 – Student Book.docx", GUIDE),

@@ -2,8 +2,9 @@
 
 import { Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type Cheer as Kind, playCheer } from "../sounds";
+import { CheerShow } from "./cheer-show";
 import "./cheer.css";
 
 const PIECES = ["⭐", "✨", "🎉", "⭐", "💫", "✨", "🌟", "🎊", "⭐", "✨", "💫", "🌟"];
@@ -17,7 +18,11 @@ export function Cheer({ score }: { score: number }) {
   const t = useTranslations("Rewards");
   const kind: Kind = score >= 80 ? "great" : score >= 50 ? "good" : "tryAgain";
   const lines = Object.values(t.raw(`cheer.${kind}`) as Record<string, string>);
-  const line = lines[score % lines.length] ?? "";
+  // A different praise each time (picked once, when the moment appears).
+  const [pick] = useState(() => Math.floor(Math.random() * 1000));
+  const line = lines[pick % lines.length] ?? "";
+  const [show, setShow] = useState(kind !== "tryAgain");
+  const done = useCallback(() => setShow(false), []);
 
   useEffect(() => {
     playCheer(kind);
@@ -25,6 +30,7 @@ export function Cheer({ score }: { score: number }) {
 
   return (
     <div className="cheer relative flex flex-col items-center gap-2" data-cheer={kind}>
+      {show && <CheerShow great={kind === "great"} line={line} onDone={done} />}
       {kind === "great" && (
         <div aria-hidden className="cheer-burst">
           {PIECES.map((p, i) => (
@@ -34,7 +40,8 @@ export function Cheer({ score }: { score: number }) {
           ))}
         </div>
       )}
-      <p role="status" className="cheer-line text-2xl font-extrabold">
+      <p role="status" className="cheer-line text-3xl font-extrabold" data-kind={kind}>
+        {kind === "great" ? "🏆 " : kind === "good" ? "🌟 " : "💪 "}
         {line}
       </p>
       <button

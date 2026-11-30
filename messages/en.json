@@ -1198,16 +1198,24 @@
       "great": {
         "1": "Excellent!",
         "2": "Brilliant!",
-        "3": "Well done!",
-        "4": "Fantastic work!"
+        "3": "Superstar!",
+        "4": "Amazing work!",
+        "5": "You nailed it!",
+        "6": "Fantastic!",
+        "7": "Outstanding!",
+        "8": "Perfect!"
       },
       "good": {
-        "1": "Good job — keep going!",
-        "2": "Nice work!"
+        "1": "Great job!",
+        "2": "Well done!",
+        "3": "Nice work — keep it up!",
+        "4": "You're on fire!",
+        "5": "Super effort!"
       },
       "tryAgain": {
         "1": "You're getting there — try once more!",
-        "2": "Good effort. Have another go!"
+        "2": "Good effort. Have another go!",
+        "3": "Almost! You can do it!"
       },
       "replay": "Play the sound again"
     }

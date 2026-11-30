@@ -1,5 +1,4 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { FormRow, SelectField, TextField } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,8 @@ import {
 } from "@/components/ui/table";
 import { listSchools } from "@/features/schools/queries";
 import { CreateStudentCard, InviteStaffCard } from "@/features/users/components/add-people";
-import { listRoles, listUsers, schoolStructure } from "@/features/users/queries";
+import { UserFiltersBar } from "@/features/users/components/user-filters";
+import { classesOf, listRoles, listUsers, schoolStructure } from "@/features/users/queries";
 import { Link } from "@/i18n/navigation";
 import { can } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
@@ -30,15 +30,25 @@ export default async function UsersPage({
   const t = await getTranslations("Users");
   const sp = await searchParams;
   const str = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
-  const school = str(sp.school);
-  const kind =
-    str(sp.kind) === "staff" || str(sp.kind) === "student"
-      ? (str(sp.kind) as "staff" | "student")
-      : undefined;
-  const q = str(sp.q);
+  const id = (v: string | string[] | undefined) => {
+    const s = str(v);
+    return s && /^[0-9a-f-]{36}$/i.test(s) ? s : undefined;
+  };
+  const pick = <T extends string>(v: string | undefined, allowed: readonly T[]) =>
+    allowed.includes(v as T) ? (v as T) : undefined;
+  const school = id(sp.school);
+  const filters = {
+    school,
+    kind: pick(str(sp.kind), ["staff", "student"] as const),
+    role: id(sp.role),
+    grade: school ? id(sp.grade) : undefined,
+    klass: school ? id(sp.class) : undefined,
+    status: pick(str(sp.status), ["active", "disabled"] as const),
+    q: str(sp.q),
+  };
 
   const [users, schools, roles, structure] = await Promise.all([
-    listUsers({ school, kind, q }),
+    listUsers(filters),
     listSchools(),
     listRoles(),
     school ? schoolStructure(school) : Promise.resolve(null),
@@ -59,34 +69,14 @@ export default async function UsersPage({
           </Button>
         }
       />
-      <form className="contents" method="get">
-        <FormRow>
-          <SelectField
-            label={t("school")}
-            name="school"
-            defaultValue={school ?? ""}
-            placeholder={t("allSchools")}
-            options={schools.map((s) => ({
-              value: s.id,
-              label: `${s.code} · ${localName(s, locale)}`,
-            }))}
-          />
-          <SelectField
-            label={t("kind")}
-            name="kind"
-            defaultValue={kind ?? ""}
-            placeholder={t("everyone")}
-            options={[
-              { value: "staff", label: t("staff") },
-              { value: "student", label: t("students") },
-            ]}
-          />
-          <TextField label={t("search")} name="q" defaultValue={q} type="search" />
-          <Button type="submit" variant="secondary">
-            {t("filter")}
-          </Button>
-        </FormRow>
-      </form>
+      <UserFiltersBar
+        filters={filters}
+        locale={locale}
+        schools={schools}
+        roles={roles}
+        structure={structure}
+        found={users.length}
+      />
 
       <Table>
         <TableHeader>
@@ -94,6 +84,7 @@ export default async function UsersPage({
             <TableHead>{t("fullName")}</TableHead>
             <TableHead>{t("login")}</TableHead>
             <TableHead>{t("school")}</TableHead>
+            <TableHead>{t("class")}</TableHead>
             <TableHead>{t("roles")}</TableHead>
             <TableHead>{t("status")}</TableHead>
           </TableRow>
@@ -114,6 +105,9 @@ export default async function UsersPage({
               </TableCell>
               <TableCell dir="ltr" className="text-start">
                 {u.schools?.code ?? "—"}
+              </TableCell>
+              <TableCell dir="ltr" className="text-start text-sm">
+                {classesOf(u).join(", ") || "—"}
               </TableCell>
               <TableCell className="flex flex-wrap gap-1">
                 {[
@@ -137,7 +131,7 @@ export default async function UsersPage({
           ))}
           {users.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} className="text-muted-foreground">
+              <TableCell colSpan={6} className="text-muted-foreground">
                 {t("empty")}
               </TableCell>
             </TableRow>

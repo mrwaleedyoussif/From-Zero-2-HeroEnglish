@@ -1,33 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 
-export interface UserFilters {
-  school?: string;
-  kind?: "staff" | "student";
-  q?: string;
-}
-
-/** Users the signed-in user may see (RLS decides), max 300 rows. */
-export async function listUsers(filters: UserFilters) {
-  const supabase = await createClient();
-  let query = supabase
-    .from("profiles")
-    .select(
-      "id, full_name, username, email, kind, status, school_id, schools(code), user_roles(roles(key, name_en, name_ar))",
-    )
-    .order("kind")
-    .order("full_name")
-    .limit(300);
-  if (filters.school) query = query.eq("school_id", filters.school);
-  if (filters.kind) query = query.eq("kind", filters.kind);
-  if (filters.q) {
-    const q = filters.q.replace(/[%,()]/g, " ").trim();
-    query = query.or(`full_name.ilike.%${q}%,username.ilike.%${q}%,email.ilike.%${q}%`);
-  }
-  const { data, error } = await query;
-  if (error) throw error;
-  return data;
-}
+export { classesOf, listUsers, type UserFilters } from "./list-users";
 
 export async function listRoles() {
   const supabase = await createClient();

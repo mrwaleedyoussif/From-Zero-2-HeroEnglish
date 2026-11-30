@@ -268,7 +268,15 @@
     "usernameOptional": "Username (optional)",
     "class": "Class",
     "consent": "Parental consent received",
-    "pinOnce": "Write this down now — it won't be shown again:"
+    "pinOnce": "Write this down now — it won't be shown again:",
+    "grade": "Grade",
+    "allGrades": "All grades",
+    "allClasses": "All classes",
+    "allRoles": "All roles",
+    "anyStatus": "Any status",
+    "clearFilters": "Clear filters",
+    "found": "{n, plural, one {# person} other {# people}} shown.",
+    "gradeHint": "Pick a school to filter by grade and class."
   },
   "UserDetail": {
     "staff": "Staff member",
@@ -1955,7 +1963,9 @@
     "whyMarks": "Why these marks?",
     "speechTip": "Listen to the speaker again, then copy the words slowly and clearly.",
     "speechScore": "Your speaking score",
-    "writingTip": "Read the notes below, fix one thing, and submit again."
+    "writingTip": "Read the notes below, fix one thing, and submit again.",
+    "showText": "Show the text",
+    "hideText": "Hide the text"
   },
   "OwnerDepartments": {
     "title": "Departments",

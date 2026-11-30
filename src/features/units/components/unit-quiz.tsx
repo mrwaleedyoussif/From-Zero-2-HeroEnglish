@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import type { Answered } from "../queries";
 import { triesAllowed, type Unit } from "../schema";
+import { PassageDock } from "./passage-dock";
 import { PlayScript } from "./play-script";
 import { UnitQuestions } from "./unit-sections";
 import type { Audio } from "./unit-sections";
@@ -79,17 +80,25 @@ export async function UnitQuiz({
       );
     if (blocks.length) before[first.id] = <>{blocks}</>;
   }
+  const texts = unit.quiz.flatMap((g) =>
+    g.text
+      ? [{ anchor: `[data-group="${g.id}"]`, title: g.text.title, paragraphs: g.text.paragraphs }]
+      : [],
+  );
   return (
-    <UnitQuestions
-      unitId={unit.id}
-      set="quiz"
-      title={t("quiz", { n: all.length })}
-      part="quiz"
-      hue="rose"
-      icon={ClipboardCheck}
-      questions={all}
-      answers={answers}
-      before={before}
-    />
+    <>
+      {texts.length > 0 && <PassageDock area="[data-part='quiz']" texts={texts} />}
+      <UnitQuestions
+        unitId={unit.id}
+        set="quiz"
+        title={t("quiz", { n: all.length })}
+        part="quiz"
+        hue="rose"
+        icon={ClipboardCheck}
+        questions={all}
+        answers={answers}
+        before={before}
+      />
+    </>
   );
 }

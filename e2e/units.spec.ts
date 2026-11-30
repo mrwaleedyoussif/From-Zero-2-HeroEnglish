@@ -151,11 +151,13 @@ test("owner imports unit files from Drive; a unit teaches with hints and keeps t
     await page.getByRole("button", { name: "Submit my writing" }).click();
     await expect(page.getByText("It is black.")).toBeVisible();
     const feedback = page.locator("[data-writing-feedback='rules']");
-    await expect(feedback.locator("[data-criterion='wordCount']")).toContainText("just right");
-    await expect(feedback.locator("[data-criterion='punctuation']")).toContainText(
-      "Write I with a capital letter.",
-    );
-    await expect(feedback.locator("[data-criterion]")).toHaveCount(7);
+    // The marks are coloured circles (out of 100); the reasons open on a tap.
+    await expect(feedback.locator("[data-criterion] [data-ring]")).toHaveCount(7);
+    await expect(feedback.locator("[data-score-rings] > div [data-ring]").first()).toBeVisible();
+    await feedback.getByText("Why these marks?").click();
+    await expect(feedback).toContainText("just right");
+    await expect(feedback).toContainText("Write I with a capital letter.");
+    await expect(page.locator("[data-cheer]").last()).toBeVisible();
 
     const { violations: onUnit } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])

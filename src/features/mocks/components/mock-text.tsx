@@ -1,6 +1,7 @@
 "use client";
 
 import { PassageDock } from "@/features/units/components/passage-dock";
+import { Rich } from "@/components/rich";
 import type { PublicSection } from "../schema";
 
 type Group = PublicSection["groups"][number];
@@ -15,7 +16,9 @@ export function MockText({ group }: { group: Group }) {
       className="unit-sticky-text flex flex-col gap-2 text-start text-lg leading-relaxed"
     >
       {group.text.paragraphs.map((p, i) => (
-        <p key={i}>{p}</p>
+        <p key={i} className="whitespace-pre-line">
+          <Rich text={p} />
+        </p>
       ))}
     </div>
   );

@@ -18,6 +18,7 @@ export const CLIENT_NAMESPACES = [
   "Learning",
   "LocaleSwitcher",
   "Mocks",
+  "Map",
   "OwnerDepartments",
   "Placement",
   "Rewards",

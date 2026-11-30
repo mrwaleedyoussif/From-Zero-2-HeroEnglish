@@ -6,10 +6,12 @@ import type { UnitCard } from "../queries";
 /** Bottom of a unit: back to the list, and the next lesson once it is open. */
 export async function UnitNav({ strand, next }: { strand: string; next?: UnitCard }) {
   const t = await getTranslations("Units");
-  // STEP lessons carry their number in the title ("1.2 Nouns …").
+  // STEP lessons and MAP units carry their number in the title ("1.2 Nouns …", "Grade 3 …").
   const name =
     next &&
-    (/^\d\.\d /.test(next.title) ? next.title : `${t("unitN", { n: next.unit })} · ${next.title}`);
+    (/^(\d\.\d |Grade \d)/.test(next.title)
+      ? next.title
+      : `${t("unitN", { n: next.unit })} · ${next.title}`);
   return (
     <nav aria-label={t("unitNav")} className="flex flex-wrap items-center justify-between gap-3">
       <Link

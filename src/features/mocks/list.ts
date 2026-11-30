@@ -10,11 +10,29 @@ export interface MockCard {
   sittings: number;
 }
 
-/** Every mock with the learner's best score and whether a sitting is under way. */
-export async function mockCards(studentId: string): Promise<MockCard[]> {
+/**
+ * The mocks of one family (STEP's "M01"…, or MAP Growth's "MAP-…") with the learner's best
+ * score and whether a sitting is under way.
+ */
+export async function mockCards(
+  studentId: string,
+  family: "step" | "map" = "step",
+): Promise<MockCard[]> {
   const admin = createAdminClient();
   const [{ data: exams }, { data: attempts }] = await Promise.all([
-    admin.from("mock_exams").select("id, title, set_code").eq("status", "active").order("id"),
+    family === "map"
+      ? admin
+          .from("mock_exams")
+          .select("id, title, set_code")
+          .eq("status", "active")
+          .like("id", "MAP-%")
+          .order("id")
+      : admin
+          .from("mock_exams")
+          .select("id, title, set_code")
+          .eq("status", "active")
+          .not("id", "like", "MAP-%")
+          .order("id"),
     admin
       .from("mock_attempts")
       .select("exam_id, score, finished_at")

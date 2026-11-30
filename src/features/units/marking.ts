@@ -69,7 +69,13 @@ export function sameMeaning(accepted: string, said: string): boolean {
  */
 export function markAnswer(q: Question, choice: string, set: SetName): boolean | null {
   const exact = isCorrect(q, choice);
-  if (set !== "listening" || q.type === "mcq" || q.type === "tfng" || q.type === "sequence")
+  if (
+    set !== "listening" ||
+    q.type === "mcq" ||
+    q.type === "multi" ||
+    q.type === "tfng" ||
+    q.type === "sequence"
+  )
     return exact;
   if (exact) return true;
   const close = q.answer.split(" / ").some((accepted) => sameMeaning(accepted, choice));

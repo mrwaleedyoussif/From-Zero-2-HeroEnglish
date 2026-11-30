@@ -98,7 +98,13 @@ export const CATALOG: Record<Audience, readonly Department[]> = {
     ...HANDWRITING,
     dept("ghars", "lime", ["wordLine", "performingArts"]),
     dept("mcgrawHill", "brown", ["grades3to12"]),
-    dept("mapTest", "indigo"),
+    // MAP Growth practice: Reading and Language Usage units by grade and RIT band, and tests.
+    {
+      ...dept("mapTest", "indigo", PREP),
+      soon: false,
+      strands: ["MR", "ML"],
+      home: "/student/map",
+    },
     ...EXAMS,
   ],
 };

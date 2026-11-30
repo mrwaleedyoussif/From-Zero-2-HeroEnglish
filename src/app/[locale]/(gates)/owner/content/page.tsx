@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapLoad } from "@/features/map/components/map-load";
 import { UnitsImport } from "@/features/units/components/units-import";
 import { AiCheck } from "@/features/units/components/ai-check";
 import { MakeRecordings } from "@/features/units/components/make-recordings";
@@ -78,6 +79,7 @@ export default async function ContentPage({ params }: PageProps<"/[locale]/owner
             {tu("loaded", { n: units.count ?? 0 })}
           </p>
           {ready && !actor.viewAs && <UnitsImport />}
+          {!actor.viewAs && <MapLoad />}
           {!actor.viewAs && <AiCheck />}
           {ready && !actor.viewAs && aiPictures() && <WordPictures />}
           {ready && !actor.viewAs && ttsReady() && <MakeRecordings />}

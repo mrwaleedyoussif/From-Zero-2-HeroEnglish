@@ -36,3 +36,11 @@ export async function mayOpenMocks(actor: Actor): Promise<boolean> {
   if (await canSomewhere(actor, "content:view")) return true;
   return showsMocks(await contentLimit(actor.effective.id));
 }
+
+/** MAP Growth practice: its two courses, Reading and Language Usage. */
+export const MAP_STRANDS = ["MR", "ML"] as const;
+export const isMapStrand = (strand: string) => (MAP_STRANDS as readonly string[]).includes(strand);
+
+/** One mock exam: MAP practice tests come with the MAP department, the others with STEP. */
+export const mayOpenExam = (actor: Actor, examId: string): Promise<boolean> =>
+  examId.startsWith("MAP-") ? mayOpenStrand(actor, MAP_STRANDS[0]) : mayOpenMocks(actor);

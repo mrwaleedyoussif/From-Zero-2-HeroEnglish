@@ -49,7 +49,12 @@ export function QuestionSet({
   const submit = () =>
     start(async () => {
       const sent = Object.fromEntries(open.map((q) => [q.id, values[q.id] ?? ""]));
-      const r = await submitAnswers(unitId, set, sent);
+      const r = await submitAnswers(
+        unitId,
+        set,
+        sent,
+        questions.map((q) => q.id),
+      );
       if (!r.ok || !r.data) return void toast.error(t("notSaved"));
       const next = { ...checked };
       for (const [id, f] of Object.entries(r.data)) next[id] = { ...f, choice: sent[id] ?? "" };

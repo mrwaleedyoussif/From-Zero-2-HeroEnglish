@@ -30,9 +30,12 @@ export async function submitAnswers(
   unitId: string,
   set: string,
   choices: Record<string, string>,
+  /** The questions of the exercise being submitted, when a set is shown as several exercises. */
+  only?: string[],
 ): Promise<ActionResult<Record<string, Feedback>>> {
   return runAction(async () => {
     const name = z.enum(SETS).parse(set);
+    const ids = new Set(z.array(z.string().max(80)).max(300).optional().parse(only));
     const said = z.record(z.string().max(80), z.string().trim().max(400)).parse(choices);
     const actor = await getActor();
     if (!actor) throw new ActionError("signedOut");
@@ -41,7 +44,10 @@ export async function submitAnswers(
     // Staff previewing keep no progress, so only what they send can be checked.
     const kept = !!actor.effective.school_id && !actor.viewAs;
     const open = setOf(loaded.unit, name).filter(
-      (q) => !isSettled(q, loaded.answers[q.id]) && (kept || said[q.id]),
+      (q) =>
+        (ids.size === 0 || ids.has(q.id)) &&
+        !isSettled(q, loaded.answers[q.id]) &&
+        (kept || said[q.id]),
     );
     if (open.length === 0 || open.some((q) => !said[q.id])) throw new ActionError("incomplete");
 

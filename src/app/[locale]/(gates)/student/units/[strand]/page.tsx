@@ -6,9 +6,9 @@ import { ProgressRing } from "@/components/progress-ring";
 import { CATALOG } from "@/features/departments/catalog";
 import { RecommendButton, RecommendUnit } from "@/features/units/components/recommend-unit";
 import { strandUnits } from "@/features/units/queries";
-import { mayOpenStrand } from "@/features/units/access";
+import { isMapStrand, mayOpenStrand } from "@/features/units/access";
 import { LEVELS } from "@/features/units/schema";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
 
@@ -27,6 +27,8 @@ export default async function UnitsPage({
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.units");
   if (!/^[A-Z]{1,8}$/.test(strand) || !(await mayOpenStrand(actor, strand))) notFound();
+  // MAP practice has its own page, by grade.
+  if (isMapStrand(strand)) redirect({ href: "/student/map", locale });
   const t = await getTranslations("Units");
   const td = await getTranslations("Departments");
   const ts = await getTranslations("Step");

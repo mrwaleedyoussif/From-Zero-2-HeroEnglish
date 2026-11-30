@@ -66,3 +66,7 @@ Put files in Drive `LinguaPath/02_Media` (any subfolder), named after the item's
 - Word picture: `<word id>.jpg` (or `.png`, `.webp`), e.g. `RW-A1-U01-VOC01.jpg`. Shown beside the definition. With AI switched on, Owner → Content → "Draw the missing word pictures" saves `<word id>.svg` files in `02_Media/pictures` (or `<word id>.none.txt` when no picture fits); delete a file there to have it drawn again, or replace it with your own.
 - Word, chunk or line audio: `<id>.mp3`. Whole passage or script: `<passage id>.mp3`. Without a file the device voice reads it.
 - Optional fields used for speaking feedback: vocabulary `syllables` ("re·fute") and `stress` ("oO"); chunk `display` (CAPITALS = stressed), `intonation` (↗ or ↘) and `word_stress`.
+
+## MAP Test practice (bundled)
+
+`content/map/<subject>_<grade>.json` (subject `reading` or `language`, grades 3–9), in the shape of the Owner's earlier app: `units[]` (RIT unit `n`, `band`, `skills`, `sets[]` of `{goal, passage?, items[]}`) and `mocks[]` (`id` A–E, `sections[]` of `{passage?, label?, items[]}`). An item: `t` (`mc` one answer, `ms` several, `tp` two parts with `pb`), `s` stem, `o` options, `k` key letter(s), `sk` skill, `b` RIT band, `g` goal (LT, IT, VO, WR, GU, ME). Loaded from Owner → Content → "Load the MAP practice"; edit a file and load again to change a unit or test.

@@ -1933,7 +1933,9 @@
       "progress": "{made} recordings made, {used} credits used",
       "done": "{made} recordings made with {used} credits.",
       "limitReached": "The credit limit was reached: count again to carry on."
-    }
+    },
+    "overall": "Overall",
+    "whyMarks": "Why these marks?"
   },
   "OwnerDepartments": {
     "title": "Departments",

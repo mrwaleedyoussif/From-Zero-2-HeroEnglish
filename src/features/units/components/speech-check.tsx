@@ -3,7 +3,6 @@
 import { Mic, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { playCheer } from "@/features/rewards/sounds";
 import { analyse } from "../prosody";
 import { checkSpeech, type SpeechFeedback } from "../speech-actions";
 import { SpeechResult } from "./speech-result";
@@ -64,6 +63,8 @@ export function SpeechCheck({
   const sure = useRef<number | undefined>(undefined);
   const capture = useRef<Promise<Capture | null> | null>(null);
   const [recording, setRecording] = useState<string | null>(null);
+  /** Each new result gets its own celebration. */
+  const [tries, setTries] = useState(0);
 
   const finish = async () => {
     setListening(false);
@@ -76,7 +77,7 @@ export function SpeechCheck({
     const r = await checkSpeech(unitId, target, said.current, measured, sure.current);
     if (!r.ok || !r.data) return;
     setResult(r.data);
-    playCheer(r.data.score >= 60 ? "good" : "tryAgain");
+    setTries((n) => n + 1);
   };
   const start = () => {
     const Engine = engine();
@@ -135,7 +136,7 @@ export function SpeechCheck({
       <div aria-live="polite">
         {listening && <p className="text-sm">{t("speechListening")}</p>}
         {!listening && (heard || recording) && (
-          <SpeechResult heard={heard} result={result} recording={recording} />
+          <SpeechResult key={tries} heard={heard} result={result} recording={recording} />
         )}
       </div>
     </div>

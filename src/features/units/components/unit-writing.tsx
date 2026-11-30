@@ -25,6 +25,8 @@ export function UnitWriting({
   const [text, setText] = useState(initial);
   const [model, setModel] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(earlier ?? null);
+  /** Counts this visit's submissions: only a new one is celebrated. */
+  const [sent, setSent] = useState(0);
   const [pending, start] = useTransition();
   const words = countWords(text);
   const inRange = !range || (words >= range[0] && words <= range[1]);
@@ -59,13 +61,14 @@ export function UnitWriting({
               toast.success(t("saved"));
               setModel(r.data?.model ?? null);
               setFeedback(r.data?.feedback ?? null);
+              setSent((n) => n + 1);
             })
           }
         >
           {t("saveWriting")}
         </Button>
       </div>
-      {feedback && <WritingResult feedback={feedback} />}
+      {feedback && <WritingResult key={sent} feedback={feedback} fresh={sent > 0} />}
       {model && (
         <details open className="unit-feedback rounded-xl px-3 py-2" data-kind="answer">
           <summary className="cursor-pointer font-semibold">{t("modelAnswer")}</summary>

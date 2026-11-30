@@ -24,6 +24,21 @@
   border-color: #047857;
   background: #d1fae5;
   color: #064e3b;
+  animation: unit-right 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* A right answer bounces once and gets a gold glow. */
+@keyframes unit-right {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(242 179 48 / 0.7);
+  }
+  40% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 12px rgb(242 179 48 / 0);
+  }
 }
 .unit-option[data-picked="wrong"] {
   border-color: #b45309;

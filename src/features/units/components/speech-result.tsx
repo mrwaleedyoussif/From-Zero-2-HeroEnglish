@@ -1,7 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Cheer } from "@/features/rewards/components/cheer";
 import type { SpeechFeedback } from "../speech-actions";
+import { ScoreRings } from "./score-rings";
 
 /** Feedback after speaking: what was heard, then one line for each thing that was checked. */
 export function SpeechResult({
@@ -16,6 +18,7 @@ export function SpeechResult({
 }) {
   const t = useTranslations("Units");
   const good = (result?.score ?? 0) >= 60;
+  // A fresh result celebrates (sound and stars); the marks follow as coloured circles.
   return (
     <div
       className="unit-feedback flex flex-col gap-2 rounded-xl px-3 py-2 text-sm"
@@ -59,27 +62,21 @@ export function SpeechResult({
       )}
       {result && (
         <>
-          <p className="font-semibold">
-            {good ? t("speechGood", { n: result.score }) : t("speechAgain", { n: result.score })}
-          </p>
-          <ul className="flex flex-col gap-1.5" data-criteria>
-            {result.criteria.map((c) => (
-              <li
-                key={c.key}
-                data-criterion={c.key}
-                className="flex flex-wrap items-baseline gap-x-2"
-              >
-                <strong>{t(`crit.${c.key}`)}</strong>
-                <span className="rounded-full bg-white/70 px-2 text-xs font-bold">
-                  {c.score === null ? "—" : `${c.score}%`}
-                </span>
-                <span className="basis-full">
+          <Cheer score={result.score} />
+          <ScoreRings
+            overall={result.score}
+            items={result.criteria.map((c) => ({
+              key: c.key,
+              label: t(`crit.${c.key}`),
+              value: c.score,
+              note: (
+                <>
                   {t(`sp.${c.code}`, { n: c.n ?? 0, got: c.got ?? 0 })}{" "}
                   {c.list && c.list.length > 0 && <strong dir="ltr">{c.list.join(" · ")}</strong>}
-                </span>
-              </li>
-            ))}
-          </ul>
+                </>
+              ),
+            }))}
+          />
         </>
       )}
     </div>

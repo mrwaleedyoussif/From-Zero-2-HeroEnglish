@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { Fragment, type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { playCheer } from "@/features/rewards/sounds";
+import { Cheer } from "@/features/rewards/components/cheer";
 import { submitAnswers } from "../actions";
 import type { PublicQuestion } from "../schema";
 import { type Checked, UnitQuestion } from "./unit-question";
@@ -40,6 +40,8 @@ export function QuestionSet({
     Object.fromEntries(Object.entries(initial).map(([id, c]) => [id, c.choice])),
   );
   const [pending, start] = useTransition();
+  /** The last submit's share of right answers, celebrated once per submit. */
+  const [cheer, setCheer] = useState<{ n: number; score: number } | null>(null);
   const open = questions.filter((q) => !checked[q.id]?.answer);
   const empty = open.filter((q) => !values[q.id]?.trim()).length;
   const retry = open.some((q) => checked[q.id]);
@@ -53,7 +55,8 @@ export function QuestionSet({
       for (const [id, f] of Object.entries(r.data)) next[id] = { ...f, choice: sent[id] ?? "" };
       setChecked(next);
       const right = Object.values(r.data).filter((f) => f.correct !== false).length;
-      playCheer(right === open.length ? "good" : "tryAgain");
+      const score = Math.round((right / Math.max(1, open.length)) * 100);
+      setCheer((c) => ({ n: (c?.n ?? 0) + 1, score }));
       // A finished exercise can open the next lesson: refresh the page around it.
       router.refresh();
     });
@@ -75,6 +78,7 @@ export function QuestionSet({
           </Fragment>
         ))}
       </ol>
+      {cheer && <Cheer key={cheer.n} score={cheer.score} />}
       <div className="flex flex-wrap items-center gap-3" data-submit={set}>
         {open.length > 0 ? (
           <>

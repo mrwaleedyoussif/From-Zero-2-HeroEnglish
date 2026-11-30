@@ -2239,7 +2239,7 @@
     "testIntro": "A full practice test, like MAP Growth: no time limit.",
     "notLoaded": "The MAP practice is not loaded yet.",
     "loadTitle": "MAP Test practice (from your earlier app)",
-    "loadHelp": "Loads the Reading and Language Usage practice for Grades 3 to 9 that comes with the app: 61 practice units and 70 full practice tests. Pressing again is safe: what is already there is left alone.",
+    "loadHelp": "Loads the copy that comes with the app: Reading and Language Usage for Grades 3 to 9 (61 practice units and 70 full practice tests). The same files are on your Drive in 01_Content/MAP Test: after you change one there, use “Import units from Drive” above with that folder's link instead. Pressing again is safe.",
     "load": "Load the MAP practice",
     "loading": "Loading…",
     "loaded": "Done: {saved} saved, {same} already there."

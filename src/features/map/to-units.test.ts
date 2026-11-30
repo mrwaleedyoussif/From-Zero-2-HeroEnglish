@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { mockSchema, questionsIn } from "@/features/mocks/schema";
 import { isCorrect, questionsOf, unitSchema } from "@/features/units/schema";
+import { unitDocsIn } from "@/features/units/read-file";
 import { MAP_KEYS, type MapPack } from "./pack";
 import { packToMocks, packToUnits, passageText } from "./to-units";
 
@@ -48,5 +49,15 @@ describe("the Owner's MAP Growth practice", () => {
     expect(poem.paragraphs).toEqual(["a\nb", "c"]);
     const draft = passageText({ title: "D", genre: "draft", intro: "Read it.", paras: ["(1) X."] });
     expect(draft.paragraphs).toEqual(["*Read it.*", "(1) X."]);
+  });
+
+  it("is read from a Drive file named by subject and grade", () => {
+    const bytes = new Uint8Array(readFileSync(`${DIR}/reading_3.json`));
+    const read = unitDocsIn("MAP Test/MAP_Reading_G3.json", bytes);
+    expect("docs" in read && [read.docs.length, read.mocks?.length]).toEqual([5, 5]);
+    const bad = unitDocsIn("MAP_Reading_G3.json", new TextEncoder().encode('{"grade": 12}'));
+    expect(bad).toEqual({
+      problem: "needs a subject (reading or language) and a grade from 3 to 9",
+    });
   });
 });

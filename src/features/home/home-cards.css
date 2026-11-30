@@ -87,49 +87,14 @@
   outline-offset: -6px;
 }
 
-/* Start button: a shimmer across the gold and a ring that keeps pulsing outwards. */
-.z2h-start {
-  background: linear-gradient(110deg, #f6dc9c 20%, #fff3cf 40%, #e2bd72 60%, #f6dc9c 80%);
-  background-size: 250% 100%;
-  color: #1a1304;
-  animation:
-    z2h-rise 0.6s var(--z-spring) both,
-    z2h-pulse 2s ease-out infinite,
-    z2h-slide-colours 3.5s linear infinite;
-  transition: transform 0.25s var(--z-spring);
-}
-.z2h-start:hover {
-  transform: scale(1.06);
-}
+/* The opening video covers the whole page, then fades out. */
 .z2h-splash {
-  background: radial-gradient(70% 55% at 50% 50%, #1a0710 0%, #07060d 62%, #030308 100%);
+  z-index: 50;
   transition:
     opacity 0.45s ease,
     transform 0.45s ease;
 }
-/* Before Start the bloom is a quiet backdrop behind the logo; during the intro it is the show. */
-.z2h-bloom {
-  opacity: 0.4;
-  transition: opacity 0.6s ease;
-}
-.z2h-splash[data-playing="true"] .z2h-bloom {
-  opacity: 1;
-}
 .z2h-splash[data-leaving="true"] {
   opacity: 0;
-  transform: scale(1.08);
-}
-
-@keyframes z2h-pulse {
-  from {
-    box-shadow: 0 0 0 0 rgb(246 220 156 / 0.6);
-  }
-  to {
-    box-shadow: 0 0 0 24px rgb(246 220 156 / 0);
-  }
-}
-/* Before Start the page's own buttons (language, sound) stay reachable above the opening
-   screen; once the intro plays it covers everything. */
-.z2h-splash[data-playing="true"] {
-  z-index: 50;
+  transform: scale(1.04);
 }

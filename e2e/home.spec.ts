@@ -32,8 +32,9 @@ for (const c of [
   test(`home ${c.path}: welcome, then school, then student or staff`, async ({ page }) => {
     // Colours are measured once things stand still: ask for reduced motion, as some users do.
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Reduced motion: the opening video is left out and the page opens at once (no Start button).
     await page.goto(c.path);
-    await page.getByRole("button", { name: c.start }).click();
+    await expect(page.getByRole("button", { name: c.start })).toHaveCount(0);
     // General learners: a way in when the Owner has opened sign-up, otherwise "Soon".
     if (process.env.GENERAL_LEARNERS_ENABLED === "true")
       await expect(page.getByRole("link", { name: c.general })).toHaveAttribute(
@@ -80,13 +81,12 @@ for (const c of [
   test(`departments ${c.path}: every one is shown, all marked Soon`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(c.path);
-    await page.getByRole("button", { name: c.start }).click();
     await page.getByRole("link", { name: c.see }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(c.title);
     const cards = page.locator("[data-department]");
     await expect(cards).toHaveCount(10);
-    // The unit departments, handwriting and STEP are open; the rest say Soon.
-    await expect(page.locator("[data-department][data-soon]")).toHaveCount(4);
+    // The unit departments (Phonics too), handwriting and STEP are open; the rest say Soon.
+    await expect(page.locator("[data-department][data-soon]")).toHaveCount(3);
     await expect(page.locator('[data-department="step"]')).toContainText(c.step);
     await expect(page.locator('[data-department="step"]')).not.toHaveAttribute("data-soon", /.*/);
     await expect(page.locator("[data-department] a, [data-department] button")).toHaveCount(0);
@@ -99,11 +99,13 @@ for (const c of [
   });
 }
 
-test("the opening plays after Start and can be skipped", async ({ page }) => {
+test("the opening video plays by itself and can be skipped", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("button", { name: /Start/ }).click();
-  // The intro (the bloom, to music) is on: the choices wait behind it until it ends or is skipped.
+  // The logo video starts without a tap: the choices wait behind it until it ends or is skipped.
   await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await expect
+    .poll(() => page.locator(".z2h-splash video").evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0.3);
   await page.getByRole("button", { name: /Skip/ }).click();
   await expect(page.locator("main")).not.toHaveAttribute("inert", "");
   // The public menu waits behind its button on the right edge.

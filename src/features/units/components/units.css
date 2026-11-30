@@ -117,3 +117,24 @@
 .dark .speech-result {
   background: var(--card);
 }
+
+/* Reading beside its questions on wide screens: the text stays in view while answering. */
+@media (min-width: 1024px) {
+  .unit-sticky-text {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    border-radius: 1rem;
+  }
+}
+/* "Show the text" and the text panel over the questions. */
+.unit-dock-button {
+  background: #2f2f75;
+  color: #fff;
+}
+.unit-dock {
+  border-color: #2f2f75;
+  background: var(--background, #fff);
+  color: var(--foreground, #111);
+}

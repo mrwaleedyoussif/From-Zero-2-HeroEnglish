@@ -1963,7 +1963,9 @@
     "whyMarks": "Why these marks?",
     "speechTip": "Listen to the speaker again, then copy the words slowly and clearly.",
     "speechScore": "Your speaking score",
-    "writingTip": "Read the notes below, fix one thing, and submit again."
+    "writingTip": "Read the notes below, fix one thing, and submit again.",
+    "showText": "Show the text",
+    "hideText": "Hide the text"
   },
   "OwnerDepartments": {
     "title": "Departments",

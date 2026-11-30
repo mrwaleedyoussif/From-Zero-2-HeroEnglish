@@ -15,7 +15,9 @@ import { RecommendButton, RecommendUnit } from "@/features/units/components/reco
 import { UnitLocked } from "@/features/units/components/unit-locked";
 import { UnitNav } from "@/features/units/components/unit-nav";
 import { UnitNotes } from "@/features/units/components/unit-notes";
+import { PassageDock } from "@/features/units/components/passage-dock";
 import { UnitQuiz } from "@/features/units/components/unit-quiz";
+import { UnitReading } from "@/features/units/components/unit-reading";
 import { UnitWords } from "@/features/units/components/unit-words";
 import { UnitWriting } from "@/features/units/components/unit-writing";
 import { loadUnit, strandUnits } from "@/features/units/queries";
@@ -114,16 +116,16 @@ export default async function UnitPage({
       {unit.model_text && (
         <UnitShadow model={unit.model_text} unitId={unit.id} audio={audio} answers={answers} />
       )}
-      {unit.passage && <UnitText text={unit.passage} part="passage" audio={audio} />}
-      <UnitQuestions
-        unitId={unit.id}
-        title={t("questions")}
-        part="questions"
-        set="comprehension"
-        questions={unit.comprehension}
-        answers={answers}
-      />
-      {unit.context_text && <UnitText text={unit.context_text} part="context" audio={audio} />}
+      <UnitReading unit={unit} audio={audio} answers={answers} />
+      {unit.context_text && (
+        <>
+          <UnitText text={unit.context_text} part="context" audio={audio} />
+          <PassageDock
+            area="[data-part='controlled'],[data-part='practice']"
+            texts={[{ anchor: "[data-part='context']", ...unit.context_text }]}
+          />
+        </>
+      )}
       {grammar && <UnitGrammar lesson={grammar} />}
       <UnitQuestions
         unitId={unit.id}

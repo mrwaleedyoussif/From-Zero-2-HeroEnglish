@@ -9,6 +9,7 @@ import { playRecording } from "@/features/units/components/speak-button";
 import { useRouter } from "@/i18n/navigation";
 import { answerMock, leaveSection, playMockTrack } from "../actions";
 import type { PublicSection } from "../schema";
+import { MockDock, MockText } from "./mock-text";
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -112,19 +113,15 @@ export function MockExam({
           ))}
         </ol>
       </div>
+      <MockDock groups={section.groups} />
       {section.groups.map((g) => (
         <section
           key={g.id}
-          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
+          data-mock-group={g.id}
+          className={`grid items-start gap-4 rounded-2xl border border-border bg-card p-5 ${g.text ? "lg:grid-cols-2" : ""}`}
         >
-          {g.title && <h3 className="text-lg font-bold">{g.title}</h3>}
-          {g.text && (
-            <div dir="ltr" className="flex flex-col gap-2 text-start text-lg leading-relaxed">
-              {g.text.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          )}
+          {g.title && <h3 className="text-lg font-bold lg:col-span-2">{g.title}</h3>}
+          <MockText group={g} />
           {g.track && (
             <Button
               variant="outline"

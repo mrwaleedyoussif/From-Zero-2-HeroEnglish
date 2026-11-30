@@ -6,8 +6,6 @@ import { type ReactNode, useRef, useState } from "react";
 import { InstallApp } from "@/components/install-app";
 import type { HomeTexts } from "../copy";
 import { remember, useStored } from "../storage";
-import { BLOOM_SECONDS } from "../bloom";
-import { playWelcome, stopWelcome } from "../welcome-sound";
 import type { SchoolChoice } from "../school-choices";
 import { Journey } from "./journey";
 import { Splash } from "./splash";
@@ -30,7 +28,7 @@ const FLOATERS = [
 const round =
   "inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white";
 
-/** The home page: an opening screen with a welcome sound, then the choice of how you learn. */
+/** The home page: the logo video plays by itself (once a visit), then the choice of how you learn. */
 export function HomeExperience({
   texts,
   schools,
@@ -50,37 +48,31 @@ export function HomeExperience({
   const storedMuted = useStored("local", MUTED) === "1";
   const [started, setStarted] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  /** "Play the intro again" was pressed: show it even though it was seen in this visit. */
+  const [again, setAgain] = useState(false);
   const [mutedChoice, setMutedChoice] = useState<boolean | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const muted = mutedChoice ?? storedMuted;
-  const splash = !seen && !started;
+  const splash = (again || !seen) && !started;
 
-  const timer = useRef(0);
   /** The intro is over (or skipped): fade the opening screen away and show the choices. */
   const enter = () => {
-    window.clearTimeout(timer.current);
+    if (leaving) return;
     remember("session", WELCOMED, "1");
     setLeaving(true);
     window.setTimeout(() => {
       setStarted(true);
+      setAgain(false);
+      setLeaving(false);
       heading.current?.focus();
     }, 450);
   };
-  const start = () => {
-    if (!muted) playWelcome();
-    // People who ask for less motion go straight in; the music still plays.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return enter();
-    setPlaying(true);
-    timer.current = window.setTimeout(enter, (BLOOM_SECONDS - 0.5) * 1000);
-  };
-  const skip = () => {
-    stopWelcome();
-    enter();
+  const replay = () => {
+    setAgain(true);
+    setStarted(false);
   };
   const toggleSound = () => {
     remember("local", MUTED, muted ? "0" : "1");
-    if (!muted) stopWelcome();
     setMutedChoice(!muted);
   };
   return (
@@ -114,8 +106,8 @@ export function HomeExperience({
             )}
             <span className="sr-only">{muted ? t.soundOff : t.soundOn}</span>
           </button>
-          {!splash && !muted && (
-            <button type="button" onClick={playWelcome} className={round}>
+          {!splash && (
+            <button type="button" onClick={replay} className={round}>
               <RotateCcw aria-hidden className="text-emerald-300" />
               <span className="sr-only">{t.replay}</span>
             </button>
@@ -123,9 +115,7 @@ export function HomeExperience({
           {controls}
         </header>
 
-        {splash && (
-          <Splash texts={texts} playing={playing} leaving={leaving} onStart={start} onSkip={skip} />
-        )}
+        {splash && <Splash texts={texts} muted={muted} leaving={leaving} onDone={enter} />}
         <noscript>
           <style>{".z2h-splash{display:none}"}</style>
         </noscript>

@@ -67,7 +67,7 @@ export function WritingResult({
           </span>
         </p>
       )}
-      {fresh && <Cheer score={overall ?? 0} />}
+      {fresh && <Cheer score={overall ?? 0} tip={t("writingTip")} />}
       <ScoreRings
         overall={overall}
         items={feedback.notes.map((n) => ({

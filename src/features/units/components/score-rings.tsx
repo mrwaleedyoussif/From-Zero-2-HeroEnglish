@@ -21,7 +21,10 @@ export function ScoreRings({
   overall,
   items,
   extra,
+  big = false,
 }: {
+  /** Larger circles, for a result that should stand out (speaking and shadowing). */
+  big?: boolean;
   overall: number | null;
   items: RingItem[];
   /** More detail under the notes (corrections, words to practise). */
@@ -32,11 +35,11 @@ export function ScoreRings({
   return (
     <div className="flex flex-col gap-3" data-score-rings={overall ?? ""}>
       <div className="flex flex-wrap items-start justify-center gap-4">
-        <ProgressRing value={overall} label={t("overall")} size={120} />
+        <ProgressRing value={overall} label={t("overall")} size={big ? 170 : 120} />
         <ul className="flex flex-wrap justify-center gap-3">
           {items.map((i) => (
             <li key={i.key} data-criterion={i.key}>
-              <ProgressRing value={i.value} label={i.label} size={84} />
+              <ProgressRing value={i.value} label={i.label} size={big ? 110 : 84} />
             </li>
           ))}
         </ul>

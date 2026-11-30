@@ -104,3 +104,16 @@
     transition: background-color 80ms linear;
   }
 }
+
+/* Speaking and shadowing results stand out: a soft coloured card with a strong border. */
+.speech-result[data-kind="right"] {
+  border-color: #047857;
+  background: linear-gradient(160deg, #ecfdf5, #fffbeb);
+}
+.speech-result[data-kind="hint"] {
+  border-color: #278fc2;
+  background: linear-gradient(160deg, #eff6ff, #f5f3ff);
+}
+.dark .speech-result {
+  background: var(--card);
+}

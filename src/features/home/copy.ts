@@ -27,6 +27,7 @@ export const HOME_KEYS = [
   "designer",
   "seeDepartments",
   "skip",
+  "tapSound",
 ] as const;
 
 export type HomeKey = (typeof HOME_KEYS)[number];

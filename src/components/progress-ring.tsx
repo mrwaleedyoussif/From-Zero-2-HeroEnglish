@@ -68,13 +68,16 @@ export function ProgressRing({
         </svg>
         <span
           aria-hidden
-          className={`absolute inset-0 flex items-center justify-center font-extrabold tabular-nums ${small ? "text-[0.7rem]" : "text-lg"}`}
+          className={`absolute inset-0 flex items-center justify-center font-extrabold tabular-nums ${small ? "text-[0.7rem]" : size >= 140 ? "text-4xl" : size >= 100 ? "text-2xl" : "text-lg"}`}
         >
           {small ? text.replace("%", "") : text}
         </span>
       </span>
       {!small && (
-        <span aria-hidden className="ring-label max-w-28 text-xs leading-tight font-medium">
+        <span
+          aria-hidden
+          className={`ring-label leading-tight font-medium ${size >= 100 ? "max-w-32 text-sm" : "max-w-28 text-xs"}`}
+        >
           {label}
         </span>
       )}

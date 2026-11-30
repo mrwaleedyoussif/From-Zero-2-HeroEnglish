@@ -21,7 +21,7 @@
     "continueAs": "Continue as {who}",
     "soundOn": "Sound is on. Turn sound off",
     "soundOff": "Sound is off. Turn sound on",
-    "replay": "Play the welcome sound again",
+    "replay": "Play the intro again",
     "schoolLine": "Andalus International Schools · Taif Boys",
     "schoolLine2": "Alandalus Private Schools · Primary Taif Boys",
     "designedBy": "Designed by",
@@ -30,7 +30,8 @@
     "chooseBranch": "Choose your branch",
     "chooseRole": "Who are you?",
     "seeDepartments": "See the departments",
-    "skip": "Skip"
+    "skip": "Skip",
+    "tapSound": "Tap for sound"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -1198,18 +1199,34 @@
       "great": {
         "1": "Excellent!",
         "2": "Brilliant!",
-        "3": "Well done!",
-        "4": "Fantastic work!"
+        "3": "Superstar!",
+        "4": "Amazing work!",
+        "5": "You nailed it!",
+        "6": "Fantastic!",
+        "7": "Outstanding!",
+        "8": "Perfect!"
       },
       "good": {
-        "1": "Good job — keep going!",
-        "2": "Nice work!"
+        "1": "Great job!",
+        "2": "Well done!",
+        "3": "Nice work — keep it up!",
+        "4": "You're on fire!",
+        "5": "Super effort!"
       },
       "tryAgain": {
-        "1": "You're getting there — try once more!",
-        "2": "Good effort. Have another go!"
+        "1": "Don't give up — you're learning!",
+        "2": "Every try makes you better!",
+        "3": "Mistakes help us learn. Try again!",
+        "4": "You can do it — one more time!",
+        "5": "Almost there! Keep going!",
+        "6": "Good effort! Your next try will be even better!"
       },
-      "replay": "Play the sound again"
+      "replay": "Play the sound again",
+      "tips": {
+        "1": "Read the question again slowly, then choose.",
+        "2": "Look at the example, then try once more.",
+        "3": "Take your time: one step at a time."
+      }
     }
   },
   "TeacherRewards": {
@@ -1935,7 +1952,10 @@
       "limitReached": "The credit limit was reached: count again to carry on."
     },
     "overall": "Overall",
-    "whyMarks": "Why these marks?"
+    "whyMarks": "Why these marks?",
+    "speechTip": "Listen to the speaker again, then copy the words slowly and clearly.",
+    "speechScore": "Your speaking score",
+    "writingTip": "Read the notes below, fix one thing, and submit again."
   },
   "OwnerDepartments": {
     "title": "Departments",

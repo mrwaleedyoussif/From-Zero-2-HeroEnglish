@@ -16,6 +16,7 @@ import { mockSchema } from "@/features/mocks/schema";
 import { saveMocks } from "./save-mocks";
 import { PHONICS_GUIDE } from "@/features/phonics/guide";
 import { STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
+import { freeSlots } from "./free-slots";
 import { unitSchema } from "./schema";
 
 /** Where unit files are looked for when no folder link is given. */
@@ -168,6 +169,8 @@ export async function importUnitBatch(files: UnitFile[]): Promise<ActionResult<U
         status: "active",
       });
     }
+    const held = await freeSlots(db, [...rows.values()] as never, problem);
+    for (const id of held) rows.delete(id);
     if (rows.size > 0)
       check(
         await db.from("course_units").upsert([...rows.values()] as never, { onConflict: "id" }),

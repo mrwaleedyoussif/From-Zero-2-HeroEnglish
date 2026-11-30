@@ -45,7 +45,7 @@ export function readGuide(name: string, text: string): PhonicsGuide | null {
   if (!file) return null;
   const raw = text.split("\n").map(tidyLine);
   const lines = raw.map((l) => l.trim());
-  const cefr = /^Level · CEFR: Level \d+ · ([ABC][12][ab+]?)\b/.exec(
+  const cefr = /^Level · CEFR: Level \d+ · ([ABC][12](?:[ab]|\+)?)(?=\s|$)/.exec(
     lines.find((l) => l.startsWith("Level · CEFR:")) ?? "",
   )?.[1];
   const theme = lines.map((l) => /^Unit \d+: (.+)$/.exec(l)?.[1]).find(Boolean);

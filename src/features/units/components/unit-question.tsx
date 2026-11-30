@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import type { Feedback } from "../actions";
-import type { PublicQuestion } from "../schema";
+import { Rich } from "@/components/rich";
+import { lettersOf, type PublicQuestion } from "../schema";
 import { OrderPicker } from "./order-picker";
 import { SpeakButton } from "./speak-button";
 
@@ -45,8 +46,17 @@ export function UnitQuestion({
   const t = useTranslations("Units");
   const done = !!checked?.answer;
   const off = busy || done;
+  const many = q.type === "multi";
+  const picked = (option: string) => (many ? lettersOf(value).includes(option) : value === option);
+  // "Choose TWO": a click adds or takes away a letter, and no more than asked can be chosen.
+  const choose = (option: string) => {
+    if (!many) return onChange(option);
+    const now = lettersOf(value);
+    if (now.includes(option)) return onChange(now.filter((l) => l !== option).join(", "));
+    if (now.length < (q.pick ?? 2)) onChange([...now, option].sort().join(", "));
+  };
   const mark = (option: string) =>
-    !checked || checked.choice !== option || value !== option
+    many || !checked || checked.choice !== option || value !== option
       ? undefined
       : checked.correct === false
         ? "wrong"
@@ -54,7 +64,7 @@ export function UnitQuestion({
           ? "right"
           : undefined;
   const choices =
-    q.type === "mcq"
+    q.type === "mcq" || many
       ? Object.entries(q.options ?? {}).map(([k, v]) => ({
           value: k,
           text: `${k.toUpperCase()}. ${v}`,
@@ -70,7 +80,9 @@ export function UnitQuestion({
           {number}
         </span>
         {q.say && <SpeakButton text={q.say} label={t("listen")} />}
-        <span className="whitespace-pre-line">{q.stem}</span>
+        <span className="whitespace-pre-line">
+          <Rich text={q.stem} />
+        </span>
       </p>
       {choices ? (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -80,12 +92,12 @@ export function UnitQuestion({
               type="button"
               dir="auto"
               disabled={off}
-              aria-pressed={value === c.value}
-              data-picked={mark(c.value) ?? (value === c.value ? "chosen" : undefined)}
-              onClick={() => onChange(c.value)}
+              aria-pressed={picked(c.value)}
+              data-picked={mark(c.value) ?? (picked(c.value) ? "chosen" : undefined)}
+              onClick={() => choose(c.value)}
               className="unit-option min-h-11 rounded-xl px-3 py-2 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
             >
-              {c.text}
+              <Rich text={c.text} />
             </button>
           ))}
         </div>

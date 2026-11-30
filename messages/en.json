@@ -542,7 +542,8 @@
         "step": "STEP Preparation",
         "mocks": "STEP mock exams",
         "messages": "Messages",
-        "handwriting": "Handwriting"
+        "handwriting": "Handwriting",
+        "map": "MAP Test practice"
       }
     },
     "nav": {
@@ -606,7 +607,8 @@
         "step": "STEP Preparation",
         "mocks": "STEP mock exams",
         "messages": "Messages",
-        "handwriting": "Handwriting"
+        "handwriting": "Handwriting",
+        "map": "MAP Test practice"
       }
     },
     "widget": {
@@ -2032,7 +2034,20 @@
     "script": "Show the script",
     "yours": "Your answer",
     "none": "no answer",
-    "correct": "Right answer"
+    "correct": "Right answer",
+    "noClock": "No time limit",
+    "sectionOpen": "{q} questions · no time limit",
+    "open1": "There is no time limit. Most students need about an hour.",
+    "open2": "Your answers are saved as you choose them, and you can change them until you finish.",
+    "open3": "Read each text carefully and find the proof for your answer in it.",
+    "goals": {
+      "LT": "Literary Text",
+      "IT": "Informational Text",
+      "VO": "Vocabulary",
+      "WR": "Writing",
+      "GU": "Grammar and Usage",
+      "ME": "Mechanics"
+    }
   },
   "Messages": {
     "title": "Messages",
@@ -2203,5 +2218,30 @@
     "open": "Choose what this student sees",
     "limited": "This student is shown only chosen content.",
     "mocks": "Mock exams only (they also come with the whole department)"
+  },
+  "Map": {
+    "title": "MAP Test practice",
+    "intro": "Practice for the MAP Growth Reading and Language Usage tests, Grades 3 to 9: units by RIT band (ten points each) and five full practice tests for every grade. Written by Mr. Waleed Yussuf; these are not NWEA questions.",
+    "chooseGrade": "Choose your grade:",
+    "grade": "Grade {n}",
+    "subjects": {
+      "reading": "Reading",
+      "language": "Language Usage"
+    },
+    "units": "Practice units",
+    "tests": "Full practice tests",
+    "rit": "RIT {n}",
+    "band": "RIT score {band}",
+    "test": "Practice test {set}",
+    "best": "Best score: {n} / 43",
+    "done": "Finished",
+    "back": "All MAP practice",
+    "testIntro": "A full practice test, like MAP Growth: no time limit.",
+    "notLoaded": "The MAP practice is not loaded yet.",
+    "loadTitle": "MAP Test practice (from your earlier app)",
+    "loadHelp": "Loads the Reading and Language Usage practice for Grades 3 to 9 that comes with the app: 61 practice units and 70 full practice tests. Pressing again is safe: what is already there is left alone.",
+    "load": "Load the MAP practice",
+    "loading": "Loading…",
+    "loaded": "Done: {saved} saved, {same} already there."
   }
 }

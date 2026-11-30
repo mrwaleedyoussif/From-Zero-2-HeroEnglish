@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { mayOpenMocks } from "@/features/units/access";
+import { mayOpenExam } from "@/features/units/access";
 import { ActionError, type ActionResult, runAction } from "@/lib/action-result";
 import { getActor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
 import { type Attempt, attemptById, latestAttempt, loadMock, settle } from "./attempts";
-import { questionsIn } from "./schema";
+import { picks, questionsIn } from "./schema";
 
 async function mine(attemptId: string) {
   const id = z.guid().parse(attemptId);
@@ -28,9 +28,8 @@ export async function startMock(examId: string): Promise<ActionResult<{ attempt:
     const actor = await getActor();
     if (!actor) throw new ActionError("signedOut");
     if (actor.viewAs) throw new ActionError("readOnly");
-    if (!(await mayOpenMocks(actor))) throw new ActionError("forbidden");
     const mock = await loadMock(z.string().parse(examId));
-    if (!mock) throw new ActionError("forbidden");
+    if (!mock || !(await mayOpenExam(actor, mock.id))) throw new ActionError("forbidden");
     const last = await latestAttempt(actor.effective.id, mock);
     if (last && !last.finished_at) return { attempt: last.id };
     const { data, error } = await createAdminClient()
@@ -45,6 +44,7 @@ export async function startMock(examId: string): Promise<ActionResult<{ attempt:
       .single();
     if (error || !data) throw new ActionError("failed");
     revalidatePath("/[locale]/student/step/mocks", "layout");
+    revalidatePath("/[locale]/student/map", "layout");
     return { attempt: data.id };
   });
 }
@@ -56,11 +56,16 @@ export async function answerMock(
   choice: string,
 ): Promise<ActionResult<{ open: boolean }>> {
   return runAction(async () => {
-    const letter = z.enum(["a", "b", "c", "d"]).parse(choice);
+    // One letter, or the letters of a "Choose TWO" question in order ("c,d"; "" = none yet).
+    const letter = z
+      .string()
+      .regex(/^([a-e](,[a-e])*)?$/)
+      .parse(choice);
     const { mock, attempt } = await mine(attemptId);
     const section = mock.sections.find((s) => s.n === attempt.section);
-    const inSection = !!section && questionsIn(section).some((q) => q.id === questionId);
-    if (attempt.finished_at || !inSection) return { open: false };
+    const asked = section && questionsIn(section).find((q) => q.id === questionId);
+    if (attempt.finished_at || !asked) return { open: false };
+    if (letter.split(",").length > picks(asked.answer)) throw new ActionError("failed");
     const { error } = await createAdminClient().rpc("mock_set_answer", {
       p_attempt: attempt.id,
       p_question: questionId,
@@ -98,6 +103,7 @@ export async function leaveSection(
     const { mock, attempt } = await mine(attemptId);
     const next = attempt.finished_at ? attempt : await settle(attempt, mock, true);
     revalidatePath("/[locale]/student/step/mocks", "layout");
+    revalidatePath("/[locale]/student/map", "layout");
     return { section: next.section, finished_at: next.finished_at };
   });
 }

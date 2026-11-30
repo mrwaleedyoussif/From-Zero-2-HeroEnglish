@@ -3,6 +3,7 @@
 import { BookOpenText, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Rich } from "@/components/rich";
 import "./units.css";
 
 export interface DockText {
@@ -84,7 +85,9 @@ export function PassageDock({
             className="flex flex-col gap-3 overflow-y-auto px-4 py-3 text-start text-base leading-relaxed md:text-lg"
           >
             {text.paragraphs.map((p, i) => (
-              <p key={i}>{p.replaceAll("**", "")}</p>
+              <p key={i} className="whitespace-pre-line">
+                <Rich text={p} />
+              </p>
             ))}
           </div>
         </aside>

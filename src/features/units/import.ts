@@ -1,8 +1,7 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { ActionError, type ActionResult, check, runAction } from "@/lib/action-result";
+import { ActionError, type ActionResult, runAction } from "@/lib/action-result";
 import { assertCanWrite } from "@/lib/auth/can";
 import { platformTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
@@ -11,12 +10,11 @@ import { listMedia, syncMediaAssets } from "@/features/content/import/drive-sour
 import { addFolderMedia } from "@/features/content/import/external-media";
 import { findLayoutFolder, listRecursive } from "@/lib/storage/layout";
 import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/types/db";
 import { mockSchema } from "@/features/mocks/schema";
 import { saveMocks } from "./save-mocks";
 import { PHONICS_GUIDE } from "@/features/phonics/guide";
 import { STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
-import { freeSlots } from "./free-slots";
+import { saveUnits } from "./save-units";
 import { unitSchema } from "./schema";
 
 /** Where unit files are looked for when no folder link is given. */
@@ -142,40 +140,11 @@ export async function importUnitBatch(files: UnitFile[]): Promise<ActionResult<U
           problem(path, `${first?.path.join(".") || "file"}: ${first?.message ?? "invalid"}`);
           continue;
         }
-        const hash = createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
-        units.push({ unit: parsed.data, hash });
+        units.push(parsed.data);
       }
     }
-    const { data: existing } = await db
-      .from("course_units")
-      .select("id, hash")
-      .in("id", units.length ? units.map((u) => u.unit.id) : [""]);
-    const known = new Map((existing ?? []).map((u) => [u.id, u.hash]));
-    const rows = new Map<string, object>();
-    for (const { unit, hash } of units) {
-      if (known.get(unit.id) === hash) {
-        result.unchanged++;
-        continue;
-      }
-      rows.set(unit.id, {
-        id: unit.id,
-        strand: unit.strand,
-        level: unit.level,
-        unit: unit.unit,
-        title: unit.title,
-        title_ar: unit.title_ar ?? null,
-        content: unit as unknown as NonNullable<Json>,
-        hash,
-        status: "active",
-      });
-    }
-    const held = await freeSlots(db, [...rows.values()] as never, problem);
-    for (const id of held) rows.delete(id);
-    if (rows.size > 0)
-      check(
-        await db.from("course_units").upsert([...rows.values()] as never, { onConflict: "id" }),
-      );
-    result.imported = rows.size + (await saveMocks(db, mocks, result));
+    result.imported =
+      (await saveUnits(db, units, result, problem)) + (await saveMocks(db, mocks, result));
     return result;
   });
 }

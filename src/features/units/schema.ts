@@ -45,6 +45,13 @@ const question = z.discriminatedUnion("type", [
     answer: z.string().regex(/^[a-e]$/),
     hints: z.array(bi).max(5).default([]),
   }),
+  // Several right answers ("Choose TWO"): the answer lists their letters, e.g. "c, d".
+  z.object({
+    ...base,
+    type: z.literal("multi"),
+    options: z.record(z.string().regex(/^[a-e]$/), text),
+    answer: z.string().regex(/^[a-e](, ?[a-e])+$/),
+  }),
   z.object({ ...base, type: z.literal("tfng"), answer: z.enum(["True", "False", "Not Given"]) }),
   z.object({ ...base, type: z.literal("short"), answer: text }),
   // Typed answers the app can mark: a missing word, a word to form, a sentence to rewrite.
@@ -151,6 +158,10 @@ export const unitSchema = z
     practice: z.array(question).default([]),
     /** Where a STEP Foundation lesson comes from (booklet, unit, lesson "1.2" or "UR"). */
     step: z.object({ booklet: z.string(), unit: z.number(), lesson: z.string() }).optional(),
+    /** MAP Growth practice: the subject, grade and RIT unit (band "161–170"). */
+    map: z
+      .object({ subject: z.enum(["reading", "language"]), grade: z.number(), rit: z.number() })
+      .optional(),
     /** Where a Phonics lesson comes from: guide level 1–12, unit, lesson (6 = the unit test). */
     phonics: z.object({ level: z.number(), unit: z.number(), lesson: z.number() }).optional(),
     // STEP Foundation lessons: the teaching, then a quiz in groups (a text or a recording each).
@@ -220,6 +231,8 @@ export const unitSchema = z
       ids.add(q.id);
       if (q.type === "mcq" && !(q.answer in q.options))
         ctx.addIssue({ code: "custom", message: `${q.id}: answer is not one of the options` });
+      if (q.type === "multi" && lettersOf(q.answer).some((l) => !(l in q.options)))
+        ctx.addIssue({ code: "custom", message: `${q.id}: an answer is not one of the options` });
     }
   });
 export type Unit = z.infer<typeof unitSchema>;
@@ -241,6 +254,9 @@ export function questionsOf(unit: {
   ];
 }
 
+/** "c, d" or "d,c" → ["c", "d"]: the chosen letters in order. */
+export const lettersOf = (v: string) => [...new Set(v.toLowerCase().match(/[a-e]/g) ?? [])].sort();
+
 /** Letters and digits only, lower case: "There are two." equals "there are two". */
 const plain = (v: string) =>
   v
@@ -258,17 +274,25 @@ export function isCorrect(q: Question, choice: string): boolean | null {
     const letters = (v: string) => v.toLowerCase().replace(/[^a-h]/g, "");
     return letters(choice) === letters(q.answer);
   }
+  if (q.type === "multi") return lettersOf(choice).join() === lettersOf(q.answer).join();
   if (q.type === "mcq" || q.type === "tfng") return said === q.answer.toLowerCase();
   // Typed answers: capitals, punctuation and spacing are forgiven; "a / b" lists alternatives.
   return q.answer.split(" / ").some((accepted) => plain(accepted) === plain(choice));
 }
 
 /** Tries before the answer is shown: every hint first for multiple choice, two tries otherwise. */
-export const triesAllowed = (q: Question) => (q.type === "mcq" ? q.hints.length + 1 : 2);
+export const triesAllowed = (q: Question) =>
+  q.type === "mcq" ? q.hints.length + 1 : q.type === "multi" ? 1 : 2;
 
 /** The right answer as it is shown once a question is settled. */
 export const shownAnswer = (q: Question) =>
-  q.type === "mcq" ? `${q.answer.toUpperCase()}. ${q.options[q.answer] ?? ""}` : q.answer;
+  q.type === "mcq"
+    ? `${q.answer.toUpperCase()}. ${q.options[q.answer] ?? ""}`
+    : q.type === "multi"
+      ? lettersOf(q.answer)
+          .map((l) => `${l.toUpperCase()}. ${q.options[l] ?? ""}`)
+          .join(" · ")
+      : q.answer;
 
 /** A question as the learner's browser gets it: no answer, hints or explanation. */
 export function publicQuestion(q: Question) {
@@ -278,7 +302,9 @@ export function publicQuestion(q: Question) {
     skill: q.skill,
     stem: q.stem,
     say: q.say,
-    options: q.type === "mcq" ? q.options : undefined,
+    options: q.type === "mcq" || q.type === "multi" ? q.options : undefined,
+    /** How many answers to choose (questions with several right answers). */
+    pick: q.type === "multi" ? lettersOf(q.answer).length : undefined,
     events: q.type === "sequence" ? q.events : undefined,
   };
 }

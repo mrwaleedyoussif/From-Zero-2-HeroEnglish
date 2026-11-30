@@ -56,14 +56,20 @@ export default async function UnitPage({
       <SpeechLevel level={unit.level} />
       <PageHeader
         title={
-          unit.step || unit.phonics ? unit.title : `${t("unitN", { n: unit.unit })} · ${unit.title}`
+          unit.step || unit.phonics || unit.map
+            ? unit.title
+            : `${t("unitN", { n: unit.unit })} · ${unit.title}`
         }
-        description={`${unit.level}${unit.step || unit.phonics ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`}
+        description={
+          unit.map
+            ? `${unit.topic}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`
+            : `${unit.level}${unit.step || unit.phonics ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`
+        }
         actions={
           <>
             {mayRecommend && <RecommendButton here={here} label={t("recommend.send")} />}
             <Link
-              href={`/student/units/${strand}`}
+              href={unit.map ? `/student/map?grade=${unit.map.grade}` : `/student/units/${strand}`}
               className="inline-flex min-h-10 items-center gap-1 rounded-full border border-white/30 px-4 text-sm font-semibold hover:bg-white/10"
             >
               <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />

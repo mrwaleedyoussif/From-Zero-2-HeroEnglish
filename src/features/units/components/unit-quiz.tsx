@@ -1,6 +1,7 @@
 import { ClipboardCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Rich } from "@/components/rich";
 import type { Answered } from "../queries";
 import { triesAllowed, type Unit } from "../schema";
 import { PassageDock } from "./passage-dock";
@@ -49,11 +50,15 @@ export async function UnitQuiz({
           data-group={g.id}
           className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4"
         >
-          {g.title && <h3 className="font-bold">{g.title}</h3>}
+          {(unit.map ? g.text?.title : g.title) && (
+            <h3 className="font-bold">{unit.map ? g.text?.title : g.title}</h3>
+          )}
           {g.text && (
             <div dir="ltr" className="unit-passage flex flex-col gap-2 text-start text-lg">
               {g.text.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i} className="whitespace-pre-line">
+                  <Rich text={p} />
+                </p>
               ))}
             </div>
           )}
@@ -85,9 +90,39 @@ export async function UnitQuiz({
       ? [{ anchor: `[data-group="${g.id}"]`, title: g.text.title, paragraphs: g.text.paragraphs }]
       : [],
   );
+  const dock = texts.length > 0 && <PassageDock area="[data-part='quiz']" texts={texts} />;
+  // MAP practice: each practice is its own exercise, checked as soon as it is done.
+  if (unit.map) {
+    const starts = unit.quiz.map((_, i) =>
+      unit.quiz.slice(0, i).reduce((n, g) => n + g.questions.length, 1),
+    );
+    return (
+      <>
+        {dock}
+        {unit.quiz.map((g, i) => {
+          const first = g.questions[0];
+          return (
+            <UnitQuestions
+              key={g.id}
+              unitId={unit.id}
+              set="quiz"
+              title={g.title ?? t("quiz", { n: g.questions.length })}
+              part="quiz"
+              hue="rose"
+              icon={ClipboardCheck}
+              questions={g.questions}
+              answers={answers}
+              from={starts[i] ?? 1}
+              before={first && before[first.id] ? { [first.id]: before[first.id] } : {}}
+            />
+          );
+        })}
+      </>
+    );
+  }
   return (
     <>
-      {texts.length > 0 && <PassageDock area="[data-part='quiz']" texts={texts} />}
+      {dock}
       <UnitQuestions
         unitId={unit.id}
         set="quiz"

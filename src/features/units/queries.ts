@@ -2,7 +2,7 @@ import "server-only";
 import { departmentOfStrand, picksUnit, showsUnit } from "@/features/departments/content-limit";
 import { allDepartments, contentLimit } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
-import { mayOpenStrand } from "./access";
+import { isMapStrand, mayOpenStrand } from "./access";
 import type { Actor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { WritingFeedback } from "./writing-feedback";
@@ -80,7 +80,8 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
       chosen: picksUnit(limit, dept, u),
     }))
     .sort((a, b) => order(a.level) - order(b.level) || a.unit - b.unit);
-  if (!(await stepByStep(actor))) return cards;
+  // MAP practice is chosen by grade and RIT band, not walked through in order.
+  if (isMapStrand(strand) || !(await stepByStep(actor))) return cards;
   const open = openUnits(cards, await placedLevel(actor.effective.id));
   return cards.map((c) => ({ ...c, locked: !open.has(c.id) && !c.recommended && !c.chosen }));
 }

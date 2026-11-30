@@ -9,6 +9,7 @@ import { playRecording } from "@/features/units/components/speak-button";
 import { useRouter } from "@/i18n/navigation";
 import { answerMock, leaveSection, playMockTrack } from "../actions";
 import type { PublicSection } from "../schema";
+import { MockQuestion } from "./mock-question";
 import { MockDock, MockText } from "./mock-text";
 
 const clock = (ms: number) => {
@@ -33,7 +34,8 @@ export function MockExam({
   section: PublicSection;
   /** "Section 2 of 4". */
   place: string;
-  endsAt: number;
+  /** When the section's time is up; null for a section without a clock. */
+  endsAt: number | null;
   initial: Record<string, string>;
   played: string[];
   audio: Record<string, string>;
@@ -42,7 +44,7 @@ export function MockExam({
   const router = useRouter();
   const [answers, setAnswers] = useState(initial);
   const [played, setPlayed] = useState(playedBefore);
-  const [left, setLeft] = useState(() => endsAt - Date.now());
+  const [left, setLeft] = useState(() => (endsAt ?? 0) - Date.now());
   const [sure, setSure] = useState(false);
   const [pending, start] = useTransition();
   const ended = useRef(false);
@@ -50,6 +52,7 @@ export function MockExam({
   const empty = questions.filter((q) => !answers[q.id]).length;
 
   useEffect(() => {
+    if (endsAt === null) return;
     const timer = window.setInterval(() => {
       const ms = endsAt - Date.now();
       setLeft(ms);
@@ -88,17 +91,22 @@ export function MockExam({
     <div className="flex flex-col gap-5" data-mock-section={section.n}>
       <div className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-md backdrop-blur">
         <p className="font-bold">
-          {place} · {section.name}
+          {place ? `${place} · ` : ""}
+          {section.name}
         </p>
-        <p
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 font-mono text-lg font-bold text-primary-foreground"
-          data-mock-clock
-          aria-live="off"
-          suppressHydrationWarning
-        >
-          <Clock aria-hidden className="size-4" />
-          {clock(left)}
-        </p>
+        {endsAt === null ? (
+          <p className="rounded-full bg-muted px-4 py-1.5 text-sm font-semibold">{t("noClock")}</p>
+        ) : (
+          <p
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 font-mono text-lg font-bold text-primary-foreground"
+            data-mock-clock
+            aria-live="off"
+            suppressHydrationWarning
+          >
+            <Clock aria-hidden className="size-4" />
+            {clock(left)}
+          </p>
+        )}
         <ol className="flex w-full flex-wrap gap-1" aria-label={t("palette")}>
           {questions.map((q) => (
             <li key={q.id}>
@@ -136,35 +144,12 @@ export function MockExam({
           )}
           <ol className="flex flex-col gap-5">
             {g.questions.map((q) => (
-              <li
+              <MockQuestion
                 key={q.id}
-                id={q.id}
-                data-question={q.id}
-                className="flex scroll-mt-40 flex-col gap-2"
-              >
-                <p dir="ltr" className="text-start font-semibold whitespace-pre-line">
-                  {q.n}. {q.stem}
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-label={`${t("question")} ${q.n}`}
-                  className="grid gap-2 sm:grid-cols-2"
-                >
-                  {Object.entries(q.options).map(([letter, text]) => (
-                    <button
-                      key={letter}
-                      type="button"
-                      role="radio"
-                      aria-checked={answers[q.id] === letter}
-                      onClick={() => choose(q.id, letter)}
-                      dir="ltr"
-                      className="min-h-11 rounded-xl border-2 border-border bg-background px-3 py-2 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:font-semibold"
-                    >
-                      {letter.toUpperCase()}. {text}
-                    </button>
-                  ))}
-                </div>
-              </li>
+                q={q}
+                value={answers[q.id] ?? ""}
+                onChoose={(v) => choose(q.id, v)}
+              />
             ))}
           </ol>
         </section>

@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
-import { type Mock, mockSchema, scoreMock } from "./schema";
+import { MOCK_ID, type Mock, mockSchema, scoreMock } from "./schema";
 
 /** Seconds allowed after a section's time is up (a slow connection must not lose answers). */
 const GRACE = 15;
@@ -23,7 +23,7 @@ const COLUMNS =
   "id, student_id, exam_id, section, section_started_at, answers, played, finished_at, score, section_scores, created_at";
 
 export async function loadMock(id: string): Promise<Mock | null> {
-  if (!/^M\d{2}$/.test(id)) return null;
+  if (!MOCK_ID.test(id)) return null;
   const { data } = await createAdminClient()
     .from("mock_exams")
     .select("content, status")
@@ -47,9 +47,10 @@ export async function latestAttempt(studentId: string, mock: Mock): Promise<Atte
   return data ? settle(data as unknown as Attempt, mock) : null;
 }
 
-/** When the current section ends, in ms since 1970. */
-export function sectionEnds(attempt: Attempt, mock: Mock): number {
+/** When the current section ends, in ms since 1970; null when it has no clock. */
+export function sectionEnds(attempt: Attempt, mock: Mock): number | null {
   const section = mock.sections.find((s) => s.n === attempt.section);
+  if (!section?.minutes) return null;
   return new Date(attempt.section_started_at).getTime() + (section?.minutes ?? 0) * 60_000;
 }
 
@@ -67,7 +68,7 @@ export async function settle(attempt: Attempt, mock: Mock, leave = false): Promi
   for (;;) {
     const s = mock.sections.find((x) => x.n === section);
     const ends = started + (s?.minutes ?? 0) * 60_000;
-    if (!leave && now <= ends + GRACE * 1000) break;
+    if (!leave && (!s?.minutes || now <= ends + GRACE * 1000)) break;
     leave = false;
     moved = true;
     const next = order[order.indexOf(section) + 1];

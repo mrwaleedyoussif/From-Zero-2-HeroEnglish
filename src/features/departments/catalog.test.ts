@@ -52,6 +52,7 @@ describe("department catalogue", () => {
       "andalus-international:readingWriting:RW",
       "andalus-international:languageUsage:LU",
       "andalus-international:handwriting:/student/handwriting",
+      "andalus-international:mapTest:/student/map",
       "andalus-international:step:/student/step",
     ]);
   });

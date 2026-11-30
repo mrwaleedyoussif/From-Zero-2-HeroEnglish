@@ -20,6 +20,7 @@
 .cheer[data-cheer="tryAgain"] .cheer-line {
   /* A small friendly nod, not a shake or a flash. */
   animation: cheer-nod 0.6s ease-in-out both;
+  color: #1e40af;
 }
 @keyframes cheer-fly {
   0% {
@@ -76,6 +77,57 @@
 }
 .cheer-show[data-cheer-show="great"] {
   animation-delay: 3.2s;
+}
+.cheer-show[data-cheer-show="tryAgain"] {
+  animation-delay: 3.7s;
+}
+/* Encouragement: a calm blue-violet glow, no rays, pieces float up instead of falling. */
+.cheer-show[data-cheer-show="tryAgain"] .cheer-glow {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgb(39 143 194 / 0.45),
+    rgb(124 58 237 / 0.25) 45%,
+    transparent 75%
+  );
+}
+.cheer-show[data-cheer-show="tryAgain"] .cheer-rays {
+  display: none;
+}
+.cheer-show[data-cheer-show="tryAgain"] .cheer-confetti {
+  top: auto;
+  bottom: -5vh;
+  border-radius: 50% !important;
+  animation-name: cheer-rise;
+  animation-duration: calc(var(--fall) * 1.6);
+}
+.cheer-show[data-cheer-show="tryAgain"] .cheer-card {
+  box-shadow:
+    0 0 0 6px #278fc2,
+    0 20px 60px rgb(47 47 117 / 0.4);
+}
+.cheer-tip-big {
+  max-width: 22rem;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.cheer-tip {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+@keyframes cheer-rise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-80vh) scale(1.1);
+    opacity: 0;
+  }
 }
 .cheer-glow {
   position: absolute;

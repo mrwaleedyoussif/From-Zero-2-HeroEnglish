@@ -5,7 +5,11 @@ import { Cheer } from "@/features/rewards/components/cheer";
 import type { SpeechFeedback } from "../speech-actions";
 import { ScoreRings } from "./score-rings";
 
-/** Feedback after speaking: what was heard, then one line for each thing that was checked. */
+/**
+ * Feedback after speaking or shadowing, made to stand out: the celebration (or warm
+ * encouragement with a tip), the score as big coloured circles, then each word said right ✓
+ * or to practise ✗, what was heard and the learner's own recording.
+ */
 export function SpeechResult({
   heard,
   result,
@@ -18,52 +22,17 @@ export function SpeechResult({
 }) {
   const t = useTranslations("Units");
   const good = (result?.score ?? 0) >= 60;
-  // A fresh result celebrates (sound and stars); the marks follow as coloured circles.
   return (
     <div
-      className="unit-feedback flex flex-col gap-2 rounded-xl px-3 py-2 text-sm"
+      className="speech-result flex flex-col gap-4 rounded-2xl border-2 p-4 sm:p-5"
       data-kind={good ? "right" : "hint"}
     >
-      <p>
-        <strong>{t("speechHeard")}</strong> <span dir="ltr">{heard || "—"}</span>
-      </p>
-      {result?.marks && (
-        <p data-word-marks>
-          <strong>{t("speechWords")}</strong>{" "}
-          <span dir="ltr" className="inline-flex flex-wrap gap-1">
-            {result.marks.map((m, i) => (
-              <span
-                key={i}
-                data-word={m.ok ? "right" : "wrong"}
-                className={
-                  m.ok
-                    ? "rounded bg-success/15 px-1 font-semibold text-success"
-                    : "rounded bg-destructive/15 px-1 font-semibold text-destructive underline decoration-wavy"
-                }
-              >
-                {m.ok ? "✓" : "✗"} {m.text}
-              </span>
-            ))}
-          </span>
-        </p>
-      )}
-      {result?.extra && result.extra.length > 0 && (
-        <p data-word-extra>
-          <strong>{t("speechExtra")}</strong> <span dir="ltr">{result.extra.join(" · ")}</span>
-        </p>
-      )}
-      {recording && (
-        <audio
-          controls
-          src={recording}
-          aria-label={t("speechMine")}
-          className="h-9 w-full max-w-xs"
-        />
-      )}
       {result && (
         <>
-          <Cheer score={result.score} />
+          <Cheer score={result.score} tip={t("speechTip")} />
+          <h4 className="text-center text-xl font-extrabold">{t("speechScore")}</h4>
           <ScoreRings
+            big
             overall={result.score}
             items={result.criteria.map((c) => ({
               key: c.key,
@@ -78,6 +47,42 @@ export function SpeechResult({
             }))}
           />
         </>
+      )}
+      {result?.marks && (
+        <div data-word-marks className="flex flex-col gap-2">
+          <strong>{t("speechWords")}</strong>
+          <span dir="ltr" className="flex flex-wrap gap-2">
+            {result.marks.map((m, i) => (
+              <span
+                key={i}
+                data-word={m.ok ? "right" : "wrong"}
+                className={
+                  m.ok
+                    ? "rounded-xl bg-success/15 px-3 py-1 text-lg font-bold text-success"
+                    : "rounded-xl bg-destructive/15 px-3 py-1 text-lg font-bold text-destructive underline decoration-wavy"
+                }
+              >
+                {m.ok ? "✓" : "✗"} {m.text}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
+      {result?.extra && result.extra.length > 0 && (
+        <p data-word-extra>
+          <strong>{t("speechExtra")}</strong> <span dir="ltr">{result.extra.join(" · ")}</span>
+        </p>
+      )}
+      <p className="text-sm">
+        <strong>{t("speechHeard")}</strong> <span dir="ltr">{heard || "—"}</span>
+      </p>
+      {recording && (
+        <audio
+          controls
+          src={recording}
+          aria-label={t("speechMine")}
+          className="h-10 w-full max-w-sm"
+        />
       )}
     </div>
   );

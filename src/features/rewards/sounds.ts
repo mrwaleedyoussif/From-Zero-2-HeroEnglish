@@ -1,7 +1,7 @@
 /**
  * Short feedback sounds made in the browser (no files). A strong score gets a little fanfare
  * (a rising run, a full chord and a sparkle on top), a good one a bright chime, and "try again"
- * two soft notes that settle: never a buzzer.
+ * three soft notes that climb, to lift the learner up: never a buzzer.
  */
 type Note = readonly [frequency: number, at: number, length: number];
 
@@ -31,9 +31,12 @@ const TUNES: Record<"great" | "good" | "tryAgain", readonly Note[]> = {
     [C6, 0.24, 0.6],
     [G6, 0.4, 0.4],
   ],
+  // Hopeful, not sad: three soft notes that climb, like "you can do it".
   tryAgain: [
-    [440, 0, 0.7],
-    [392, 0.22, 0.7],
+    [392, 0, 0.45],
+    [523.25, 0.2, 0.45],
+    [659.25, 0.4, 0.9],
+    [523.25, 0.4, 0.9],
   ],
 };
 

@@ -4,6 +4,8 @@ import { readMock } from "@/features/step/mock";
 import { mockToDoc } from "@/features/step/mock-doc";
 import { bookletToUnits } from "@/features/step/to-units";
 import { docxText } from "@/lib/docx/text";
+import { PHONICS_GUIDE, readGuide } from "@/features/phonics/guide";
+import { guideToUnits } from "@/features/phonics/to-units";
 
 /** Booklet part files of the STEP Foundation pack (the MASTER files repeat them). */
 export const STEP_BOOKLET = /^STEP_F_B[1-4]_[A-Za-z]+_Unit\d_(A1|A2|B1|B2|B2plus)_Part[12]\.docx$/;
@@ -31,6 +33,12 @@ export function unitDocsIn(
       return mock?.sections.length
         ? { docs: [], mock: mockToDoc(mock) }
         : { problem: "has no mock exam in it" };
+    }
+    if (PHONICS_GUIDE.test(name)) {
+      const guide = readGuide(name, text);
+      return guide?.lessons.length
+        ? { docs: guideToUnits(guide) }
+        : { problem: "has no Phonics lessons in it" };
     }
     const book = readBooklet(name, text);
     if (!book || book.lessons.length === 0) return { problem: "has no STEP lessons in it" };

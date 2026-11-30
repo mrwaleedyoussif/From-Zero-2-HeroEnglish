@@ -39,12 +39,14 @@ describe("department catalogue", () => {
       CATALOG[a].filter((d) => !d.soon).map((d) => `${a}:${d.key}:${d.strand ?? d.home}`),
     );
     expect(open).toEqual([
+      "general:phonics:PH",
       "general:listeningSpeaking:LS",
       "general:shadowing:SH",
       "general:readingWriting:RW",
       "general:languageUsage:LU",
       "general:handwriting:/student/handwriting",
       "general:step:/student/step",
+      "andalus-international:phonics:PH",
       "andalus-international:listeningSpeaking:LS",
       "andalus-international:shadowing:SH",
       "andalus-international:readingWriting:RW",

@@ -75,6 +75,7 @@ const HANDWRITING: Department[] = [
 
 /** The course-unit strand behind a department, where general learners have one. */
 const STRANDS: Partial<Record<string, string>> = {
+  phonics: "PH",
   readingWriting: "RW",
   listeningSpeaking: "LS",
   shadowing: "SH",

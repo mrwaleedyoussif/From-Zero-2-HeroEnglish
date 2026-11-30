@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import type { Feedback } from "../actions";
 import type { PublicQuestion } from "../schema";
 import { OrderPicker } from "./order-picker";
+import { SpeakButton } from "./speak-button";
 
 const TFNG = ["True", "False", "Not Given"] as const;
 
@@ -64,11 +65,12 @@ export function UnitQuestion({
 
   return (
     <li data-question={q.id} data-done={done} className="flex flex-col gap-3">
-      <p dir="auto" className="text-start font-semibold">
-        <span className="unit-chip me-2 inline-flex size-7 items-center justify-center rounded-full text-sm">
+      <p dir="auto" className="flex items-start gap-2 text-start font-semibold">
+        <span className="unit-chip inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm">
           {number}
         </span>
-        {q.stem}
+        {q.say && <SpeakButton text={q.say} label={t("listen")} />}
+        <span className="whitespace-pre-line">{q.stem}</span>
       </p>
       {choices ? (
         <div className="grid gap-2 sm:grid-cols-2">

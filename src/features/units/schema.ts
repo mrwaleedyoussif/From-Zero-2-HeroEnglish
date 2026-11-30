@@ -34,6 +34,8 @@ const base = {
   explanation: z.object({ en: text, ar: z.string().optional() }).optional(),
   /** The part of a quiz the question belongs to ("Part B — Error Identification …"). */
   part: z.string().optional(),
+  /** What the voice says for the question (a word to hear, a dictation), not shown as text. */
+  say: z.string().optional(),
 };
 const question = z.discriminatedUnion("type", [
   z.object({
@@ -149,6 +151,8 @@ export const unitSchema = z
     practice: z.array(question).default([]),
     /** Where a STEP Foundation lesson comes from (booklet, unit, lesson "1.2" or "UR"). */
     step: z.object({ booklet: z.string(), unit: z.number(), lesson: z.string() }).optional(),
+    /** Where a Phonics lesson comes from: guide level 1–12, unit, lesson (6 = the unit test). */
+    phonics: z.object({ level: z.number(), unit: z.number(), lesson: z.number() }).optional(),
     // STEP Foundation lessons: the teaching, then a quiz in groups (a text or a recording each).
     notes: z
       .array(
@@ -273,6 +277,7 @@ export function publicQuestion(q: Question) {
     type: q.type,
     skill: q.skill,
     stem: q.stem,
+    say: q.say,
     options: q.type === "mcq" ? q.options : undefined,
     events: q.type === "sequence" ? q.events : undefined,
   };

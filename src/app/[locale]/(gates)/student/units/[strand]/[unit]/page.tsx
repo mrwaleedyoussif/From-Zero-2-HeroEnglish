@@ -53,8 +53,10 @@ export default async function UnitPage({
     <>
       <SpeechLevel level={unit.level} />
       <PageHeader
-        title={unit.step ? unit.title : `${t("unitN", { n: unit.unit })} · ${unit.title}`}
-        description={`${unit.level}${unit.step ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`}
+        title={
+          unit.step || unit.phonics ? unit.title : `${t("unitN", { n: unit.unit })} · ${unit.title}`
+        }
+        description={`${unit.level}${unit.step || unit.phonics ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`}
         actions={
           <>
             {mayRecommend && <RecommendButton here={here} label={t("recommend.send")} />}

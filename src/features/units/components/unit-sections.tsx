@@ -86,6 +86,18 @@ export function UnitQuestions({
   before?: Record<string, ReactNode>;
 }) {
   if (questions.length === 0) return null;
+  // A question that starts a new part ("Stage 2 · Guided …") gets the part's heading first.
+  const heads: Record<string, ReactNode> = { ...before };
+  let last: string | undefined;
+  for (const q of questions) {
+    if (!before && q.part && q.part !== last)
+      heads[q.id] = (
+        <h3 key="part" className="unit-chip rounded-xl px-3 py-2 font-bold whitespace-pre-line">
+          {q.part}
+        </h3>
+      );
+    last = q.part;
+  }
   const initial: Record<string, Checked> = {};
   for (const q of questions) {
     const a = answers[q.id];
@@ -112,7 +124,7 @@ export function UnitQuestions({
         questions={questions.map(publicQuestion)}
         from={from}
         initial={initial}
-        before={before}
+        before={heads}
       />
     </UnitPanel>
   );

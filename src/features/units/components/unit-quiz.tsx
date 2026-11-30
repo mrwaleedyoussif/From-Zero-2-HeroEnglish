@@ -36,7 +36,7 @@ export async function UnitQuiz({
     if (first.part && first.part !== part) {
       part = first.part;
       blocks.push(
-        <h3 key="part" className="unit-chip rounded-xl px-3 py-2 font-bold">
+        <h3 key="part" className="unit-chip rounded-xl px-3 py-2 font-bold whitespace-pre-line">
           {part}
         </h3>,
       );

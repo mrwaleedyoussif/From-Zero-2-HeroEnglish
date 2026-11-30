@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/db";
 import { mockSchema } from "@/features/mocks/schema";
 import { saveMocks } from "./save-mocks";
+import { PHONICS_GUIDE } from "@/features/phonics/guide";
 import { STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
 import { unitSchema } from "./schema";
 
@@ -77,6 +78,10 @@ export async function listUnitFiles(folderInput: string): Promise<ActionResult<U
       (f) => STEP_BOOKLET.test(f.file.name) || STEP_MOCK.test(f.file.name),
     );
     if (step.length > 0) return step.map(({ path, file }) => ({ id: file.id, path }));
+    // Phonics & Word Study: each unit's Teacher's Guide holds its lessons, test and keys (the
+    // Student Books repeat its pages without the keys and are not read).
+    const phonics = listed.filter((f) => PHONICS_GUIDE.test(f.file.name.normalize("NFC")));
+    if (phonics.length > 0) return phonics.map(({ path, file }) => ({ id: file.id, path }));
     const json = listed.filter((f) => f.file.name.toLowerCase().endsWith(".json"));
     // A course folder also holds other JSON (an index, rubrics, a schema). When its unit files
     // are named "unit…", only those are read; otherwise every JSON file is tried.

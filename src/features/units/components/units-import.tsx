@@ -11,6 +11,8 @@ import { importUnitBatch, linkUnitAudio, listUnitFiles, type UnitsImportResult }
 /** Files per request: Word booklets hold several lessons each, so fewer of them at a time. */
 const STEP = 24;
 const STEP_DOCX = 3;
+/** A MAP practice file holds a whole grade (units and five tests): two at a time. */
+const STEP_MAP = 2;
 
 /**
  * Owner: bring unit files (JSON) in from a Drive folder, a few at a time with a progress bar,
@@ -35,7 +37,11 @@ export function UnitsImport() {
       if (!listed.ok || !listed.data) return setError(te(listed.ok ? "failed" : listed.error));
       const files = listed.data;
       const total: UnitsImportResult = { imported: 0, unchanged: 0, issues: [] };
-      const step = files.some((f) => f.path.endsWith(".docx")) ? STEP_DOCX : STEP;
+      const step = files.some((f) => f.path.endsWith(".docx"))
+        ? STEP_DOCX
+        : files.some((f) => /MAP_(Reading|Language)_G\d\.json$/i.test(f.path))
+          ? STEP_MAP
+          : STEP;
       for (let i = 0; i < files.length; i += step) {
         setProgress({ done: i, total: files.length });
         const r = await importUnitBatch(files.slice(i, i + step));

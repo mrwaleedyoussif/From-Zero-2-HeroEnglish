@@ -57,4 +57,4 @@ Phase 9 built and LIVE at https://zero-2-heroenglish.com (Supabase `linguapath` 
 
 ## Open questions for the Owner
 - Google Cloud: is the consent screen "In production"? In "Testing" the Drive connection ends every 7 days (RUNBOOK §3).
-- Speaking placement needs Drive: keep it off (Visibility Studio → Feature flags) until Drive is connected?
+- Speaking placement needs Drive: keep it off (Visibility Studio → Feature flags) until Drive is connected? The same 14 MAP files are on the Owner's Drive (`LinguaPath/01_Content/MAP Test`, folder `1LNw7ZQbDLzVf6cGWeg77SNOXIwlGu9Ul`, named `MAP_Reading_G3.json` … `MAP_Language_G9.json`); "Import units from Drive" with that folder's link reads them (`MAP_PACK` in `units/read-file.ts`, two files per request), so the Owner's edits there replace the bundled copy.

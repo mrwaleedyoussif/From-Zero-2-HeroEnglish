@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mockSchema } from "@/features/mocks/schema";
 import { saveMocks } from "./save-mocks";
 import { PHONICS_GUIDE } from "@/features/phonics/guide";
-import { STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
+import { MAP_PACK, STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
 import { saveUnits } from "./save-units";
 import { unitSchema } from "./schema";
 
@@ -81,6 +81,9 @@ export async function listUnitFiles(folderInput: string): Promise<ActionResult<U
     // Student Books repeat its pages without the keys and are not read).
     const phonics = listed.filter((f) => PHONICS_GUIDE.test(f.file.name.normalize("NFC")));
     if (phonics.length > 0) return phonics.map(({ path, file }) => ({ id: file.id, path }));
+    // MAP Test practice: one file per subject and grade, each holding its units and tests.
+    const map = listed.filter((f) => MAP_PACK.test(f.file.name));
+    if (map.length > 0) return map.map(({ path, file }) => ({ id: file.id, path }));
     const json = listed.filter((f) => f.file.name.toLowerCase().endsWith(".json"));
     // A course folder also holds other JSON (an index, rubrics, a schema). When its unit files
     // are named "unit…", only those are read; otherwise every JSON file is tried.
@@ -128,8 +131,8 @@ export async function importUnitBatch(files: UnitFile[]): Promise<ActionResult<U
         problem(path, read.problem);
         continue;
       }
-      if (read.mock) {
-        const parsed = mockSchema.safeParse(read.mock);
+      for (const doc of read.mocks ?? (read.mock ? [read.mock] : [])) {
+        const parsed = mockSchema.safeParse(doc);
         if (parsed.success) mocks.push(parsed.data);
         else problem(path, `mock: ${parsed.error.issues[0]?.message ?? "invalid"}`);
       }

@@ -399,14 +399,14 @@ isOneToOne: false
                   ]
                 },"course_recommendations": {
                   Row: {
-                    "class_id": string | null,"created_at": string,"id": string,"level": string | null,"note": string | null,"recommended_by": string | null,"school_id": string,"strand": string,"student_id": string
+                    "class_id": string | null,"created_at": string,"due_on": string | null,"id": string,"level": string | null,"note": string | null,"recommended_by": string | null,"school_id": string,"strand": string,"student_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id": string,"strand": string,"student_id": string
+                    "class_id"?: string | null,"created_at"?: string,"due_on"?: string | null,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id": string,"strand": string,"student_id": string
                   }
                   Update: {
-                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id"?: string,"strand"?: string,"student_id"?: string
+                    "class_id"?: string | null,"created_at"?: string,"due_on"?: string | null,"id"?: string,"level"?: string | null,"note"?: string | null,"recommended_by"?: string | null,"school_id"?: string,"strand"?: string,"student_id"?: string
                   }
                   Relationships: [
                     {
@@ -2153,14 +2153,14 @@ isOneToOne: false
                   ]
                 },"unit_recommendations": {
                   Row: {
-                    "class_id": string | null,"created_at": string,"id": string,"note": string | null,"recommended_by": string | null,"school_id": string,"student_id": string,"unit_id": string
+                    "class_id": string | null,"created_at": string,"due_on": string | null,"id": string,"note": string | null,"recommended_by": string | null,"school_id": string,"student_id": string,"unit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"recommended_by"?: string | null,"school_id": string,"student_id": string,"unit_id": string
+                    "class_id"?: string | null,"created_at"?: string,"due_on"?: string | null,"id"?: string,"note"?: string | null,"recommended_by"?: string | null,"school_id": string,"student_id": string,"unit_id": string
                   }
                   Update: {
-                    "class_id"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"recommended_by"?: string | null,"school_id"?: string,"student_id"?: string,"unit_id"?: string
+                    "class_id"?: string | null,"created_at"?: string,"due_on"?: string | null,"id"?: string,"note"?: string | null,"recommended_by"?: string | null,"school_id"?: string,"student_id"?: string,"unit_id"?: string
                   }
                   Relationships: [
                     {
@@ -2526,10 +2526,10 @@ isOneToOne: false
             }[]
                            },
 "recommend_course":
-{ Args: { "p_class": string,"p_label": string,"p_level": string,"p_note": string,"p_strand": string,"p_targets": Json }; Returns: number
+{ Args: { "p_class": string,"p_due"?: string,"p_label": string,"p_level": string,"p_note": string,"p_strand": string,"p_targets": Json }; Returns: number
                            },
 "recommend_unit":
-{ Args: { "p_class": string,"p_note": string,"p_targets": Json,"p_unit": string }; Returns: number
+{ Args: { "p_class": string,"p_due"?: string,"p_note": string,"p_targets": Json,"p_unit": string }; Returns: number
                            },
 "redeem_item":
 { Args: { "p_item": string }; Returns: string

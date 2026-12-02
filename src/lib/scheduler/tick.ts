@@ -3,6 +3,7 @@ import { serverEnv } from "@/lib/env";
 import { StorageNotConnectedError } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { archiveResponses } from "./archive";
+import { watchDrive } from "./drive-watch";
 import { notifyDueSoon } from "./due-soon";
 import { planDue } from "./enqueue";
 import { handleEmail } from "./email";
@@ -59,6 +60,7 @@ export async function runTick(source: string, now = new Date()): Promise<TickRes
           const { error } = await admin.rpc("refresh_insights");
           if (error) throw new Error(error.message);
           await notifyDueSoon(admin, now); // the other once-a-day duty
+          await watchDrive(admin); // and a look at the Drive connection
         }
         await admin
           .from("report_jobs")

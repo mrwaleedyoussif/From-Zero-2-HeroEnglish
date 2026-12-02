@@ -3,6 +3,7 @@ import {
   BookOpen,
   BookOpenCheck,
   Building2,
+  CalendarDays,
   ClipboardList,
   Compass,
   CreditCard,
@@ -32,6 +33,7 @@ import {
 /** An icon for each kind of page, by the last part of its registry key. */
 export const ICONS: Record<string, LucideIcon> = {
   home: Home,
+  calendar: CalendarDays,
   schools: Building2,
   users: Users,
   import: Upload,

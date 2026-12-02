@@ -8,6 +8,7 @@ export const ownerGate = defineGate({
   theme: "staff",
   nav: [
     { key: "nav.owner.home", main: true, href: "/owner" },
+    { key: "nav.owner.calendar", href: "/owner/calendar" },
     {
       key: "nav.owner.users",
       main: true,

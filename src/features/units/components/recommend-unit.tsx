@@ -6,6 +6,7 @@ import { groupsAndTeams, myClasses, roster } from "@/features/learning/teacher/q
 import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
+import { localDay } from "@/lib/time";
 import { recommendCourse, recommendUnit } from "../recommend-actions";
 import { recommendedCount } from "../recommended";
 import { UnitPanel } from "./unit-panel";
@@ -124,6 +125,16 @@ export async function RecommendUnit({
               dir="auto"
               className="min-h-11 rounded-xl border border-input bg-background px-3 font-normal"
             />
+          </label>
+          <label className="flex max-w-xs flex-col gap-1 text-sm font-semibold">
+            {t("recommend.due")}
+            <input
+              type="date"
+              name="due"
+              min={localDay()}
+              className="min-h-11 rounded-xl border border-input bg-background px-3 font-normal"
+            />
+            <span className="font-normal text-muted-foreground">{t("recommend.dueHelp")}</span>
           </label>
           <Button type="submit" className="self-start" data-recommend>
             {t("recommend.send")}

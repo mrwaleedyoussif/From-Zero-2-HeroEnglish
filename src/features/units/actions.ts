@@ -6,7 +6,7 @@ import { getActor } from "@/lib/auth/session";
 import { markAnswer, setOf, SETS } from "./marking";
 import { isSettled, saveProgress } from "./progress";
 import { type Answered, loadUnit } from "./queries";
-import { shownAnswer, triesAllowed } from "./schema";
+import { questionsOf, shownAnswer, triesAllowed } from "./schema";
 import { aiWritingFeedback } from "./writing-ai";
 import { ruleFeedback, type WritingFeedback } from "./writing-feedback";
 
@@ -118,5 +118,23 @@ export async function submitWriting(
         answers: { ...loaded.answers, "writing:feedback": kept },
       });
     return { model: task.model_answer_4 ?? null, feedback };
+  });
+}
+
+/**
+ * A unit with nothing to answer (shadowing: listen and repeat) is finished when the learner
+ * says so, which opens the next one. Units with questions are finished by answering them.
+ */
+export async function finishUnit(unitId: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await getActor();
+    if (!actor) throw new ActionError("signedOut");
+    if (actor.viewAs) throw new ActionError("readOnly");
+    const loaded = await loadUnit(actor, z.string().max(40).parse(unitId));
+    if (!loaded || questionsOf(loaded.unit).length > 0) throw new ActionError("forbidden");
+    await saveProgress(actor.effective.id, actor.effective.school_id, loaded.unit, {
+      answers: loaded.answers,
+    });
+    return undefined;
   });
 }

@@ -20,6 +20,7 @@ export const leadershipGate = defineGate({
       permission: "supervision:view",
     },
     { key: "nav.leadership.reports", href: "/leadership/reports", permission: "reports:view" },
+    { key: "nav.leadership.calendar", main: true, href: "/leadership/calendar" },
     { key: "nav.leadership.messages", main: true, href: "/leadership/messages" },
   ],
   homeWidgets: [

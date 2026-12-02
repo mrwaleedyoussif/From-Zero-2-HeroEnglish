@@ -98,6 +98,13 @@ export const registry = [
   ]),
   ...pages(16, ["teacher.departments"]),
   ...pages(17, ["student.map"]),
+  ...pages(18, [
+    "student.calendar",
+    "teacher.calendar",
+    "leadership.calendar",
+    "coach.calendar",
+    "owner.calendar",
+  ]),
 
   ...group("widget", 2, ["owner.schools", "owner.auditLog"]),
   ...group("widget", 4, ["student.placementCta"]),

@@ -8,6 +8,7 @@ import { classTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { courseLabel } from "./recommended";
+import { localDay } from "@/lib/time";
 import { LEVELS } from "./schema";
 
 const ids = z.array(z.guid()).max(200);
@@ -17,6 +18,11 @@ const who = z.object({
   groups: ids,
   students: ids,
   note: z.string().trim().max(300).optional(),
+  /** The day it should be done by ("YYYY-MM-DD"), today or later; it shows on the calendars. */
+  due: z.iso
+    .date()
+    .refine((d) => d >= localDay(), "past")
+    .optional(),
 });
 const unitInput = who.extend({ unit: z.string().regex(/^[A-Z0-9-]{3,40}$/) });
 const courseInput = who.extend({
@@ -30,6 +36,7 @@ const whoFrom = (form: FormData) => ({
   groups: form.getAll("group").map(String),
   students: form.getAll("student").map(String),
   note: form.get("note") ?? undefined,
+  due: form.get("due") || undefined,
 });
 
 /** Check the right to set lessons for the class, and turn the ticked boxes into targets. */
@@ -68,6 +75,7 @@ export async function recommendUnit(_p: unknown, form: FormData): Promise<Action
       p_unit: i.unit,
       p_targets: targets,
       p_note: i.note ?? "",
+      ...(i.due ? { p_due: i.due } : {}),
     });
     if (error) refused(error);
     revalidatePath("/", "layout");
@@ -92,6 +100,7 @@ export async function recommendCourse(_p: unknown, form: FormData): Promise<Acti
       p_label: await courseLabel(i.strand, i.level, "en"),
       p_targets: targets,
       p_note: i.note ?? "",
+      ...(i.due ? { p_due: i.due } : {}),
     });
     if (error) refused(error);
     revalidatePath("/", "layout");

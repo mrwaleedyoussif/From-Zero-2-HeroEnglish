@@ -1,4 +1,5 @@
 import { OAuth2Client } from "google-auth-library";
+import { revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import {
   checkState,
@@ -11,6 +12,7 @@ import { can } from "@/lib/auth/can";
 import { platformTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
 import { serverEnv } from "@/lib/env";
+import { DRIVE_HEALTH_TAG } from "@/lib/storage/health";
 import { saveGoogleToken } from "@/lib/storage/secret";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,6 +67,7 @@ export async function GET(request: NextRequest) {
       scopes: (tokens.scope ?? "").split(/\s+/).filter(Boolean),
       connectedBy: actor.real.id,
     });
+    revalidateTag(DRIVE_HEALTH_TAG, { expire: 0 }); // the "Drive is disconnected" notice goes now
     const db = await createClient();
     await db.rpc("log_audit", {
       p_action: "integration.google.connect",

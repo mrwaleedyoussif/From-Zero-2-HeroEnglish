@@ -1,4 +1,4 @@
-import { ChevronLeft, Lightbulb, PenLine, Target } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lightbulb, PenLine, Target } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
@@ -21,6 +21,7 @@ import { UnitReading } from "@/features/units/components/unit-reading";
 import { UnitWords } from "@/features/units/components/unit-words";
 import { UnitWriting } from "@/features/units/components/unit-writing";
 import { loadUnit, strandUnits } from "@/features/units/queries";
+import { questionsOf } from "@/features/units/schema";
 import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
@@ -49,6 +50,8 @@ export default async function UnitPage({
   const task = unit.writing_task;
   const grammar = unit.grammar_lesson;
   const here = `/student/units/${strand}/${unit.id}`;
+  // STEP and Phonics are made of lessons; the other courses of units.
+  const lesson = !!(unit.step || unit.phonics);
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
 
   return (
@@ -75,6 +78,16 @@ export default async function UnitPage({
               <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
               {t("allUnits")}
             </Link>
+            {next && !next.locked && (
+              <Link
+                href={`/student/units/${strand}/${next.id}`}
+                data-next-top={next.id}
+                className="inline-flex min-h-10 items-center gap-1 rounded-full bg-white px-4 text-sm font-bold text-slate-900 hover:bg-white/90"
+              >
+                {t(lesson ? "nextLesson" : "nextUnit")}
+                <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+              </Link>
+            )}
           </>
         }
       />
@@ -199,7 +212,12 @@ export default async function UnitPage({
           )}
         </UnitPanel>
       )}
-      <UnitNav strand={strand} next={next} />
+      <UnitNav
+        strand={strand}
+        next={next}
+        lesson={lesson}
+        finish={questionsOf(unit).length === 0 ? unit.id : undefined}
+      />
     </>
   );
 }

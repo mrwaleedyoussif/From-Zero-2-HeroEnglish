@@ -500,7 +500,8 @@
         "learners": "General learners",
         "departments": "Departments",
         "messages": "Messages",
-        "online": "Online now"
+        "online": "Online now",
+        "calendar": "Calendar"
       },
       "leadership": {
         "home": "Overview",
@@ -508,14 +509,16 @@
         "reports": "Reports",
         "insights": "Insights",
         "messages": "Messages",
-        "online": "Online now"
+        "online": "Online now",
+        "calendar": "Calendar"
       },
       "coach": {
         "home": "Overview",
         "coachingLog": "Coaching log",
         "insights": "Insights",
         "reports": "Reports",
-        "messages": "Messages"
+        "messages": "Messages",
+        "calendar": "Calendar"
       },
       "teacher": {
         "home": "My classes",
@@ -530,7 +533,8 @@
         "messages": "Messages",
         "online": "Online now",
         "monitor": "Monitor",
-        "departments": "Departments & lessons"
+        "departments": "Departments & lessons",
+        "calendar": "Calendar"
       },
       "student": {
         "home": "Home",
@@ -543,7 +547,8 @@
         "mocks": "STEP mock exams",
         "messages": "Messages",
         "handwriting": "Handwriting",
-        "map": "MAP Test practice"
+        "map": "MAP Test practice",
+        "calendar": "Calendar"
       }
     },
     "nav": {
@@ -565,7 +570,8 @@
         "learners": "General learners",
         "departments": "Departments",
         "messages": "Messages",
-        "online": "Online now"
+        "online": "Online now",
+        "calendar": "Calendar"
       },
       "leadership": {
         "home": "Overview",
@@ -573,14 +579,16 @@
         "reports": "Reports",
         "insights": "Insights",
         "messages": "Messages",
-        "online": "Online now"
+        "online": "Online now",
+        "calendar": "Calendar"
       },
       "coach": {
         "home": "Overview",
         "coachingLog": "Coaching log",
         "insights": "Insights",
         "reports": "Reports",
-        "messages": "Messages"
+        "messages": "Messages",
+        "calendar": "Calendar"
       },
       "teacher": {
         "home": "My classes",
@@ -595,7 +603,8 @@
         "messages": "Messages",
         "online": "Online now",
         "monitor": "Monitor",
-        "departments": "Departments & lessons"
+        "departments": "Departments & lessons",
+        "calendar": "Calendar"
       },
       "student": {
         "home": "Home",
@@ -608,7 +617,8 @@
         "mocks": "STEP mock exams",
         "messages": "Messages",
         "handwriting": "Handwriting",
-        "map": "MAP Test practice"
+        "map": "MAP Test practice",
+        "calendar": "Calendar"
       }
     },
     "widget": {
@@ -693,7 +703,9 @@
     "collapse": "Fold the menu",
     "expand": "Open the menu",
     "more": "More",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "driveDown": "Google Drive is disconnected, so recordings, pictures and imports do not work.",
+    "driveFix": "Reconnect Google Drive"
   },
   "Widgets": {
     "people": "{count} people",
@@ -1940,7 +1952,9 @@
       "courseTitle": "Recommend this department or a level",
       "courseHelp": "Choose the whole department or one level, then who should do it. They get a notice and see it on their home page; a recommended level opens for them at once.",
       "what": "What to recommend",
-      "wholeCourse": "The whole department"
+      "wholeCourse": "The whole department",
+      "due": "Do it by (optional)",
+      "dueHelp": "Pick a day and it shows on the students' calendar."
     },
     "speed": {
       "label": "Voice speed",
@@ -1993,7 +2007,10 @@
       "notConnected": "Google Drive is not connected, so no recording can be played. Go to Owner → Integrations and connect Google Drive again.",
       "allFail": "None of the {tried} recordings tried could be opened ({total} are registered). Google Drive is refusing the app: go to Owner → Integrations, connect Google Drive again, then run “Import units from Drive”.",
       "someFail": "{failed} of the {tried} recordings tried could not be opened ({total} are registered). Those files were moved or deleted on Drive: run “Import units from Drive” again to refresh the list."
-    }
+    },
+    "nextUnit": "Next unit",
+    "finishUnitToOpen": "Finish this unit to open the next one.",
+    "finishAndNext": "I have finished: next unit"
   },
   "OwnerDepartments": {
     "title": "Departments",
@@ -2269,5 +2286,17 @@
     "load": "Load the MAP practice",
     "loading": "Loading…",
     "loaded": "Done: {saved} saved, {same} already there."
+  },
+  "Calendar": {
+    "title": "Calendar",
+    "introLearner": "Your tasks on the days they are due. Press one to open it.",
+    "introStaff": "What was set for your students, on the days it is due.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "This month",
+    "todayMark": "today",
+    "students": "{n, plural, one {# student} other {# students}}",
+    "emptyLearner": "Nothing is due this month. When a teacher gives you a lesson with a date, it will show here.",
+    "emptyStaff": "Nothing with a date this month. Choose a date when you recommend a unit or set a lesson, and it will show here."
   }
 }

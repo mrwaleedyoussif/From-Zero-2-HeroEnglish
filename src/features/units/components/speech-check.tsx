@@ -3,6 +3,7 @@
 import { Mic, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { analyse } from "../prosody";
 import { checkSpeech, type SpeechFeedback } from "../speech-actions";
 import { SpeechResult } from "./speech-result";
@@ -50,6 +51,7 @@ export function SpeechCheck({
   quiet?: boolean;
 }) {
   const t = useTranslations("Units");
+  const router = useRouter();
   const supported = useSyncExternalStore(
     never,
     () => engine() !== null,
@@ -78,6 +80,8 @@ export function SpeechCheck({
     if (!r.ok || !r.data) return;
     setResult(r.data);
     setTries((n) => n + 1);
+    // A first try can finish the unit and open the next one: refresh the page around it.
+    router.refresh();
   };
   const start = () => {
     const Engine = engine();

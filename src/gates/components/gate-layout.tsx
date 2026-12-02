@@ -3,6 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { SignedInHeader } from "@/features/auth/components/signed-in-header";
+import { canSomewhere } from "@/lib/auth/can";
 import { trialIsOver } from "@/features/learners/trial";
 import { OnlineBadge } from "@/features/presence/components/online-badge";
 import { Heartbeat } from "@/features/presence/components/heartbeat";
@@ -20,9 +21,12 @@ import "./gate-shell.css";
 export async function GateLayout({
   gate,
   params,
+  staffShell,
   children,
 }: {
   gate: GateConfig;
+  /** Staff holding this permission keep their own staff gate's menu and look here. */
+  staffShell?: string;
   params: Promise<{ locale: string }>;
   children: ReactNode;
 }) {
@@ -31,29 +35,35 @@ export async function GateLayout({
   const actor = await requireGate(locale, gate);
   if (await trialIsOver(actor)) redirect({ href: "/learner/pending?trial=over", locale });
   const others = await enterableGates(actor);
+  // A teacher in the learners' pages keeps the teacher menu and look (see staffShell).
+  const shell =
+    (staffShell &&
+      (await canSomewhere(actor, staffShell)) &&
+      others.find((g) => g.theme === "staff")) ||
+    gate;
   const schoolId = actor.effective.school_id;
 
   return (
     <div
-      data-theme={gate.theme === "student" ? "student" : undefined}
-      data-school-theme={gate.theme === "staff" && schoolId ? schoolId : undefined}
+      data-theme={shell.theme === "student" ? "student" : undefined}
+      data-school-theme={shell.theme === "staff" && schoolId ? schoolId : undefined}
       className="flex flex-1 flex-col bg-background"
     >
-      {gate.theme === "staff" && schoolId && <SchoolThemeStyle schoolId={schoolId} />}
+      {shell.theme === "staff" && schoolId && <SchoolThemeStyle schoolId={schoolId} />}
       <SignedInHeader
         actor={actor}
-        under={<OnlineBadge actor={actor} gate={gate.key} />}
+        under={<OnlineBadge actor={actor} gate={shell.key} />}
         extra={
           <>
             <NotificationBell actor={actor} />
-            <GateSwitcher current={gate.key} gates={others} />
+            <GateSwitcher current={shell.key} gates={others} />
           </>
         }
       />
       <FreePeriodBanner actor={actor} />
       <DriveBanner actor={actor} />
       <div className="flex flex-1 flex-col md:flex-row">
-        <GateNav gate={gate} actor={actor} />
+        <GateNav gate={shell} actor={actor} />
         <main className="gate-main flex min-w-0 flex-1 flex-col gap-6 p-4 pb-24 md:p-6 md:pb-24">
           {children}
         </main>

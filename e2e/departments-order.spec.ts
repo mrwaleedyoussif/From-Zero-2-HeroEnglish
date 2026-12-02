@@ -74,8 +74,12 @@ test("the Owner opens a department; its units open one after another", async ({ 
     // 3. The teacher recommends unit 2 to the class: it opens for the student at once.
     const teacher = await (await browser.newContext()).newPage();
     await signInByEmail(teacher, "teacher@demo.linguapath.test");
-    await teacher.goto("/en/student/units/RW");
+    // From the teacher's own Departments page, in the teacher's menu and look.
+    await teacher.goto("/en/teacher/departments");
+    await teacher.locator("a[href='/en/student/units/RW']").first().click();
     await expect(teacher.locator("[data-recommend-hint]")).toBeVisible();
+    await expect(teacher.locator("[data-theme='student']")).toHaveCount(0);
+    await expect(teacher.locator("nav a[href='/en/teacher/monitor']").first()).toBeAttached();
     await teacher.goto("/en/student/units/RW/RW-A1-U02");
     const panel = teacher.locator("[data-part='recommend']");
     await expect(panel).toHaveCount(0); // opens from the button beside the title

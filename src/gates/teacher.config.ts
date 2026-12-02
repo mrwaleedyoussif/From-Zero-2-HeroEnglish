@@ -19,8 +19,8 @@ export const teacherGate = defineGate({
     {
       key: "nav.teacher.departments",
       main: true,
-      href: "/student",
-      permission: "learning:self",
+      href: "/teacher/departments",
+      permission: "content:view",
     },
     { key: "nav.teacher.units", main: true, href: "/teacher/units", permission: "students:view" },
     {

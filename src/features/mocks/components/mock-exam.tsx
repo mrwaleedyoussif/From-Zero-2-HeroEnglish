@@ -76,7 +76,12 @@ export function MockExam({
     start(async () => {
       const r = await playMockTrack(attemptId, track);
       setPlayed((p) => [...p, track]);
-      if (!r.ok || !r.data?.play || !audio[track] || !playRecording(audio[track]))
+      if (
+        !r.ok ||
+        !r.data?.play ||
+        !audio[track] ||
+        !playRecording(audio[track], undefined, undefined, () => toast.error(t("cantPlay")))
+      )
         toast.error(t("cantPlay"));
     });
   const leave = () =>

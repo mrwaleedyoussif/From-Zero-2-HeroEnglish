@@ -55,7 +55,7 @@ export interface RecordingJob {
  * with the credits each part costs and the credits left on the recording account.
  */
 export async function recordingsToMake(): Promise<
-  ActionResult<{ jobs: RecordingJob[]; left: number | null }>
+  ActionResult<{ jobs: RecordingJob[]; left: number | null; made: number }>
 > {
   return runAction(async () => {
     await allowed();
@@ -84,7 +84,12 @@ export async function recordingsToMake(): Promise<
       jobs.set(key, job);
     }
     const order = [...jobs.entries()].sort(([a], [b]) => a.localeCompare(b));
-    return { jobs: order.map(([, job]) => job), left: await ttsCredits() };
+    return {
+      jobs: order.map(([, job]) => job),
+      left: await ttsCredits(),
+      // Recordings the app already has a file for (they are never made again).
+      made: all.length - todo.size,
+    };
   });
 }
 

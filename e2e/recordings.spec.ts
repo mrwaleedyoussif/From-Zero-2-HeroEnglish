@@ -53,6 +53,14 @@ test("owner records a unit's voices within a credit limit; the unit then plays t
     // Counting again shows only what is left; nothing is recorded twice.
     await box.getByRole("button", { name: "Count what is still to record" }).click();
     await expect(box.locator("[data-recordings-plan='2']")).toContainText("about 29 credits");
+    // What exists is counted, and what is left is shown course by course.
+    await expect(box.locator("[data-recordings-made='1']")).toContainText(
+      "1 recordings are already",
+    );
+    await expect(box.locator("[data-course='SH']")).toContainText("Shadowing");
+    await box.locator("[data-course='SH']").getByRole("checkbox").uncheck();
+    await expect(box.locator("[data-recordings-plan='0']")).toBeVisible();
+    await box.locator("[data-course='SH']").getByRole("checkbox").check();
     await box.getByRole("button", { name: "Start recording" }).click();
     await expect(note).toContainText("2 recordings made with 29 credits");
     await box.getByRole("button", { name: "Count what is still to record" }).click();

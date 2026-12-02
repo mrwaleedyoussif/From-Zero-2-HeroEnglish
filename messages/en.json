@@ -1959,7 +1959,23 @@
       "stop": "Stop",
       "progress": "{made} recordings made, {used} credits used",
       "done": "{made} recordings made with {used} credits.",
-      "limitReached": "The credit limit was reached: count again to carry on."
+      "limitReached": "The credit limit was reached: count again to carry on.",
+      "made": "{n, plural, =0 {The app has no recordings yet.} other {# recordings are already made and in use.}}",
+      "course": "Course (untick to leave it out)",
+      "files": "Recordings",
+      "credits": "Credits",
+      "courses": {
+        "LS": "Listening and Speaking",
+        "SH": "Shadowing",
+        "RW": "Reading and Writing",
+        "LU": "Language Usage",
+        "PH": "Phonics",
+        "SG": "STEP · Grammar",
+        "SR": "STEP · Reading",
+        "SL": "STEP · Listening",
+        "SC": "STEP · Composition",
+        "MAP": "MAP Test"
+      }
     },
     "overall": "Overall",
     "whyMarks": "Why these marks?",

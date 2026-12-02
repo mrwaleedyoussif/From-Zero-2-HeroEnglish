@@ -12,6 +12,19 @@ import { isVisible } from "@/lib/visibility/server";
  * after permission + department-visibility checks. Supports Range for audio/video seeking.
  */
 const NO_STORE = { "Cache-Control": "no-store" };
+const BY_EXTENSION: Record<string, string> = {
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+};
+const typeByName = (name: string) => BY_EXTENSION[name.split(".").pop()?.toLowerCase() ?? ""];
 
 export async function GET(request: NextRequest, { params }: RouteContext<"/api/media/[id]">) {
   const { id } = await params;
@@ -30,7 +43,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/m
   const db = await createClient();
   const { data: asset } = await db
     .from("media_assets")
-    .select("id, drive_file_id, mime_type, drive_modified_at, status")
+    .select("id, drive_file_id, file_name, mime_type, drive_modified_at, status")
     .eq("id", id)
     .maybeSingle();
   if (!asset || asset.status !== "active")
@@ -56,9 +69,17 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/m
   const etag = `"${asset.id}-${asset.drive_modified_at ?? "0"}"`;
   if (request.headers.get("if-none-match") === etag) return new NextResponse(null, { status: 304 });
 
-  const storage = await getStorage();
-  const file = await storage.stream(asset.drive_file_id, request.headers.get("range"));
-  const contentType = asset.mime_type || file.contentType;
+  // Drive out of reach or the file gone: say so plainly (the page then uses the device voice).
+  let file;
+  try {
+    const storage = await getStorage();
+    file = await storage.stream(asset.drive_file_id, request.headers.get("range"));
+  } catch {
+    return new NextResponse(null, { status: 502, headers: NO_STORE });
+  }
+  // Drive labels some uploads "application/octet-stream"; with nosniff a browser will not play
+  // those, so a sound or picture is served as what its name says it is.
+  const contentType = typeByName(asset.file_name) ?? (asset.mime_type || file.contentType);
   const headers: Record<string, string> = {
     "Content-Type": contentType,
     "Accept-Ranges": "bytes",

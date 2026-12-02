@@ -1967,7 +1967,17 @@
     "speechScore": "Your speaking score",
     "writingTip": "Read the notes below, fix one thing, and submit again.",
     "showText": "Show the text",
-    "hideText": "Hide the text"
+    "hideText": "Hide the text",
+    "audioCheckHelp": "Recorded audio (the MP3 files on your Drive). Press the button to check that the app can play them.",
+    "audioCheckButton": "Check the audio",
+    "audioCheckDetail": "Google Drive says:",
+    "audioCheck": {
+      "ok": "The recordings can be played: {tried} of {total} were tried and all of them opened. If a sound still does not play for you, the problem is on that device or network, not in the files.",
+      "none": "No recordings are registered in the app yet, so sound buttons use the device's own voice. Run “Import units from Drive” to register the MP3 files.",
+      "notConnected": "Google Drive is not connected, so no recording can be played. Go to Owner → Integrations and connect Google Drive again.",
+      "allFail": "None of the {tried} recordings tried could be opened ({total} are registered). Google Drive is refusing the app: go to Owner → Integrations, connect Google Drive again, then run “Import units from Drive”.",
+      "someFail": "{failed} of the {tried} recordings tried could not be opened ({total} are registered). Those files were moved or deleted on Drive: run “Import units from Drive” again to refresh the list."
+    }
   },
   "OwnerDepartments": {
     "title": "Departments",

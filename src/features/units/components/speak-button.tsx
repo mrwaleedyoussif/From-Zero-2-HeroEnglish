@@ -9,12 +9,15 @@ let frame = 0;
 
 /**
  * Play a recording, stopping whatever was playing; false when it cannot be played. With
- * `read` the words of that text light up as the recording goes.
+ * `read` the words of that text light up as the recording goes. A recording that will not
+ * load or start (a missing file, Drive out of reach) calls `onFail` instead of `onEnd`, so
+ * the caller can say the words with the device's voice.
  */
 export function playRecording(
   src: string,
   onEnd?: () => void,
   read?: { track: string; text: string },
+  onFail?: () => void,
 ): boolean {
   try {
     stopSound();
@@ -26,6 +29,15 @@ export function playRecording(
       onEnd?.();
     };
     audio.onended = done;
+    let failed = false;
+    const fail = () => {
+      if (failed || current !== audio) return;
+      failed = true;
+      current = null;
+      if (read) setReading(null);
+      (onFail ?? onEnd)?.();
+    };
+    audio.onerror = fail;
     if (read) {
       const tick = () => {
         if (current !== audio || audio.ended) return;
@@ -35,7 +47,8 @@ export function playRecording(
       };
       frame = requestAnimationFrame(tick);
     }
-    void audio.play().catch(done);
+    // A sound stopped for another one also rejects play(): only a real failure falls back.
+    void audio.play().catch(() => (current === audio ? fail() : onEnd?.()));
     return true;
   } catch {
     return false;
@@ -76,13 +89,17 @@ export function SpeakButton({
       title={label}
       data-recorded={src ? "" : undefined}
       onClick={() => {
-        if (src && playRecording(src, undefined, track ? { track, text } : undefined)) return;
-        try {
-          stopSound();
-          speak(text, { natural, track });
-        } catch {
-          // no speech on this device: the written word is still there
-        }
+        const say = () => {
+          try {
+            stopSound();
+            speak(text, { natural, track });
+          } catch {
+            // no speech on this device: the written word is still there
+          }
+        };
+        const read = track ? { track, text } : undefined;
+        if (src && playRecording(src, undefined, read, say)) return;
+        say();
       }}
       className="unit-chip inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >

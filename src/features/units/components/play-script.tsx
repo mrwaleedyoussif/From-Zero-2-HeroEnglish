@@ -29,30 +29,33 @@ export function PlayScript({
   const play = () => {
     const end = () => setPlaying(false);
     setPlaying(true);
-    if (src && playRecording(src, end)) return;
+    const voices = () => {
+      try {
+        const speakers = [...new Set(lines.map((l) => l.speaker ?? ""))];
+        stopSound();
+        lines.forEach((line, i) =>
+          speak(line.text, {
+            speaker: speakers.indexOf(line.speaker ?? ""),
+            slow,
+            track: line.track,
+            onEnd: i === lines.length - 1 ? end : undefined,
+          }),
+        );
+      } catch {
+        end(); // no speech on this device: the written script is still there
+      }
+    };
+    if (src && playRecording(src, end, undefined, voices)) return;
     if (lines.every((l) => l.src)) {
       const next = (i: number) => {
         const line = lines[i];
         if (!line?.src) return end();
         const read = line.track ? { track: line.track, text: line.text } : undefined;
-        playRecording(line.src, () => next(i + 1), read);
+        playRecording(line.src, () => next(i + 1), read, voices);
       };
       return next(0);
     }
-    try {
-      const speakers = [...new Set(lines.map((l) => l.speaker ?? ""))];
-      stopSound();
-      lines.forEach((line, i) =>
-        speak(line.text, {
-          speaker: speakers.indexOf(line.speaker ?? ""),
-          slow,
-          track: line.track,
-          onEnd: i === lines.length - 1 ? end : undefined,
-        }),
-      );
-    } catch {
-      end(); // no speech on this device: the written script is still there
-    }
+    voices();
   };
   return (
     <button

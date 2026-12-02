@@ -1752,6 +1752,7 @@
       "grades3to12": "Grades 3–12"
     },
     "open": "Open now",
+    "staffHint": "Open a department, then press \"Recommend\" to send a whole course, a level or one unit to a class, a group or a student, with a date if you like.",
     "allForStaff": "All departments"
   },
   "Units": {

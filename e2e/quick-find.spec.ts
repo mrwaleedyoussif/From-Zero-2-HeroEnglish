@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
 // Needs the seeded local Supabase.
@@ -14,6 +14,13 @@ const content = JSON.stringify({
   passage: { id: "T9", title: "A text", paragraphs: ["Sami reads a book."] },
   comprehension: [{ id: "Q9", type: "tfng", skill: "detail", stem: "Sami reads.", answer: "True" }],
 });
+
+// A click that lands before the page's scripts are ready is lost: press until the box is there.
+const openFind = (page: Page) =>
+  expect(async () => {
+    await page.locator("[data-quick-find]").click({ timeout: 2000 });
+    await expect(page.locator("[data-find-input]")).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
 
 test("quick find jumps to a page, a student or a unit, within each person's rights", async ({
   browser,
@@ -30,7 +37,7 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     const results = teacher.locator("[data-find-results]");
 
     // A page of the menu: typed, then opened with Enter.
-    await teacher.locator("[data-quick-find]").click();
+    await openFind(teacher);
     await teacher.locator("[data-find-input]").fill("moni");
     await expect(results.locator("[data-find-hit='/teacher/monitor']")).toBeVisible();
     await teacher.locator("[data-find-input]").press("Enter");
@@ -57,7 +64,7 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
-    await page.locator("[data-quick-find]").click();
+    await openFind(page);
     await page.locator("[data-find-input]").fill("rew");
     await expect(page.locator("[data-find-hit='/student/rewards']")).toBeVisible();
     await page.locator("[data-find-input]").fill("lina");

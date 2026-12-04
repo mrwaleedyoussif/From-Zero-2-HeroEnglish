@@ -23,6 +23,8 @@ const who = z.object({
     .date()
     .refine((d) => d >= localDay(), "past")
     .optional(),
+  /** Assigned (required, needs a date) rather than only recommended. */
+  required: z.boolean(),
 });
 const unitInput = who.extend({ unit: z.string().regex(/^[A-Z0-9-]{3,40}$/) });
 const courseInput = who.extend({
@@ -37,6 +39,7 @@ const whoFrom = (form: FormData) => ({
   students: form.getAll("student").map(String),
   note: form.get("note") ?? undefined,
   due: form.get("due") || undefined,
+  required: form.get("mode") === "assign",
 });
 
 /** Check the right to set lessons for the class, and turn the ticked boxes into targets. */
@@ -50,6 +53,7 @@ async function targetsOf(i: z.infer<typeof who>) {
     ...i.students.map((id) => ({ type: "student", id })),
   ];
   if (targets.length === 0) throw new ActionError("messageNobody");
+  if (i.required && !i.due) throw new ActionError("needDate");
   return targets;
 }
 
@@ -58,7 +62,16 @@ function refused(error: { code?: string; message: string }): never {
   throw new ActionError(error.message.includes("nobody") ? "messageNobody" : "failed");
 }
 
-const sent = (r: ActionResult): ActionResult => (r.ok ? { ok: true, message: "recommended" } : r);
+const sent =
+  (required: boolean) =>
+  (r: ActionResult): ActionResult =>
+    r.ok ? { ok: true, message: required ? "assigned" : "recommended" } : r;
+
+/** Sent only when set, so recommending works on a database without the newer columns. */
+const extra = (i: z.infer<typeof who>) => ({
+  ...(i.due ? { p_due: i.due } : {}),
+  ...(i.required ? { p_required: true } : {}),
+});
 
 /**
  * A teacher recommends a unit to one student, some groups or the whole class. Needs the right
@@ -66,6 +79,7 @@ const sent = (r: ActionResult): ActionResult => (r.ok ? { ok: true, message: "re
  * students of that class.
  */
 export async function recommendUnit(_p: unknown, form: FormData): Promise<ActionResult> {
+  const required = form.get("mode") === "assign";
   return runAction(async () => {
     const i = unitInput.parse({ ...whoFrom(form), unit: form.get("unit") });
     const targets = await targetsOf(i);
@@ -75,16 +89,17 @@ export async function recommendUnit(_p: unknown, form: FormData): Promise<Action
       p_unit: i.unit,
       p_targets: targets,
       p_note: i.note ?? "",
-      ...(i.due ? { p_due: i.due } : {}),
+      ...extra(i),
     });
     if (error) refused(error);
     revalidatePath("/", "layout");
     return undefined;
-  }).then(sent);
+  }).then(sent(required));
 }
 
 /** The same for a whole department (a course) or one level of it. */
 export async function recommendCourse(_p: unknown, form: FormData): Promise<ActionResult> {
+  const required = form.get("mode") === "assign";
   return runAction(async () => {
     const i = courseInput.parse({
       ...whoFrom(form),
@@ -100,10 +115,10 @@ export async function recommendCourse(_p: unknown, form: FormData): Promise<Acti
       p_label: await courseLabel(i.strand, i.level, "en"),
       p_targets: targets,
       p_note: i.note ?? "",
-      ...(i.due ? { p_due: i.due } : {}),
+      ...extra(i),
     });
     if (error) refused(error);
     revalidatePath("/", "layout");
     return undefined;
-  }).then(sent);
+  }).then(sent(required));
 }

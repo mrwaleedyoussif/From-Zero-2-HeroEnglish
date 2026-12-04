@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { archiveResponses } from "./archive";
 import { watchDrive } from "./drive-watch";
 import { notifyDueSoon } from "./due-soon";
+import { notifyWorkDue } from "./work-due";
 import { planDue } from "./enqueue";
 import { handleEmail } from "./email";
 import { Deferred, handlePdf, handleReport } from "./handlers";
@@ -60,6 +61,8 @@ export async function runTick(source: string, now = new Date()): Promise<TickRes
           const { error } = await admin.rpc("refresh_insights");
           if (error) throw new Error(error.message);
           await notifyDueSoon(admin, now); // the other once-a-day duty
+          // Assigned units and departments; never lets a missing migration stop the tick.
+          await notifyWorkDue(admin, now).catch((e: unknown) => console.error(e));
           await watchDrive(admin); // and a look at the Drive connection
         }
         await admin

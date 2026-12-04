@@ -171,6 +171,7 @@
     "ttsQuota": "The recording account has no credits left. Wait for the monthly renewal or switch to another account's key.",
     "ttsBusy": "The recording service is busy. Wait a minute and try again.",
     "ttsFailed": "The recording service did not answer. Wait a minute and try again.",
+    "needDate": "Assigned work needs a date: choose the day it should be done by.",
     "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\"."
   },
   "Done": {
@@ -1172,7 +1173,8 @@
     "level_up": "Level up! You are now a {name} 🚀",
     "redemption": "{approved, select, yes {Your reward request was approved} other {Your reward request was declined; coins returned}}",
     "message": "New message from {from}",
-    "recommendation": "{from} recommends: {unit}"
+    "recommendation": "{required, select, yes {{from} set you required work: {unit}} other {{from} recommends: {unit}}}",
+    "work_due": "Due soon: {unit}"
   },
   "Rewards": {
     "title": "My rewards",
@@ -2299,5 +2301,35 @@
     "students": "{n, plural, one {# student} other {# students}}",
     "emptyLearner": "Nothing is due this month. When a teacher gives you a lesson with a date, it will show here.",
     "emptyStaff": "Nothing with a date this month. Choose a date when you recommend a unit or set a lesson, and it will show here."
+  },
+  "GiveWork": {
+    "title": "Give work",
+    "what": "What to give",
+    "course": "Course",
+    "kinds": {
+      "lesson": "A lesson",
+      "unit": "A unit",
+      "skill": "A skill (department)"
+    },
+    "how": "How",
+    "recommend": "Recommend",
+    "assign": "Assign (required)",
+    "howHelp": "Recommended work is a suggestion. Assigned work is required: it needs a date, the student sees \"Required\" and gets a reminder the day before.",
+    "due": "Done by (date)",
+    "note": "Note for the student (optional)",
+    "level": "Level",
+    "wholeCourse": "The whole department",
+    "send": "Send to the student",
+    "pickCourse": "Choose a course above.",
+    "noUnits": "This course has no units loaded yet.",
+    "noLessons": "No library lessons are available to assign yet.",
+    "noClass": "This student is not in one of your classes this year, so you cannot give them work.",
+    "given": "Already given",
+    "nothingGiven": "Nothing given yet.",
+    "required": "Required",
+    "suggested": "Recommended",
+    "dueOn": "by {date}",
+    "done": "Done",
+    "notDone": "Not done yet"
   }
 }

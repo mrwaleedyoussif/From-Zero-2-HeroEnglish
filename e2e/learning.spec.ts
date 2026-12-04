@@ -32,7 +32,8 @@ test("acceptance: assign to a group → students see it → completion updates t
   for (const name of ["Omar Saleh", "Sara Khalid"]) {
     await group.getByLabel("Add a student").selectOption({ label: name });
     await group.getByRole("button", { name: "Add" }).click();
-    await expect(group).toContainText(name);
+    // The member chip, not the option of the same name that the picker still lists.
+    await expect(group.locator("li", { hasText: name })).toBeVisible();
   }
 
   // 2. Assign a lesson to the group, due in a week.

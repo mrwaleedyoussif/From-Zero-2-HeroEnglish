@@ -90,7 +90,7 @@ export function GateSidebar({
         title={labels.expand}
         data-menu-button
         hidden={open}
-        className="side-tab dark fixed top-1/2 right-0 z-40 flex size-12 -translate-y-1/2 items-center justify-center rounded-s-2xl print:hidden"
+        className="side-tab dark fixed end-0 top-1/2 z-40 flex h-12 w-8 -translate-y-1/2 items-center justify-center rounded-s-2xl sm:w-12 print:hidden"
       >
         <Menu aria-hidden className="size-6" />
         <span className="sr-only">{labels.expand}</span>
@@ -116,7 +116,7 @@ export function GateSidebar({
         onPointerEnter={rest}
         onPointerLeave={tuck}
         onFocus={rest}
-        className="side dark fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col gap-1 p-3 transition-transform duration-300 data-[open=true]:translate-x-0 print:hidden"
+        className="side dark fixed inset-y-0 end-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col gap-1 p-3 transition-transform duration-300 data-[open=true]:translate-x-0 rtl:-translate-x-full print:hidden"
       >
         <div className="side-profile mb-1 flex items-center gap-2.5 rounded-2xl p-2">
           {profile.image ? (
@@ -156,7 +156,7 @@ export function GateSidebar({
           ref={bar}
           aria-label={labels.nav}
           data-taskbar
-          className="side-bar dark fixed inset-x-0 bottom-0 z-30 flex justify-start gap-1 overflow-x-auto px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:justify-center print:hidden"
+          className="side-bar dark fixed inset-x-0 bottom-0 z-30 flex justify-start gap-1 overflow-x-auto px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden [&>:first-child]:ms-auto [&>:last-child]:me-auto"
         >
           {items.map((item) => (
             <NavItem key={item.href} item={item} current={item.href === current} shape="bar" />

@@ -30,6 +30,27 @@ export async function mayOpenStrand(actor: Actor, strand: string): Promise<boole
   );
 }
 
+/**
+ * The courses a person may open, for searching: null means every course (staff who may see
+ * content); learners get the strands of the departments open to them.
+ */
+export async function openStrands(actor: Actor): Promise<string[] | null> {
+  if (await canSomewhere(actor, "content:view")) return null;
+  const schoolId = actor.effective.school_id;
+  if (!schoolId) return [];
+  const db = await createClient();
+  const { data: school } = await db
+    .from("schools")
+    .select("code, name_en")
+    .eq("id", schoolId)
+    .maybeSingle();
+  const audience = school && audienceFor(school);
+  if (!audience) return [];
+  return (await departmentsForLearner(audience, actor.effective.id))
+    .filter((d) => !d.soon)
+    .flatMap((d) => d.strands ?? (d.strand ? [d.strand] : []));
+}
+
 /** STEP's mock exams: the department is open to the person, and the exams were not kept back. */
 export async function mayOpenMocks(actor: Actor): Promise<boolean> {
   if (!(await mayOpenStrand(actor, "SG"))) return false;

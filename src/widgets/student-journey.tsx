@@ -3,8 +3,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ProgressRing } from "@/components/progress-ring";
 import { learnerLevels } from "@/features/learning/profile/queries";
 import { rewardsSummary } from "@/features/rewards/queries";
+import { nextStep } from "@/features/units/next-step";
 import { Link } from "@/i18n/navigation";
-import { localName } from "@/lib/i18n-names";
+import { formatDate, localName } from "@/lib/i18n-names";
 import { createClient } from "@/lib/supabase/server";
 import { isVisible } from "@/lib/visibility/server";
 import { appTimeZone } from "@/lib/time";
@@ -52,8 +53,17 @@ export async function StudentJourneyWidget({ actor }: WidgetProps) {
   const { current, next, progress } = summary.level;
   const first = actor.effective.full_name.split(/\s+/)[0] ?? "";
   const testOn = await isVisible(actor, "module.placement");
-  const next_ =
-    placed || !testOn
+  // The one next step: the teacher's work, else the unit left unfinished, else as before.
+  const step = await nextStep(actor);
+  const next_ = step
+    ? {
+        href: step.href,
+        title: t(step.kind === "teacher" ? "fromTeacher" : "resume"),
+        hint: step.due
+          ? t("dueBy", { title: step.title, date: formatDate(step.due, locale) })
+          : step.title,
+      }
+    : placed || !testOn
       ? { href: "/student/lessons", title: t("continue"), hint: t("continueHint") }
       : { href: "/student/placement", title: t("findLevel"), hint: t("findLevelHint") };
 
@@ -81,10 +91,12 @@ export async function StudentJourneyWidget({ actor }: WidgetProps) {
             </li>
           </ul>
         </div>
-        <Link href={next_.href} className="journey-next">
+        <Link href={next_.href} className="journey-next" data-next-step={step?.kind ?? "start"}>
           <span className="flex flex-col text-start">
             <span className="text-lg font-bold">{next_.title}</span>
-            <span className="text-sm opacity-90">{next_.hint}</span>
+            <span className="text-sm opacity-90" dir="auto">
+              {next_.hint}
+            </span>
           </span>
           <ArrowRight aria-hidden className="size-6 shrink-0 rtl:rotate-180" />
         </Link>

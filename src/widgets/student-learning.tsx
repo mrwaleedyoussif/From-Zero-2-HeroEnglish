@@ -68,7 +68,9 @@ export async function StudentFromMyTeacherWidget({ actor }: WidgetProps) {
           </Link>
         ))}
         {open.length + units.length + courses.length === 0 && (
-          <p className="text-sm text-muted-foreground">{tl("allDone")}</p>
+          <p className="text-sm text-muted-foreground">
+            {tl(work.length + picks.length + wanted.length === 0 ? "noAssignments" : "allDone")}
+          </p>
         )}
         {open.map((a) =>
           a.assignments?.lessons ? (

@@ -52,14 +52,14 @@ async function targetsOf(i: z.infer<typeof who>) {
     ...i.groups.map((id) => ({ type: "group", id })),
     ...i.students.map((id) => ({ type: "student", id })),
   ];
-  if (targets.length === 0) throw new ActionError("messageNobody");
+  if (targets.length === 0) throw new ActionError("workNobody");
   if (i.required && !i.due) throw new ActionError("needDate");
   return targets;
 }
 
 function refused(error: { code?: string; message: string }): never {
   if (error.code === "42501") throw new ForbiddenError("lessons:assign");
-  throw new ActionError(error.message.includes("nobody") ? "messageNobody" : "failed");
+  throw new ActionError(error.message.includes("nobody") ? "workNobody" : "failed");
 }
 
 const sent =

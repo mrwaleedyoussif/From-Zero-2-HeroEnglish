@@ -73,13 +73,13 @@ test("a teacher writes to a class inside the app; the student reads it and canno
     await expect(line.locator("[data-online='true']")).toContainText("Online now");
     await line.getByRole("link").click();
     await expect(teacher.locator("[data-student-work]")).toContainText("Units (0)");
-    // The teacher opens every department and its lessons, like a learner.
+    // The teacher opens every department and its lessons, inside the teacher's own menu.
     await teacher.goto("/en/teacher");
     await teacher
       .locator("[data-taskbar]")
       .getByRole("link", { name: "Departments & lessons" })
       .click();
-    await expect(teacher).toHaveURL(/\/en\/student$/);
+    await expect(teacher).toHaveURL(/\/en\/teacher\/departments$/);
     const all = teacher.locator("[data-departments='all']");
     await expect(all.locator("[data-department]")).toHaveCount(13);
     // One Handwriting department holds both hands.

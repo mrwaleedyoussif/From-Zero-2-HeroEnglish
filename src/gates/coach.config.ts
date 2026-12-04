@@ -7,12 +7,22 @@ export const coachGate = defineGate({
   priority: 30,
   theme: "staff",
   nav: [
-    { key: "nav.coach.home", href: "/coach" },
-    { key: "nav.coach.insights", href: "/coach/insights", permission: "supervision:view" },
-    { key: "nav.coach.coachingLog", href: "/coach/coaching-log", permission: "coaching:log" },
-    { key: "nav.coach.reports", href: "/coach/reports", permission: "reports:view" },
+    { key: "nav.coach.home", main: true, href: "/coach" },
+    {
+      key: "nav.coach.insights",
+      main: true,
+      href: "/coach/insights",
+      permission: "supervision:view",
+    },
+    {
+      key: "nav.coach.coachingLog",
+      main: true,
+      href: "/coach/coaching-log",
+      permission: "coaching:log",
+    },
+    { key: "nav.coach.reports", main: true, href: "/coach/reports", permission: "reports:view" },
     { key: "nav.coach.calendar", main: true, href: "/coach/calendar" },
-    { key: "nav.coach.messages", href: "/coach/messages" },
+    { key: "nav.coach.messages", main: true, href: "/coach/messages" },
   ],
   homeWidgets: [
     "widget.coach.supportedTeachers",

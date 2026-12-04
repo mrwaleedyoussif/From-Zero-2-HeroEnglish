@@ -70,7 +70,7 @@ export async function LeadershipInterventionWidget({ actor }: WidgetProps) {
     .filter((s) => s.flags.length >= 2 || s.flags.includes("falling"));
   return (
     <WidgetCard widgetKey="widget.leadership.interventionList">
-      {risky.length === 0 && <p className="text-sm text-muted-foreground">{t("noRisk")}</p>}
+      {risky.length === 0 && <p className="text-sm text-muted-foreground">{t("noIntervention")}</p>}
       <ul className="flex flex-col gap-1 text-sm">
         {risky.slice(0, 10).map((s) => (
           <li

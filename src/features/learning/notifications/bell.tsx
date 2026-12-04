@@ -13,6 +13,7 @@ function textParams(params: unknown, locale: string) {
     from: str(p.from),
     unit: str(p.unit),
     approved: p.approved === true ? "yes" : "no",
+    required: p.required === "yes" ? "yes" : "no",
   };
 }
 

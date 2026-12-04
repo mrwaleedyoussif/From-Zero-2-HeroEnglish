@@ -1,3 +1,5 @@
+import { WorkTag } from "@/features/units/components/work-tag";
+import { recommendedUnits } from "@/features/units/recommended";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -16,8 +18,9 @@ export default async function StudentLessonsPage({
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.lessons");
   const t = await getTranslations("Learning");
-  const [assigned, picks, profile] = await Promise.all([
+  const [assigned, units, picks, profile] = await Promise.all([
     fromMyTeacher(actor),
+    recommendedUnits(actor).then((all) => all.filter((u) => !u.done)),
     recommendedFor(actor),
     learnerProfile(actor.effective.id),
   ]);
@@ -38,8 +41,24 @@ export default async function StudentLessonsPage({
 
       <section className="flex flex-col gap-3" data-section="from-teacher">
         <h2 className="text-xl font-semibold">{t("fromTeacher")}</h2>
-        {assigned.length === 0 && <p className="text-muted-foreground">{t("noAssignments")}</p>}
+        {assigned.length + units.length === 0 && (
+          <p className="text-muted-foreground">{t("noAssignments")}</p>
+        )}
         <div className="grid gap-3 md:grid-cols-2">
+          {units.map((u) => (
+            <Link
+              key={u.id}
+              href={`/student/units/${u.strand}/${u.id}`}
+              data-teacher-unit={u.id}
+              className="flex min-h-11 flex-col rounded-xl border border-primary/40 bg-primary/5 px-3 py-2 hover:bg-primary/10"
+            >
+              <span className="font-semibold" dir="auto">
+                ⭐ {u.title}
+              </span>
+              {u.note && <span className="text-sm text-muted-foreground">{u.note}</span>}
+              <WorkTag required={u.required} due={u.due} />
+            </Link>
+          ))}
           {assigned.map((a) =>
             a.assignments?.lessons ? (
               <LessonTile

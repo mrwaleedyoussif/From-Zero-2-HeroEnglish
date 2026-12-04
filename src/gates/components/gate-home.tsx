@@ -34,7 +34,7 @@ export async function GateHome({
         </div>
       )}
       {widgets.length === 0 && <p className="text-muted-foreground">{tg("noWidgets")}</p>}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {widgets.map((key) => (
           <WidgetSlot key={key} widgetKey={key} actor={actor} />
         ))}

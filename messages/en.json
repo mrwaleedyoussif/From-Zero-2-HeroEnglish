@@ -171,7 +171,9 @@
     "ttsQuota": "The recording account has no credits left. Wait for the monthly renewal or switch to another account's key.",
     "ttsBusy": "The recording service is busy. Wait a minute and try again.",
     "ttsFailed": "The recording service did not answer. Wait a minute and try again.",
-    "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\"."
+    "needDate": "Assigned work needs a date: choose the day it should be done by.",
+    "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\".",
+    "workNobody": "Choose who gets this work: tick a class, a group or at least one student."
   },
   "Done": {
     "saved": "Saved",
@@ -415,7 +417,9 @@
       "rewards": "Rewards",
       "reports": "Reports",
       "billing": "Billing",
-      "gates": "Portals"
+      "gates": "Portals",
+      "messages": "Messages",
+      "presence": "Who is online"
     },
     "newRole": "New role",
     "key": "Key",
@@ -1172,7 +1176,8 @@
     "level_up": "Level up! You are now a {name} 🚀",
     "redemption": "{approved, select, yes {Your reward request was approved} other {Your reward request was declined; coins returned}}",
     "message": "New message from {from}",
-    "recommendation": "{from} recommends: {unit}"
+    "recommendation": "{required, select, yes {{from} set you required work: {unit}} other {{from} recommends: {unit}}}",
+    "work_due": "Due soon: {unit}"
   },
   "Rewards": {
     "title": "My rewards",
@@ -1428,7 +1433,8 @@
     "missingMedia": "Missing media files",
     "calibrationNote": "Questions are calibrated once they have 200+ answers (npm run calibrate).",
     "lessonsFourWeeks": "{n, plural, one {# lesson} other {# lessons}} finished in 4 weeks",
-    "myLevelOverTime": "My level over time"
+    "myLevelOverTime": "My level over time",
+    "noIntervention": "No student has two warning signs or falling scores right now. Students with one sign are counted in “Need attention” above."
   },
   "Coaching": {
     "title": "Coaching log",
@@ -1696,7 +1702,10 @@
     "ringLevel": "To next level",
     "ringTasks": "Assignments done",
     "ringAccuracy": "Practice accuracy",
-    "ringStreak": "Days in a row"
+    "ringStreak": "Days in a row",
+    "fromTeacher": "Do this next: from your teacher",
+    "resume": "Carry on where you stopped",
+    "dueBy": "{title} · by {date}"
   },
   "Todo": {
     "clear": "Nothing needs you right now.",
@@ -2158,7 +2167,8 @@
     "unitsTitle": "Units ({count})",
     "mocksTitle": "Mock exams ({count})",
     "noWork": "No unit started yet.",
-    "noMocks": "No mock exam finished yet."
+    "noMocks": "No mock exam finished yet.",
+    "adaptiveTitle": "MAP adaptive tests ({count})"
   },
   "Handwriting": {
     "title": "Handwriting",
@@ -2286,7 +2296,38 @@
     "loadHelp": "Loads the copy that comes with the app: Reading and Language Usage for Grades 3 to 9 (61 practice units and 70 full practice tests). The same files are on your Drive in 01_Content/MAP Test: after you change one there, use “Import units from Drive” above with that folder's link instead. Pressing again is safe.",
     "load": "Load the MAP practice",
     "loading": "Loading…",
-    "loaded": "Done: {saved} saved, {same} already there."
+    "loaded": "Done: {saved} saved, {same} already there.",
+    "adaptive": {
+      "pageTitle": "Adaptive test · {subject} · Grade {grade}",
+      "intro": "One question at a time, like MAP Growth: a right answer brings a harder question, a wrong answer an easier one.",
+      "title": "Adaptive test",
+      "card": "Gets harder when you are right and easier when you are wrong, like the real MAP.",
+      "underWay": "Under way: question {n} of {total}",
+      "last": "Last result: RIT about {rit}",
+      "notTaken": "Not taken yet",
+      "before": "Before you start",
+      "rule1": "There are {n} questions, one at a time. There is no time limit.",
+      "rule2": "After a right answer the next question is harder. After a wrong answer the next one is easier. So everyone meets some hard questions: that is how the test finds your level.",
+      "rule3": "You cannot go back to a question. Check your answer before you press Next.",
+      "rule4": "You can stop and carry on later: your place is kept.",
+      "start": "Start the test",
+      "again": "Take the test again",
+      "place": "Question {n} of {total}",
+      "next": "Next question",
+      "finish": "Finish the test",
+      "chooseFirst": "Choose your answer first.",
+      "gone": "This question is no longer in the test. Press Next to carry on.",
+      "notSaved": "Could not save. Please check your connection.",
+      "rit": "Your practice RIT: about {rit}",
+      "ritShort": "RIT about {rit}",
+      "band": "RIT band {low}–{high}",
+      "right": "{right} of {total} right",
+      "note": "This is a practice estimate from these questions. It is not an official NWEA score.",
+      "path": "How the test moved",
+      "pathHelp": "Each mark is one question, from the first on the left to the last. Higher means harder. A dot is a right answer and a cross is a wrong one.",
+      "review": "Look at every question",
+      "earlier": "Your results so far"
+    }
   },
   "Calendar": {
     "title": "Calendar",
@@ -2299,5 +2340,45 @@
     "students": "{n, plural, one {# student} other {# students}}",
     "emptyLearner": "Nothing is due this month. When a teacher gives you a lesson with a date, it will show here.",
     "emptyStaff": "Nothing with a date this month. Choose a date when you recommend a unit or set a lesson, and it will show here."
+  },
+  "GiveWork": {
+    "title": "Give work",
+    "what": "What to give",
+    "course": "Course",
+    "kinds": {
+      "lesson": "A lesson",
+      "unit": "A unit",
+      "skill": "A skill (department)"
+    },
+    "how": "How",
+    "recommend": "Recommend",
+    "assign": "Assign (required)",
+    "howHelp": "Recommended work is a suggestion. Assigned work is required: it needs a date, the student sees \"Required\" and gets a reminder the day before.",
+    "due": "Done by (date)",
+    "note": "Note for the student (optional)",
+    "level": "Level",
+    "wholeCourse": "The whole department",
+    "send": "Send to the student",
+    "pickCourse": "Choose a course above.",
+    "noUnits": "This course has no units loaded yet.",
+    "noLessons": "No library lessons are available to assign yet.",
+    "noClass": "This student is not in one of your classes this year, so you cannot give them work.",
+    "given": "Already given",
+    "nothingGiven": "Nothing given yet.",
+    "required": "Required",
+    "suggested": "Recommended",
+    "dueOn": "by {date}",
+    "done": "Done",
+    "notDone": "Not done yet"
+  },
+  "Find": {
+    "open": "Find a page, a person or a unit",
+    "title": "Quick find",
+    "help": "Type a few letters. Choose a result with the arrow keys or tap it.",
+    "placeholder": "What are you looking for?",
+    "pages": "Pages",
+    "people": "People",
+    "units": "Units",
+    "nothing": "Nothing found for “{query}”. Try another word."
   }
 }

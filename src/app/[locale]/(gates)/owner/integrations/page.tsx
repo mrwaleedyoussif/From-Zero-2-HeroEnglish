@@ -112,7 +112,7 @@ export default async function IntegrationsPage({
               ))}
               <li>
                 {t("setup.s6")}{" "}
-                <code dir="ltr" className="rounded bg-muted px-1">
+                <code dir="ltr" className="rounded bg-muted px-1 break-all">
                   {googleRedirectUri(env.NEXT_PUBLIC_APP_URL, env.GOOGLE_OAUTH_REDIRECT_URI)}
                 </code>
               </li>

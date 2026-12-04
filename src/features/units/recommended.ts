@@ -26,7 +26,7 @@ export async function recommendedUnits(actor: Actor) {
   const [{ data: recs }, { data: done }] = await Promise.all([
     db
       .from("unit_recommendations")
-      .select("unit_id, note, created_at, recommended_by")
+      .select("unit_id, note, created_at, recommended_by, required, due_on")
       .eq("student_id", id)
       .order("created_at", { ascending: false })
       .limit(50),
@@ -60,6 +60,8 @@ export async function recommendedUnits(actor: Actor) {
             note: r.note,
             from: names.get(r.recommended_by ?? "") ?? "",
             done: finished.has(unit.id),
+            required: r.required,
+            due: r.due_on,
           },
         ]
       : [];
@@ -92,6 +94,9 @@ export async function courseLabel(
   if (STEP_BOOKLETS.includes(strand)) {
     const ts = await getTranslations({ locale, namespace: "Step" });
     name = `${td("names.step")} · ${ts(`booklets.${strand}`)}`;
+  } else if (strand === "MR" || strand === "ML") {
+    const tm = await getTranslations({ locale, namespace: "Map" });
+    name = `${td("names.mapTest")} · ${tm(`subjects.${strand === "MR" ? "reading" : "language"}`)}`;
   } else if (department) name = td(`names.${department.key}`);
   return level ? `${name} · ${level}` : name;
 }
@@ -101,7 +106,7 @@ export async function recommendedCourses(actor: Actor) {
   const db = await createClient();
   const { data } = await db
     .from("course_recommendations")
-    .select("strand, level, note, created_at, recommended_by")
+    .select("strand, level, note, created_at, recommended_by, required, due_on")
     .eq("student_id", actor.effective.id)
     .order("created_at", { ascending: false })
     .limit(30);
@@ -111,5 +116,7 @@ export async function recommendedCourses(actor: Actor) {
     level: r.level,
     note: r.note,
     from: names.get(r.recommended_by ?? "") ?? "",
+    required: r.required,
+    due: r.due_on,
   }));
 }

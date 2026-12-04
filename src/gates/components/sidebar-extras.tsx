@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { nextStep } from "@/features/units/next-step";
 import { isVisible } from "@/lib/visibility/server";
 import type { SidebarBlock } from "../types";
 import "@/features/departments/components/department-grid.css";
@@ -21,13 +22,19 @@ async function Continue({ actor }: { actor: Actor }) {
     .eq("student_id", actor.effective.id);
   // While the level test is switched off, Continue always leads to learning.
   const placed = (count ?? 0) > 0 || !(await isVisible(actor, "module.placement"));
+  // The same next step as the home page: the teacher's work, else the unfinished unit.
+  const step = await nextStep(actor);
   return (
     <Link
-      href={placed ? "/student/lessons" : "/student/placement"}
+      href={step?.href ?? (placed ? "/student/lessons" : "/student/placement")}
       data-sidebar="continue"
       className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-[linear-gradient(110deg,#f6dc9c,#e2bd72)] px-3 text-sm font-bold text-[#1a1304] hover:brightness-105"
     >
-      {placed ? t("continue") : t("findLevel")}
+      {step
+        ? t(step.kind === "teacher" ? "fromTeacher" : "resume")
+        : placed
+          ? t("continue")
+          : t("findLevel")}
       <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
     </Link>
   );

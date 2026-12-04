@@ -48,5 +48,11 @@ export async function visibleOnly<T>(
   keyOf: (item: T) => string,
 ): Promise<T[]> {
   const rules = await visibilityRulesFor(actor.effective.id);
-  return items.filter((item) => decide(rules, keyOf(item), defaultVisibility(keyOf(item))).visible);
+  const seen = (key: string) => decide(rules, key, defaultVisibility(key)).visible;
+  // A part of a module that is switched off goes with it (as isVisible decides for one key).
+  return items.filter((item) => {
+    const key = keyOf(item);
+    const parent = moduleOf(key);
+    return (!parent || seen(parent)) && seen(key);
+  });
 }

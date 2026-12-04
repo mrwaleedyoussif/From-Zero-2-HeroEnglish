@@ -11,6 +11,7 @@ export const CLIENT_NAMESPACES = [
   "Done",
   "ErrorPages",
   "Errors",
+  "Find",
   "Handwriting",
   "Import",
   "Integrations",

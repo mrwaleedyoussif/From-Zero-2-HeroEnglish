@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { learnerLevels, learnerProfile, profileOptions } from "@/features/learning/profile/queries";
+import { GIVE_KINDS, type GiveKind, GiveWork } from "@/features/units/components/give-work";
 import { addLearnerNote } from "@/features/learning/teacher/assign-actions";
 import { resetPin } from "@/features/users/actions";
 import { SecretResultForm } from "@/features/users/components/secret-result-form";
@@ -19,8 +20,11 @@ import { createClient } from "@/lib/supabase/server";
 /** A learner seen by their teacher: profile, levels, and private teacher notes (SPEC §8). */
 export default async function LearnerPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/teacher/groups/[student]">) {
   const { locale, student } = await params;
+  const { give, course } = await searchParams;
+  const kind: GiveKind = GIVE_KINDS.find((k) => k === give) ?? "unit";
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "students:edit", "page.teacher.groups");
   if (
@@ -80,6 +84,16 @@ export default async function LearnerPage({
           </Badge>
         )}
       </section>
+      {maySetContent && (
+        <GiveWork
+          actor={actor}
+          studentId={student}
+          here={`/teacher/groups/${student}`}
+          kind={kind}
+          course={typeof course === "string" ? course : undefined}
+          locale={locale}
+        />
+      )}
       {groups.map(([kind, title, keys]) => (
         <section key={kind} className="flex flex-col gap-1">
           <h2 className="font-semibold">{title}</h2>

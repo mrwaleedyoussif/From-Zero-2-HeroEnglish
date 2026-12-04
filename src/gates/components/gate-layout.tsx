@@ -3,6 +3,8 @@ import { redirect } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { SignedInHeader } from "@/features/auth/components/signed-in-header";
+import { QuickFind } from "@/features/find/components/quick-find";
+import { findablePages } from "@/features/find/pages";
 import { canSomewhere } from "@/lib/auth/can";
 import { trialIsOver } from "@/features/learners/trial";
 import { OnlineBadge } from "@/features/presence/components/online-badge";
@@ -55,6 +57,7 @@ export async function GateLayout({
         under={<OnlineBadge actor={actor} gate={shell.key} />}
         extra={
           <>
+            <QuickFind pages={await findablePages(actor, others)} />
             <NotificationBell actor={actor} />
             <GateSwitcher current={shell.key} gates={others} />
           </>

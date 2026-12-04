@@ -78,7 +78,7 @@ export type MonitorRow = Awaited<ReturnType<typeof monitorClass>>["rows"][number
 /** One student's work in detail: each unit and each mock exam sat. */
 export async function monitorStudent(studentId: string) {
   const db = await createClient();
-  const [units, mocks] = await Promise.all([
+  const [units, mocks, adaptive] = await Promise.all([
     db
       .from("course_unit_progress")
       .select(
@@ -89,11 +89,19 @@ export async function monitorStudent(studentId: string) {
       .limit(300),
     db
       .from("mock_attempts")
-      .select("id, exam_id, score, finished_at, mock_exams(title)")
+      .select("id, exam_id, score, section_scores, finished_at, mock_exams(title)")
       .eq("student_id", studentId)
       .not("finished_at", "is", null)
       .order("finished_at", { ascending: false })
       .limit(60),
+    // The adaptive MAP tests (nothing is shown before that table exists).
+    db
+      .from("map_adaptive_attempts")
+      .select("id, subject, grade, rit, score, items, finished_at")
+      .eq("student_id", studentId)
+      .not("finished_at", "is", null)
+      .order("finished_at", { ascending: false })
+      .limit(20),
   ]);
-  return { units: units.data ?? [], mocks: mocks.data ?? [] };
+  return { units: units.data ?? [], mocks: mocks.data ?? [], adaptive: adaptive.data ?? [] };
 }

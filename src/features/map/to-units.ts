@@ -145,6 +145,7 @@ export function packToMocks(pack: MapPack): object[] {
                   options: options(o),
                   answer: keys(k).join(","),
                   goal: goalCode(item.g),
+                  band: item.b,
                 });
                 const first = q(item.s, item.o, item.k);
                 return item.t === "tp" && item.pb

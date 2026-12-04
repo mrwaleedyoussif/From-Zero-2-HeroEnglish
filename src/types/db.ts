@@ -1045,6 +1045,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"map_adaptive_attempts": {
+                  Row: {
+                    "created_at": string,"current": string | null,"finished_at": string | null,"grade": number,"id": string,"items": NonNullable<Json>,"rit": number | null,"school_id": string | null,"score": number | null,"student_id": string,"subject": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"current"?: string | null,"finished_at"?: string | null,"grade": number,"id"?: string,"items"?: NonNullable<Json>,"rit"?: number | null,"school_id"?: string | null,"score"?: number | null,"student_id": string,"subject": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"current"?: string | null,"finished_at"?: string | null,"grade"?: number,"id"?: string,"items"?: NonNullable<Json>,"rit"?: number | null,"school_id"?: string | null,"score"?: number | null,"student_id"?: string,"subject"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "map_adaptive_attempts_school_id_fkey"
+      columns: ["school_id"]
+isOneToOne: false
+      referencedRelation: "schools"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "map_adaptive_attempts_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"media_assets": {
                   Row: {
                     "created_at": string,"drive_file_id": string,"drive_modified_at": string | null,"file_name": string,"folder": string | null,"id": string,"last_seen_at": string,"mime_type": string,"size_bytes": number | null,"status": string,"updated_at": string

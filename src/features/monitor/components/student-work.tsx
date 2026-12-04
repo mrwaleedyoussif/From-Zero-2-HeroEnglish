@@ -1,13 +1,24 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import type { Asked } from "@/features/map/adaptive";
+import { AdaptivePath } from "@/features/map/components/adaptive-path";
+import { MAP_SUBJECTS } from "@/features/map/pack";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/i18n-names";
 import { type MonitorRow, monitorStudent } from "../queries";
 
-/** One student in detail: every unit worked on and every mock exam sat. */
+const outOf = (sections: unknown) =>
+  (Array.isArray(sections) ? (sections as { total?: number }[]) : []).reduce(
+    (n, s) => n + (s.total ?? 0),
+    0,
+  ) || 100;
+
+/** One student in detail: every unit worked on, every mock exam and adaptive MAP test sat. */
 export async function StudentWork({ student }: { student: MonitorRow }) {
   const t = await getTranslations("Monitor");
   const locale = await getLocale();
-  const { units, mocks } = await monitorStudent(student.id);
+  const tm = await getTranslations("Map");
+  const { units, mocks, adaptive } = await monitorStudent(student.id);
+  const latest = adaptive[0];
   return (
     <section
       data-student-work={student.id}
@@ -40,11 +51,40 @@ export async function StudentWork({ student }: { student: MonitorRow }) {
           <li key={m.id} className="flex flex-wrap gap-x-3">
             <strong>{m.mock_exams?.title ?? m.exam_id}</strong>
             <span className="text-muted-foreground">
-              {m.score ?? 0}/100 · {m.finished_at ? formatDate(m.finished_at, locale) : ""}
+              {m.score ?? 0}/{outOf(m.section_scores)} ·{" "}
+              {m.finished_at ? formatDate(m.finished_at, locale) : ""}
             </span>
           </li>
         ))}
       </ul>
+      {adaptive.length > 0 && (
+        <>
+          <h3 className="font-semibold">{t("adaptiveTitle", { count: adaptive.length })}</h3>
+          <ul className="flex flex-col gap-1 text-sm" data-student-adaptive={adaptive.length}>
+            {adaptive.map((a) => {
+              const subject = MAP_SUBJECTS.find((s) => s === a.subject) ?? "reading";
+              return (
+                <li key={a.id} className="flex flex-wrap gap-x-3">
+                  <strong>
+                    {tm(`subjects.${subject}`)} · {tm("grade", { n: a.grade })}
+                  </strong>
+                  <span className="text-muted-foreground">
+                    {tm("adaptive.ritShort", { rit: a.rit ?? 0 })} ·{" "}
+                    {tm("adaptive.right", {
+                      right: a.score ?? 0,
+                      total: Array.isArray(a.items) ? a.items.length : 0,
+                    })}{" "}
+                    · {a.finished_at ? formatDate(a.finished_at, locale) : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {latest && Array.isArray(latest.items) && (
+            <AdaptivePath asked={latest.items as unknown as Asked[]} label={tm("adaptive.path")} />
+          )}
+        </>
+      )}
     </section>
   );
 }

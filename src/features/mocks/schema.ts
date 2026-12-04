@@ -10,6 +10,8 @@ const question = z.object({
   answer: z.string().regex(/^[a-e](,[a-e])*$/),
   /** The area a question tests (MAP Growth goals: LT, IT, VO, WR, GU, ME). */
   goal: z.string().optional(),
+  /** How hard a question is, as a MAP Growth RIT band ("171–180"): the adaptive test uses it. */
+  band: z.string().optional(),
   explanation: z.object({ en: z.string(), ar: z.string().optional() }).optional(),
 });
 const group = z.object({

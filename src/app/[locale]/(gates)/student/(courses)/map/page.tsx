@@ -1,8 +1,10 @@
-import { BookOpenText, CircleCheck, ClipboardList, PenLine } from "lucide-react";
+import { BookOpenText, CircleCheck, ClipboardList, PenLine, TrendingUp } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
+import { ADAPTIVE_LENGTH } from "@/features/map/adaptive";
+import { adaptiveSittings } from "@/features/map/adaptive-attempts";
 import { MAP_GOALS, MAP_GRADES, MAP_STRAND, MAP_SUBJECTS } from "@/features/map/pack";
 import { mockCards } from "@/features/mocks/list";
 import { mayOpenStrand } from "@/features/units/access";
@@ -32,10 +34,11 @@ export default async function MapPage({
   const t = await getTranslations("Map");
   const tm = await getTranslations("Mocks");
   const grade = MAP_GRADES.find((g) => g === asked) ?? MAP_GRADES[0];
-  const [reading, language, tests] = await Promise.all([
+  const [reading, language, tests, adaptive] = await Promise.all([
     strandUnits(actor, MAP_STRAND.reading),
     strandUnits(actor, MAP_STRAND.language),
     mockCards(actor.effective.id, "map"),
+    adaptiveSittings(actor.effective.id),
   ]);
   const units = { reading, language };
   const loaded = reading.length + language.length + tests.length > 0;
@@ -64,6 +67,9 @@ export default async function MapPage({
           const strand = MAP_STRAND[subject];
           const mine = units[subject].filter((u) => Math.floor(u.unit / 10) === grade);
           const mocks = tests.filter((c) => c.id.startsWith(`MAP-${strand[1]}-G${grade}-`));
+          const sat = adaptive.sittings.filter((a) => a.subject === subject);
+          const open = sat.find((a) => !a.finished_at);
+          const last = sat.find((a) => a.finished_at);
           return (
             <section
               key={subject}
@@ -80,6 +86,31 @@ export default async function MapPage({
               <p className="text-sm text-muted-foreground">
                 {MAP_GOALS[subject].map((g) => tm(`goals.${g}`)).join(" · ")}
               </p>
+              {adaptive.ready && mocks.length > 0 && (
+                <Link
+                  href={`/student/map/adaptive/${subject}?grade=${open?.grade ?? grade}`}
+                  data-adaptive={subject}
+                  className="unit-option flex min-h-20 items-center gap-3 rounded-xl border-2 border-primary/40 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span aria-hidden className="icon-tile size-12 shrink-0 rounded-xl">
+                    <TrendingUp className="size-6" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-lg font-bold">{t("adaptive.title")}</span>
+                    <span className="text-sm text-muted-foreground">{t("adaptive.card")}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">
+                    {open
+                      ? t("adaptive.underWay", {
+                          n: open.items.length + 1,
+                          total: ADAPTIVE_LENGTH,
+                        })
+                      : last
+                        ? t("adaptive.last", { rit: last.rit ?? 0 })
+                        : t("adaptive.notTaken")}
+                  </span>
+                </Link>
+              )}
               <h3 className="font-bold">{t("units")}</h3>
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {mine.map((u) => (

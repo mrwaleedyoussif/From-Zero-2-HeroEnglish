@@ -2160,7 +2160,8 @@
     "unitsTitle": "Units ({count})",
     "mocksTitle": "Mock exams ({count})",
     "noWork": "No unit started yet.",
-    "noMocks": "No mock exam finished yet."
+    "noMocks": "No mock exam finished yet.",
+    "adaptiveTitle": "MAP adaptive tests ({count})"
   },
   "Handwriting": {
     "title": "Handwriting",
@@ -2288,7 +2289,38 @@
     "loadHelp": "Loads the copy that comes with the app: Reading and Language Usage for Grades 3 to 9 (61 practice units and 70 full practice tests). The same files are on your Drive in 01_Content/MAP Test: after you change one there, use “Import units from Drive” above with that folder's link instead. Pressing again is safe.",
     "load": "Load the MAP practice",
     "loading": "Loading…",
-    "loaded": "Done: {saved} saved, {same} already there."
+    "loaded": "Done: {saved} saved, {same} already there.",
+    "adaptive": {
+      "pageTitle": "Adaptive test · {subject} · Grade {grade}",
+      "intro": "One question at a time, like MAP Growth: a right answer brings a harder question, a wrong answer an easier one.",
+      "title": "Adaptive test",
+      "card": "Gets harder when you are right and easier when you are wrong, like the real MAP.",
+      "underWay": "Under way: question {n} of {total}",
+      "last": "Last result: RIT about {rit}",
+      "notTaken": "Not taken yet",
+      "before": "Before you start",
+      "rule1": "There are {n} questions, one at a time. There is no time limit.",
+      "rule2": "After a right answer the next question is harder. After a wrong answer the next one is easier. So everyone meets some hard questions: that is how the test finds your level.",
+      "rule3": "You cannot go back to a question. Check your answer before you press Next.",
+      "rule4": "You can stop and carry on later: your place is kept.",
+      "start": "Start the test",
+      "again": "Take the test again",
+      "place": "Question {n} of {total}",
+      "next": "Next question",
+      "finish": "Finish the test",
+      "chooseFirst": "Choose your answer first.",
+      "gone": "This question is no longer in the test. Press Next to carry on.",
+      "notSaved": "Could not save. Please check your connection.",
+      "rit": "Your practice RIT: about {rit}",
+      "ritShort": "RIT about {rit}",
+      "band": "RIT band {low}–{high}",
+      "right": "{right} of {total} right",
+      "note": "This is a practice estimate from these questions. It is not an official NWEA score.",
+      "path": "How the test moved",
+      "pathHelp": "Each mark is one question, from the first on the left to the last. Higher means harder. A dot is a right answer and a cross is a wrong one.",
+      "review": "Look at every question",
+      "earlier": "Your results so far"
+    }
   },
   "Calendar": {
     "title": "Calendar",

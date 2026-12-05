@@ -3,12 +3,13 @@ import { expect, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
 // Needs the seeded local Supabase. The Owner loads the placement bank that comes with the app;
-// then a visitor with no account takes the shortest test (60 questions).
+// then someone with an account takes the shortest test (60 questions): it is free, but only
+// for people who signed up.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const sitting = "(select * from free_placement_attempts order by created_at desc limit 1) s";
 
-test("anyone takes the free placement test: live questions, every level and skill, a result in circles", async ({
+test("a signed-up person takes the free placement test: live questions, every level and skill, a result in circles", async ({
   browser,
 }) => {
   test.setTimeout(300_000);
@@ -23,12 +24,19 @@ test("anyone takes the free placement test: live questions, every level and skil
     });
     expect(sql("select count(*) from placement_bank_items")).toBe("3700");
 
-    // No account: from the home page to the test.
+    // No account: the home page leads to the test, which asks to sign up first.
     const page = await (await browser.newContext()).newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en");
     await page.locator("[data-free-link]").click();
     await expect(page).toHaveURL(/\/en\/placement$/);
+    await expect(page.locator("[data-free-signup]")).toContainText("Sign up free");
+    await expect(page.locator("[data-free-start]")).toHaveCount(0);
+    await page.goto("/en/placement/test");
+    await expect(page).toHaveURL(/\/en\/placement$/);
+    // With an account the test opens.
+    await signInByEmail(page, "teacher@demo.linguapath.test");
+    await page.goto("/en/placement");
     await expect(page.locator("[data-free-chosen]")).toHaveAttribute("data-free-chosen", "60");
     await expect(page.locator("[data-free-chosen]")).toContainText("60 questions · 60 minutes");
     await page.locator("[data-free-start]").click();
@@ -102,6 +110,7 @@ test("the clock ends the free placement test with the answers given so far", asy
 }) => {
   test.setTimeout(120_000);
   const page = await (await browser.newContext()).newPage();
+  await signInByEmail(page, "teacher@demo.linguapath.test");
   await page.goto("/en/placement");
   await page.locator("[data-free-start]").click();
   for (let n = 1; n <= 4; n++) {

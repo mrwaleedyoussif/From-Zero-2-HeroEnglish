@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { ScrollTop } from "@/components/scroll-top";
+import { UpButton } from "@/components/up-button";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { directionOf, routing } from "@/i18n/routing";
@@ -65,7 +65,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider nonce={nonce}>
             {children}
-            <ScrollTop />
+            <UpButton />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

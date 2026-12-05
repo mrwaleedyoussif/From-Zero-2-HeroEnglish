@@ -18,6 +18,7 @@ import {
 import { type Ended, finished, timeUp } from "./finish";
 import { bankPool, freeSettings } from "./pool";
 import { type PublicQuestion, startSchema } from "./schema";
+import { signedUp } from "./signed";
 import type { AskedItem } from "./sitting";
 
 const DAY = 86_400;
@@ -26,7 +27,7 @@ const START_IP = { max: 400, windowSec: 3600 };
 const START_DEVICE = { max: 12, windowSec: 3600 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Start a free placement test: no account needed. One sitting per browser at a time. */
+/** Start a free placement test: free, for people who signed up. One sitting per browser at a time. */
 export async function startFree(input: {
   length: number;
   listening: boolean;
@@ -35,6 +36,7 @@ export async function startFree(input: {
     const { length, listening } = startSchema.parse(input);
     const settings = await freeSettings();
     if (!settings.open) throw new ActionError("freeClosed");
+    if (!(await signedUp())) throw new ActionError("freeSignUp");
     const jar = await cookies();
     const held = jar.get(DEVICE_COOKIE)?.value ?? "";
     const device = uuid.test(held) ? held : randomUUID();

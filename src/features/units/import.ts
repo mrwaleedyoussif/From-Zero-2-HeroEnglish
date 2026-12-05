@@ -14,6 +14,8 @@ import { mockSchema } from "@/features/mocks/schema";
 import { saveMocks } from "./save-mocks";
 import { PHONICS_GUIDE } from "@/features/phonics/guide";
 import { MAP_PACK, STEP_BOOKLET, STEP_MOCK, unitDocsIn } from "./read-file";
+import { guideNameOf, PATHWAY_JSON, sameName } from "@/features/pathway/source";
+import { retireFlatUnits } from "./retire";
 import { saveUnits } from "./save-units";
 import { unitSchema } from "./schema";
 
@@ -27,6 +29,8 @@ const MAX_ISSUES = 60;
 export interface UnitFile {
   id: string;
   path: string;
+  /** Pathway unit files: the Teacher's Guide beside them (it holds the unit test's texts). */
+  guide?: string;
 }
 
 export interface UnitsImportResult {
@@ -77,6 +81,15 @@ export async function listUnitFiles(folderInput: string): Promise<ActionResult<U
       (f) => STEP_BOOKLET.test(f.file.name) || STEP_MOCK.test(f.file.name),
     );
     if (step.length > 0) return step.map(({ path, file }) => ({ id: file.id, path }));
+    // The Pathway courses (Reading & Writing, Grammar & Vocabulary): one file per unit, each
+    // holding five lessons and a unit test; the test's texts are in the Teacher's Guide.
+    const pathway = listed.filter((f) => PATHWAY_JSON.test(f.file.name.normalize("NFC")));
+    if (pathway.length > 0)
+      return pathway.map(({ path, file }) => {
+        const wanted = guideNameOf(file.name.normalize("NFC"));
+        const guide = listed.find((g) => sameName(g.file.name, wanted));
+        return { id: file.id, path, ...(guide ? { guide: guide.file.id } : {}) };
+      });
     // Phonics & Word Study: each unit's Teacher's Guide holds its lessons, test and keys (the
     // Student Books repeat its pages without the keys and are not read).
     const phonics = listed.filter((f) => PHONICS_GUIDE.test(f.file.name.normalize("NFC")));
@@ -110,27 +123,34 @@ export async function importUnitBatch(files: UnitFile[]): Promise<ActionResult<U
       if (result.issues.length < MAX_ISSUES) result.issues.push({ file, message });
     };
     const raws = await Promise.all(
-      batch.map(async ({ id, path }) => {
+      batch.map(async ({ id, path, guide }) => {
+        const read = async (file: string) =>
+          new Uint8Array(await new Response((await drive.stream(file)).body).arrayBuffer());
         try {
-          const bytes = await new Response((await drive.stream(id)).body).arrayBuffer();
-          return { path, raw: new Uint8Array(bytes) };
+          return {
+            path,
+            raw: await read(id),
+            guide: guide ? await read(guide).catch(() => null) : null,
+          };
         } catch {
-          return { path, raw: null };
+          return { path, raw: null, guide: null };
         }
       }),
     );
     const units = [];
     const mocks = [];
-    for (const { path, raw } of raws) {
+    const replaced = new Set<string>();
+    for (const { path, raw, guide } of raws) {
       if (raw === null) {
         problem(path, "could not be read from Drive");
         continue;
       }
-      const read = unitDocsIn(path, raw);
+      const read = unitDocsIn(path, raw, guide);
       if ("problem" in read) {
         problem(path, read.problem);
         continue;
       }
+      for (const warning of read.warnings ?? []) problem(path, warning);
       for (const doc of read.mocks ?? (read.mock ? [read.mock] : [])) {
         const parsed = mockSchema.safeParse(doc);
         if (parsed.success) mocks.push(parsed.data);
@@ -144,8 +164,11 @@ export async function importUnitBatch(files: UnitFile[]): Promise<ActionResult<U
           continue;
         }
         units.push(parsed.data);
+        if (read.replaces) replaced.add(parsed.data.strand);
       }
     }
+    // Units made of lessons take the place of a course's earlier units without lessons.
+    await retireFlatUnits(db, [...replaced]);
     result.imported =
       (await saveUnits(db, units, result, problem)) + (await saveMocks(db, mocks, result));
     return result;

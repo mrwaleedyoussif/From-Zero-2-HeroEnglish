@@ -8,6 +8,9 @@ import { PHONICS_GUIDE, readGuide } from "@/features/phonics/guide";
 import { guideToUnits } from "@/features/phonics/to-units";
 import { GRADE_LEVEL, MAP_STRAND, type MapPack } from "@/features/map/pack";
 import { packToMocks, packToUnits } from "@/features/map/to-units";
+import { isPathwayUnit } from "@/features/pathway/source";
+import { guideTestTexts } from "@/features/pathway/test-texts";
+import { pathwayToUnits } from "@/features/pathway/to-units";
 
 /** Booklet part files of the STEP Foundation pack (the MASTER files repeat them). */
 export const STEP_BOOKLET = /^STEP_F_B[1-4]_[A-Za-z]+_Unit\d_(A1|A2|B1|B2|B2plus)_Part[12]\.docx$/;
@@ -24,7 +27,11 @@ export const MAP_PACK = /^MAP_(Reading|Language)_G[3-9]\.json$/i;
 export function unitDocsIn(
   path: string,
   bytes: Uint8Array,
-): { docs: unknown[]; mock?: unknown; mocks?: unknown[] } | { problem: string } {
+  /** The Teacher's Guide beside a Pathway unit file: it holds the texts of the unit test. */
+  guide?: Uint8Array | null,
+):
+  | { docs: unknown[]; mock?: unknown; mocks?: unknown[]; warnings?: string[]; replaces?: boolean }
+  | { problem: string } {
   const name = path.split("/").pop() ?? path;
   if (name.toLowerCase().endsWith(".docx")) {
     let text: string;
@@ -59,9 +66,20 @@ export function unitDocsIn(
       return { problem: "is not a MAP practice file that can be read" };
     }
   }
+  let doc: unknown;
   try {
-    return { docs: [JSON.parse(new TextDecoder().decode(bytes).replace(/^﻿/, ""))] };
+    doc = JSON.parse(new TextDecoder().decode(bytes).replace(/^﻿/, ""));
   } catch {
     return { problem: "is not valid JSON" };
   }
+  // A Pathway unit: five lessons and a unit test, each becoming a unit document.
+  if (!isPathwayUnit(doc)) return { docs: [doc] };
+  let texts = {};
+  try {
+    if (guide) texts = guideTestTexts(docxText(guide).split("\n"));
+  } catch {
+    // An unreadable guide only costs the test its reading parts, which are reported below.
+  }
+  const { docs, problems } = pathwayToUnits(doc, texts);
+  return { docs, warnings: problems, replaces: true };
 }

@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { lessonTitle } from "../lessons";
 import type { UnitCard } from "../queries";
 import { FinishUnit } from "./finish-unit";
 
@@ -22,9 +23,11 @@ export async function UnitNav({
   // STEP lessons and MAP units carry their number in the title ("1.2 Nouns …", "Grade 3 …").
   const name =
     next &&
-    (/^(\d\.\d |Grade \d)/.test(next.title)
-      ? next.title
-      : `${t("unitN", { n: next.unit })} · ${next.title}`);
+    (next.lessonOf
+      ? lessonTitle(next.title) || t("unitTest")
+      : /^(\d\.\d |Grade \d)/.test(next.title)
+        ? next.title
+        : `${t("unitN", { n: next.unit })} · ${next.title}`);
   return (
     <nav aria-label={t("unitNav")} className="flex flex-wrap items-center justify-between gap-3">
       <Link

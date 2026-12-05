@@ -164,6 +164,18 @@ export const unitSchema = z
       .optional(),
     /** Where a Phonics lesson comes from: guide level 1–12, unit, lesson (6 = the unit test). */
     phonics: z.object({ level: z.number(), unit: z.number(), lesson: z.number() }).optional(),
+    /**
+     * A lesson of a unit (Pathway courses): the book level, the unit and its name, and which
+     * lesson this is (6 = the unit test). The list shows lessons under their unit.
+     */
+    part_of: z
+      .object({
+        level: z.number().int().optional(),
+        unit: z.number().int(),
+        title: z.string().optional(),
+        lesson: z.number().int(),
+      })
+      .optional(),
     // STEP Foundation lessons: the teaching, then a quiz in groups (a text or a recording each).
     notes: z
       .array(

@@ -51,7 +51,7 @@ export default async function UnitPage({
   const grammar = unit.grammar_lesson;
   const here = `/student/units/${strand}/${unit.id}`;
   // STEP and Phonics are made of lessons; the other courses of units.
-  const lesson = !!(unit.step || unit.phonics);
+  const lesson = !!(unit.step || unit.phonics || unit.part_of);
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
 
   return (
@@ -59,14 +59,18 @@ export default async function UnitPage({
       <SpeechLevel level={unit.level} />
       <PageHeader
         title={
-          unit.step || unit.phonics || unit.map
-            ? unit.title
-            : `${t("unitN", { n: unit.unit })} · ${unit.title}`
+          unit.part_of
+            ? unit.part_of.lesson >= 6
+              ? unit.title
+              : `${t("lessonN", { n: unit.part_of.lesson })} · ${unit.title}`
+            : unit.step || unit.phonics || unit.map
+              ? unit.title
+              : `${t("unitN", { n: unit.unit })} · ${unit.title}`
         }
         description={
           unit.map
             ? `${unit.topic}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`
-            : `${unit.level}${unit.step || unit.phonics ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`
+            : `${unit.level}${lesson ? ` · ${unit.topic}` : ""}${unit.title_ar ? ` · ${unit.title_ar}` : ""}`
         }
         actions={
           <>

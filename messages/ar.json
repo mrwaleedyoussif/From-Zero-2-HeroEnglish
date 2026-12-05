@@ -2025,7 +2025,28 @@
     },
     "nextUnit": "الوحدة التالية",
     "finishUnitToOpen": "أكمل هذه الوحدة لفتح الوحدة التالية.",
-    "finishAndNext": "أنهيت: الوحدة التالية"
+    "finishAndNext": "أنهيت: الوحدة التالية",
+    "listIntroLessons": "أنهيت {done} من {total} درسًا. افتح الوحدة لترى دروسها.",
+    "lessonN": "الدرس {n}",
+    "unitTest": "اختبار الوحدة",
+    "bookLevel": "مستوى الكتاب {n}",
+    "lessonsDone": "أنجزت {done} من {total} دروس",
+    "lessonsCount": "{n, plural, one {درس واحد} two {درسان} few {# دروس} other {# درسًا}}",
+    "parts": {
+      "words": "كلمات الدرس",
+      "hook": "قبل أن تبدأ",
+      "script": "استمع",
+      "listening": "استمع وأجب",
+      "speaking": "مهمة التحدث",
+      "shadow": "استمع وكرّر",
+      "passage": "القراءة",
+      "questions": "تحقق من فهمك",
+      "context": "اقرأ في السياق",
+      "grammar": "القواعد",
+      "practice": "تدريب",
+      "skill": "مهارة الكتابة",
+      "task": "مهمة الكتابة"
+    }
   },
   "OwnerDepartments": {
     "title": "الأقسام",

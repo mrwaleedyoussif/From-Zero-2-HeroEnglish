@@ -1,14 +1,13 @@
-import { CircleCheck, Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
-import { ProgressRing } from "@/components/progress-ring";
 import { CATALOG } from "@/features/departments/catalog";
+import { UnitGroups } from "@/features/units/components/unit-group";
 import { RecommendButton, RecommendUnit } from "@/features/units/components/recommend-unit";
 import { strandUnits } from "@/features/units/queries";
 import { isMapStrand, mayOpenStrand } from "@/features/units/access";
 import { LEVELS } from "@/features/units/schema";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { canSomewhere } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
 
@@ -37,6 +36,9 @@ export default async function UnitsPage({
     .find((d) => d.strand === strand);
   const units = await strandUnits(actor, strand);
   const done = units.filter((u) => u.done).length;
+  const lessons = units.some((u) => u.lessonOf);
+  // Where to carry on: the first lesson or unit that is open and not finished.
+  const current = (units.find((u) => !u.done && !u.locked) ?? units[0])?.id;
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
   const levels = LEVELS.filter((level) => units.some((u) => u.level === level));
   const here = `/student/units/${strand}`;
@@ -51,7 +53,7 @@ export default async function UnitsPage({
               ? td(`names.${department.key}`)
               : strand
         }
-        description={t("listIntro", { done, total: units.length })}
+        description={t(lessons ? "listIntroLessons" : "listIntro", { done, total: units.length })}
         actions={
           mayRecommend && units.length > 0 ? (
             <RecommendButton here={here} label={t("recommend.courseOpen")} />
@@ -88,65 +90,11 @@ export default async function UnitsPage({
             </span>
             {t("level", { level })}
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {units
-              .filter((u) => u.level === level)
-              .map((u) => (
-                <li key={u.id}>
-                  {u.locked ? (
-                    <div
-                      data-unit={u.id}
-                      data-locked
-                      className="unit-option flex min-h-20 items-center gap-3 rounded-xl p-3 opacity-60"
-                    >
-                      <span className="unit-chip flex size-[52px] shrink-0 items-center justify-center rounded-full">
-                        <Lock aria-hidden className="size-5" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-semibold">{u.title}</span>
-                        <span className="text-sm text-muted-foreground">{t("lockedHint")}</span>
-                      </span>
-                      <span className="sr-only">{t("locked")}</span>
-                    </div>
-                  ) : (
-                    <Link
-                      href={`/student/units/${strand}/${u.id}`}
-                      data-unit={u.id}
-                      className="unit-option flex min-h-20 items-center gap-3 rounded-xl p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <ProgressRing
-                        size={52}
-                        value={u.total ? (u.correct / u.total) * 100 : u.done ? 100 : 0}
-                        display={u.total ? `${u.correct}/${u.total}` : String(u.unit)}
-                        label={t("unitN", { n: u.unit })}
-                      />
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-semibold">{u.title}</span>
-                        {u.title_ar && (
-                          <span lang="ar" dir="rtl" className="text-sm text-muted-foreground">
-                            {u.title_ar}
-                          </span>
-                        )}
-                        {u.recommended && (
-                          <span
-                            data-recommended-unit
-                            className="unit-chip mt-1 self-start rounded-full px-2 text-xs font-bold"
-                          >
-                            ⭐ {t("recommend.badge")}
-                          </span>
-                        )}
-                      </span>
-                      {u.done && (
-                        <CircleCheck
-                          aria-label={t("done")}
-                          className="size-6 shrink-0 text-success"
-                        />
-                      )}
-                    </Link>
-                  )}
-                </li>
-              ))}
-          </ul>
+          <UnitGroups
+            strand={strand}
+            units={units.filter((u) => u.level === level)}
+            current={current}
+          />
         </section>
       ))}
     </>

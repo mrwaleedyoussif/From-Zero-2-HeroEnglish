@@ -1,5 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Rich } from "@/components/rich";
 import { DROPPED } from "@/features/step/lesson";
 import type { Unit } from "../schema";
 import { UnitPanel } from "./unit-panel";
@@ -25,7 +26,11 @@ function Line({ text }: { text: string }) {
     );
   if (/^▸/.test(t)) return <p className="ps-4 -indent-4">• {t.replace(/^▸\s*/, "")}</p>;
   if (/^(e\.g\.|Step \d|Answer:)/.test(t)) return <p className="ps-4 text-muted-foreground">{t}</p>;
-  return <p>{t}</p>;
+  return (
+    <p>
+      <Rich text={t} />
+    </p>
+  );
 }
 
 /**

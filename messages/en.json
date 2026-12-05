@@ -2025,7 +2025,28 @@
     },
     "nextUnit": "Next unit",
     "finishUnitToOpen": "Finish this unit to open the next one.",
-    "finishAndNext": "I have finished: next unit"
+    "finishAndNext": "I have finished: next unit",
+    "listIntroLessons": "{done} of {total} lessons finished. Open a unit to see its lessons.",
+    "lessonN": "Lesson {n}",
+    "unitTest": "Unit test",
+    "bookLevel": "Book level {n}",
+    "lessonsDone": "{done} of {total} lessons done",
+    "lessonsCount": "{n, plural, one {# lesson} other {# lessons}}",
+    "parts": {
+      "words": "Words to know",
+      "hook": "Before you start",
+      "script": "Listen",
+      "listening": "Listen and answer",
+      "speaking": "Speaking task",
+      "shadow": "Listen and repeat",
+      "passage": "Reading",
+      "questions": "Check your understanding",
+      "context": "Read in context",
+      "grammar": "Grammar",
+      "practice": "Practice",
+      "skill": "Writing skill",
+      "task": "Writing task"
+    }
   },
   "OwnerDepartments": {
     "title": "Departments",

@@ -34,12 +34,19 @@ export interface Spoken {
   };
   passage?: Text;
   context_text?: Text;
+  /** A lesson's reading texts inside its quiz (STEP and MAP texts are only read). */
+  quiz?: { text?: Text }[];
+  step?: unknown;
+  map?: unknown;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 export const lineId = (unitId: string, i: number) => `${unitId}-LIN${pad(i + 1)}`;
 export const frameId = (unitId: string, i: number) => `${unitId}-FRM${pad(i + 1)}`;
 export const paragraphId = (textId: string, i: number) => `${textId}-P${pad(i + 1)}`;
+/** A quiz text's name for its recordings: a unit's files all start with the unit's id. */
+export const quizTextId = (unitId: string, textId: string) =>
+  textId.startsWith(`${unitId}-`) ? textId : `${unitId}-${textId}`;
 
 const gender = (p?: Profile): Gender =>
   /^m(ale)?$/i.test(p?.voice_profile?.gender ?? "") ? "male" : "female";
@@ -96,6 +103,11 @@ export function recordingsOf(unit: Spoken): Recording[] {
     (text?.paragraphs ?? []).forEach((p, i) => {
       if (text?.id) add("texts", paragraphId(text.id, i), clean(p));
     });
+  if (!unit.step && !unit.map)
+    for (const g of unit.quiz ?? [])
+      (g.text?.paragraphs ?? []).forEach((p, i) => {
+        if (g.text?.id) add("texts", paragraphId(quizTextId(unit.id, g.text.id), i), clean(p));
+      });
   return out;
 }
 

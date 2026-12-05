@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Rich } from "@/components/rich";
 import type { Answered } from "../queries";
+import { quizTextId } from "../recordings";
 import { triesAllowed, type Unit } from "../schema";
 import { PassageBody } from "./passage-body";
 import { PassageDock } from "./passage-dock";
@@ -66,7 +67,7 @@ export async function UnitQuiz({
                 ))}
               </div>
             ) : (
-              <PassageBody text={g.text} audio={audio} />
+              <PassageBody text={{ ...g.text, id: quizTextId(unit.id, g.text.id) }} audio={audio} />
             ))}
           {g.track && (
             <PlayScript

@@ -61,4 +61,12 @@ describe("recordingsOf", () => {
   it("costs one credit for each character", () => {
     expect(cost([{ text: "abc" }, { text: "de" }])).toBe(5);
   });
+
+  it("records a lesson's quiz texts under the unit's id, but not exam texts", () => {
+    const quiz = [{ text: { id: "AUD-T1", paragraphs: ["Adam is nine."] } }];
+    expect(recordingsOf({ id: "RW-L01-U1-LS1", quiz })).toEqual([
+      expect.objectContaining({ id: "RW-L01-U1-LS1-AUD-T1-P01", kind: "texts" }),
+    ]);
+    expect(recordingsOf({ id: "ST-U1", quiz, step: {} })).toEqual([]);
+  });
 });

@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Hue } from "@/features/departments/catalog";
 import { PARTS } from "../lessons";
-import { NextPart } from "./next-part";
 import "./units.css";
 
 /** One part of a unit: a coloured panel with an icon and a heading. */
@@ -35,7 +34,6 @@ export function UnitPanel({
         {title}
       </h2>
       {children}
-      {listed && <NextPart />}
     </section>
   );
 }

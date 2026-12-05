@@ -121,7 +121,6 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
     await page.goBack();
     // The lesson ends with the way on to the next one.
     await expect(page.locator("[data-next-unit='GV-L01-U1-TEST']")).toContainText("Next lesson");
-    await expect(page.locator("[data-next-part]")).toHaveCount(0);
 
     // The unit test reads its story from the Teacher's Guide.
     await page.goto("/en/student/units/LU/GV-L01-U1-TEST");

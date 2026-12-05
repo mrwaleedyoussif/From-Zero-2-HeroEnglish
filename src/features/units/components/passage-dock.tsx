@@ -15,24 +15,27 @@ export interface DockText {
 
 /**
  * Keeps a reading text at hand while the learner answers: once the text has scrolled out of
- * view and its questions are on screen, a "Show the text" button appears; it opens the text
- * in a panel over the page, which can stay open while answering. With several texts (a quiz
+ * view and its questions are on screen, the text stays fixed on the screen (beside the questions
+ * on wide screens, under them on narrow ones); the learner may hide it and bring it back. With several texts (a quiz
  * with reading groups) it offers the last one scrolled past.
  */
 export function PassageDock({
   texts,
   area,
   className = "",
+  beside = true,
 }: {
   texts: DockText[];
   /** The questions (CSS selector, may list several): the button shows only beside them. */
   area: string;
   /** E.g. "lg:hidden" where the page already keeps the text beside the questions. */
   className?: string;
+  /** Wide screens make room for the fixed text beside the questions. */
+  beside?: boolean;
 }) {
   const t = useTranslations("Units");
   const [current, setCurrent] = useState<number>(-1);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
     const check = () => {
@@ -58,13 +61,23 @@ export function PassageDock({
   }, [texts, area]);
 
   const text = texts[current];
+  const shown = !!text && open;
+  useEffect(() => {
+    // The questions move aside for the fixed text (see units.css).
+    if (shown) document.documentElement.dataset.passageOpen = beside ? "side" : "under";
+    else delete document.documentElement.dataset.passageOpen;
+    return () => {
+      delete document.documentElement.dataset.passageOpen;
+    };
+  }, [shown, beside]);
   if (!text) return null;
   return (
     <div className={className} data-passage-dock>
       {open ? (
         <aside
           aria-label={text.title}
-          className="unit-dock fixed inset-x-3 bottom-24 z-30 flex max-h-[45dvh] flex-col rounded-2xl border-2 shadow-2xl md:inset-x-auto md:end-6 md:w-[28rem]"
+          data-passage-fixed
+          className="unit-dock fixed inset-x-3 bottom-24 z-30 flex max-h-[42dvh] flex-col rounded-2xl border-2 shadow-2xl md:inset-x-auto md:end-6 md:w-[28rem] xl:top-24 xl:max-h-none"
         >
           <header className="flex items-center justify-between gap-2 border-b px-4 py-2">
             <strong className="flex items-center gap-2">

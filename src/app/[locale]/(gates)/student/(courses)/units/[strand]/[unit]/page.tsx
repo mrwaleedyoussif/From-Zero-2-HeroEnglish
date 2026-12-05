@@ -13,6 +13,7 @@ import { UnitSkill } from "@/features/units/components/unit-skill";
 import { SpeechLevel } from "@/features/units/components/speech-level";
 import { RecommendButton, RecommendUnit } from "@/features/units/components/recommend-unit";
 import { UnitLocked } from "@/features/units/components/unit-locked";
+import { UnitTrail } from "@/features/units/components/unit-trail";
 import { UnitNav } from "@/features/units/components/unit-nav";
 import { UnitNotes } from "@/features/units/components/unit-notes";
 import { PassageDock } from "@/features/units/components/passage-dock";
@@ -95,6 +96,14 @@ export default async function UnitPage({
             )}
           </>
         }
+      />
+      <UnitTrail
+        strand={strand}
+        level={unit.level}
+        unit={unit.unit}
+        title={unit.title}
+        lessonOf={card?.lessonOf}
+        map={!!unit.map}
       />
       {mayRecommend && (recommend || classId) && (
         <RecommendUnit

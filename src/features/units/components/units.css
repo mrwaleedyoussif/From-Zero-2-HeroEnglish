@@ -128,7 +128,30 @@
     border-radius: 1rem;
   }
 }
-/* "Show the text" and the text panel over the questions. */
+/* The fixed text: on wide screens the questions make room beside it, on narrow ones under it. */
+@media (min-width: 1280px) {
+  html[data-passage-open="side"]
+    :is(
+      [data-part="questions"],
+      [data-part="controlled"],
+      [data-part="practice"],
+      [data-part="quiz"]
+    ) {
+    margin-inline-end: 30rem;
+  }
+}
+@media (max-width: 1279px) {
+  html[data-passage-open]
+    :is(
+      [data-part="questions"],
+      [data-part="controlled"],
+      [data-part="practice"],
+      [data-part="quiz"]
+    ) {
+    padding-bottom: 46dvh;
+  }
+}
+/* "Show the text" and the fixed text panel. */
 .unit-dock-button {
   background: #2f2f75;
   color: #fff;

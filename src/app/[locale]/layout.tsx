@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { ScrollTop } from "@/components/scroll-top";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { directionOf, routing } from "@/i18n/routing";
@@ -62,7 +63,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
-          <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
+          <ThemeProvider nonce={nonce}>
+            {children}
+            <ScrollTop />
+          </ThemeProvider>
         </NextIntlClientProvider>
       </body>
     </html>

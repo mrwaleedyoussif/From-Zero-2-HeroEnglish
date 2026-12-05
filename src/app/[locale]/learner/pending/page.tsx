@@ -1,4 +1,4 @@
-import { MailCheck } from "lucide-react";
+import { Compass, MailCheck } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { Link } from "@/i18n/navigation";
@@ -25,6 +25,17 @@ export default async function LearnerPendingPage({
       }
     >
       <p className="text-sm">{t("pendingNext")}</p>
+      <div className="mt-4 flex flex-col items-start gap-2 rounded-2xl border-2 border-dashed p-4">
+        <p className="font-semibold">{t("pendingTest")}</p>
+        <Link
+          href="/placement"
+          data-pending-test
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground shadow-md"
+        >
+          <Compass aria-hidden className="size-5" />
+          {t("pendingTestButton")}
+        </Link>
+      </div>
     </AuthShell>
   );
 }

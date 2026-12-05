@@ -43,6 +43,7 @@
     "label": "Toggle dark mode"
   },
   "Shell": {
+    "up": "Up",
     "appName": "Zero-2-Hero English",
     "viewingAs": "Viewing as {name} — read-only",
     "exitViewAs": "Exit",
@@ -510,7 +511,8 @@
         "departments": "Departments",
         "messages": "Messages",
         "online": "Online now",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "leadership": {
         "home": "Overview",
@@ -519,7 +521,8 @@
         "insights": "Insights",
         "messages": "Messages",
         "online": "Online now",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "coach": {
         "home": "Overview",
@@ -543,7 +546,8 @@
         "online": "Online now",
         "monitor": "Monitor",
         "departments": "Departments & lessons",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "student": {
         "home": "Home",
@@ -580,7 +584,8 @@
         "departments": "Departments",
         "messages": "Messages",
         "online": "Online now",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "leadership": {
         "home": "Overview",
@@ -589,7 +594,8 @@
         "insights": "Insights",
         "messages": "Messages",
         "online": "Online now",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "coach": {
         "home": "Overview",
@@ -613,7 +619,8 @@
         "online": "Online now",
         "monitor": "Monitor",
         "departments": "Departments & lessons",
-        "calendar": "Calendar"
+        "calendar": "Calendar",
+        "roster": "Classes & students"
       },
       "student": {
         "home": "Home",
@@ -1641,7 +1648,9 @@
     "pendingNext": "We will email you when it is approved. Then sign in again with your email and a new code.",
     "backHome": "Back to the home page",
     "trialOverTitle": "Your free trial has ended",
-    "trialOverIntro": "Thank you for trying Zero-2-Hero English. Your account is waiting for approval to continue."
+    "trialOverIntro": "Thank you for trying Zero-2-Hero English. Your account is waiting for approval to continue.",
+    "pendingTest": "While you wait, find your English level. The placement test is free.",
+    "pendingTestButton": "Take the free placement test"
   },
   "OwnerLearners": {
     "title": "General learners",
@@ -1685,7 +1694,9 @@
     "chooseTeacher": "Choose a teacher",
     "assign": "Give to this teacher",
     "pair": "{learner} is with {teacher}",
-    "takeBack": "Take back"
+    "takeBack": "Take back",
+    "removeLearner": "Remove",
+    "askLearner": "Remove {name}? Their account is closed and they can no longer sign in. Their record is kept."
   },
   "Journey": {
     "morning": "Good morning, {name}",
@@ -2524,6 +2535,21 @@
     },
     "timeLeft": "Time left",
     "hurry": "Hurry up",
-    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}"
+    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}",
+    "skip": "Skip for now: go to my courses",
+    "toCourses": "Go to my courses"
+  },
+  "Roster": {
+    "title": "Classes and students",
+    "intro": "Remove a student from a class, or remove a whole class. A student's account and learning record are kept.",
+    "noClasses": "You have no classes here.",
+    "classes": "Classes",
+    "count": "{n, plural, =0 {No students} one {# student} other {# students}}",
+    "removeStudent": "Remove from class",
+    "askStudent": "Remove {name} from class {code}?",
+    "removeClass": "Remove the whole class",
+    "askClass": "Remove class {code} with its {n} students? Its groups, teams and class work go with it. This cannot be undone.",
+    "classHelp": "Removing the class takes it off every list, with its groups, teams and class work. The students keep their accounts and their learning record.",
+    "closeAccounts": "Also close the accounts of its students (those in no other class)"
   }
 }

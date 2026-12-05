@@ -1,3 +1,4 @@
+import { freePlacedLevel } from "@/features/free-placement/placed";
 import "server-only";
 import { departmentOfStrand, picksUnit, showsUnit } from "@/features/departments/content-limit";
 import { allDepartments, contentLimit } from "@/features/departments/states";
@@ -111,7 +112,8 @@ async function placedLevel(studentId: string): Promise<Level | null> {
     .order("measured_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return courseLevel(data?.cefr);
+  // No test in the app yet: the free placement test counts.
+  return courseLevel(data?.cefr) ?? courseLevel(await freePlacedLevel(studentId));
 }
 
 /** What the learner has done on one question so far. */

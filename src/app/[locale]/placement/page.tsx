@@ -7,6 +7,7 @@ import { FreeShell } from "@/features/free-placement/components/free-shell";
 import { StartForm } from "@/features/free-placement/components/start-form";
 import { bankPool, freeSettings } from "@/features/free-placement/pool";
 import { Link } from "@/i18n/navigation";
+import { getActor } from "@/lib/auth/session";
 import { routing } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,8 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
   const settings = await freeSettings();
   const ready = settings.open && (await bankPool(settings.levelTests).catch(() => [])).length > 0;
   const sitting = ready ? await currentSitting() : null;
+  // Someone who has just signed up lands here; they may go straight to their courses.
+  const member = !!(await getActor());
   const underWay =
     sitting && !sitting.finishedAt
       ? { n: sitting.items.length + 1, total: sitting.length }
@@ -67,6 +70,13 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
               </p>
             )}
           </>
+        )}
+        {member && (
+          <p className="mt-4 text-sm">
+            <Link href="/home" className="underline underline-offset-4" data-free-skip>
+              {t("skip")}
+            </Link>
+          </p>
         )}
       </section>
     </FreeShell>

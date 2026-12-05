@@ -118,6 +118,11 @@ test("owner imports unit files from Drive; a unit teaches with hints and keeps t
     await expect(parts.nth(2)).toHaveAttribute("href", /RW-A1P-U01#part-passage$/);
     await page.locator("[data-unit='RW-A1P-U01']").click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("A new phone");
+    // Each part ends with the way on to the next one; the last part has none.
+    await expect(page.locator("[data-part='passage'] [data-next-part]")).toContainText(
+      "Next lesson",
+    );
+    await expect(page.locator("[data-part='task'] [data-next-part]")).toHaveCount(0);
     // The word plays its recording; the paragraph has none and uses the device voice.
     await expect(page.locator("[data-part='words'] [data-recorded]")).toHaveCount(1);
     await expect(page.locator("[data-part='passage'] [data-recorded]")).toHaveCount(0);

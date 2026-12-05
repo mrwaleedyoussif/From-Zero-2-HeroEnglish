@@ -57,6 +57,7 @@ export default async function UnitPage({
   return (
     <>
       <SpeechLevel level={unit.level} />
+      {!lesson && <span hidden data-unit-parts />}
       <PageHeader
         title={
           unit.part_of

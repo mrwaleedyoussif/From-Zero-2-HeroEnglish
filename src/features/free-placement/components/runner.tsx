@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
-import { answerFree, dropListening, type Step } from "../actions";
+import { answerFree, dropListening, endFree, type Step } from "../actions";
 import type { PublicQuestion } from "../schema";
+import { Clock } from "./clock";
 import { Listen } from "./listen";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -35,27 +36,26 @@ export function Runner({ first }: { first: PublicQuestion }) {
       return setError(te(r.ok ? "failed" : r.error));
     }
     const step: Step = r.data;
+    if ("gone" in step) return router.replace("/placement");
     if ("done" in step) return router.replace(`/placement/result/${step.done}`);
     setQ(step.question);
     setChoice(null);
     setBusy(false);
   };
-  const send = async () => {
-    if (!choice) return;
+  const failed = () => ({ ok: false as const, error: "failed" });
+  /** Send the answer chosen; when the time is up with none chosen, only end the test. */
+  const send = async (timeUp = false) => {
+    if (!choice && !timeUp) return;
     setBusy(true);
     setError(null);
     window.speechSynthesis?.cancel();
-    take(
-      await answerFree(q.n, choice === "skip" ? null : choice).catch(() => ({
-        ok: false as const,
-        error: "failed",
-      })),
-    );
+    const sent = choice ? answerFree(q.n, choice === "skip" ? null : choice) : endFree();
+    take(await sent.catch(failed));
   };
   const noSound = async () => {
     setBusy(true);
     window.speechSynthesis?.cancel();
-    take(await dropListening().catch(() => ({ ok: false as const, error: "failed" })));
+    take(await dropListening().catch(failed));
   };
 
   return (
@@ -70,8 +70,14 @@ export function Runner({ first }: { first: PublicQuestion }) {
           <h1 ref={top} tabIndex={-1} className="text-lg font-extrabold outline-none">
             {t("question", { n: q.n, total: q.total })}
           </h1>
-          <span data-skill={q.skill} className="fp-chip rounded-full px-3 py-0.5 text-sm font-bold">
-            {t(`skills.${q.skill}`)}
+          <span className="flex flex-wrap items-center gap-2">
+            <Clock key={q.n} left={q.left} onEnd={() => send(true)} />
+            <span
+              data-skill={q.skill}
+              className="fp-chip rounded-full px-3 py-0.5 text-sm font-bold"
+            >
+              {t(`skills.${q.skill}`)}
+            </span>
           </span>
         </div>
         <div
@@ -169,7 +175,7 @@ export function Runner({ first }: { first: PublicQuestion }) {
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--z-soft)]">{choice ? "" : t("chooseFirst")}</p>
         <Button
-          onClick={send}
+          onClick={() => send()}
           disabled={!choice || busy}
           className="min-h-12 px-8 text-base"
           data-free-next

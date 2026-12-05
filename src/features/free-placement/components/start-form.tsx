@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { leaveFree, startFree } from "../actions";
-import { LENGTH_STEP, MAX_LENGTH, MIN_LENGTH } from "../levels";
+import { LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, timeAllowed } from "../levels";
 
 /** Choose how long the test is (60 to 150 questions) and start it. No account is asked for. */
 export function StartForm({ underWay }: { underWay?: { n: number; total: number } }) {
@@ -83,7 +83,7 @@ export function StartForm({ underWay }: { underWay?: { n: number; total: number 
           className="text-lg font-extrabold text-[#f6dc9c]"
           data-free-chosen={length}
         >
-          {t("lengthValue", { n: length, minutes: Math.round((length * 0.6) / 5) * 5 })}
+          {t("lengthValue", { n: length, minutes: timeAllowed(length) / 60 })}
         </output>
         <p className="text-sm text-[var(--z-soft)]">{t("lengthHint")}</p>
       </div>

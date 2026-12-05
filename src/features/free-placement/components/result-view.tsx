@@ -7,7 +7,15 @@ import { Ring } from "./ring";
  * The result in colourful circles: the level, the overall score, then one circle per skill in
  * the skill's own colour, and a strip showing where the taker stands from A1 to C2.
  */
-export async function ResultView({ result, listening }: { result: Summary; listening: boolean }) {
+export async function ResultView({
+  result,
+  listening,
+  length,
+}: {
+  result: Summary;
+  listening: boolean;
+  length: number;
+}) {
   const t = await getTranslations("FreeTest");
   const level = levelName(result.level);
   return (
@@ -46,6 +54,12 @@ export async function ResultView({ result, listening }: { result: Summary; liste
       <p className="mt-3 text-center text-[var(--z-soft)]" data-free-right>
         {t("result.right", { right: result.right, asked: result.asked })}
       </p>
+
+      {result.asked < length && (
+        <p className="mt-2 text-center font-semibold text-[#ffd9a8]" data-free-timeup>
+          ⏱ {t("result.timeUp", { asked: result.asked, total: length })}
+        </p>
+      )}
 
       <h2 className="mt-6 mb-2 font-bold">{t("result.scaleTitle")}</h2>
       <div className="relative pt-5" dir="ltr">

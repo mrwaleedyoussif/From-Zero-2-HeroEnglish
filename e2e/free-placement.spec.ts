@@ -30,6 +30,7 @@ test("anyone takes the free placement test: live questions, every level and skil
     await page.locator("[data-free-link]").click();
     await expect(page).toHaveURL(/\/en\/placement$/);
     await expect(page.locator("[data-free-chosen]")).toHaveAttribute("data-free-chosen", "60");
+    await expect(page.locator("[data-free-chosen]")).toContainText("60 questions · 60 minutes");
     await page.locator("[data-free-start]").click();
     await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });
 
@@ -39,6 +40,8 @@ test("anyone takes the free placement test: live questions, every level and skil
       const q = page.locator(`[data-free-question='${n}']`);
       await expect(q).toBeVisible({ timeout: 20_000 });
       if (n === 1) expect(await page.content()).not.toContain('"answer"');
+      // One minute for each question, counting down.
+      if (n === 1) await expect(q.locator("[data-free-clock]")).toContainText(/^.*5\d:\d\d/);
       if (n === 5) {
         // Leaving and coming back lands on the same question.
         await page.goto("/en/placement");
@@ -75,7 +78,8 @@ test("anyone takes the free placement test: live questions, every level and skil
     expect(new Set(asked.map((a) => a.level)).size).toBe(10);
     expect(new Set(asked.map((a) => a.skill)).size).toBe(6);
     asked.forEach((a, i) => {
-      if (i >= 2) expect(asked[i - 1]?.place === a.place && asked[i - 2]?.place === a.place).toBe(false);
+      if (i >= 2)
+        expect(asked[i - 1]?.place === a.place && asked[i - 2]?.place === a.place).toBe(false);
     });
     // After the tour of every level (20 questions), the level follows the answers: up while
     // they are right, down once they are not.
@@ -90,4 +94,44 @@ test("anyone takes the free placement test: live questions, every level and skil
     sql(`delete from free_placement_attempts where created_at >= '${since}'`);
     sql("delete from rate_limits where key like 'free:%'");
   }
+});
+
+test("the clock ends the free placement test with the answers given so far", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/en/placement");
+  await page.locator("[data-free-start]").click();
+  for (let n = 1; n <= 4; n++) {
+    const q = page.locator(`[data-free-question='${n}']`);
+    await expect(q).toBeVisible({ timeout: 20_000 });
+    const key = sql(`select queue->0->>'answer' from ${sitting}`);
+    await q.locator(`[data-free-option='${key}']`).click();
+    // The fourth answer arrives long after the hour is over: it does not count.
+    if (n === 4)
+      sql(
+        `update free_placement_attempts set created_at = now() - interval '2 hours' where id = (select id from ${sitting})`,
+      );
+    await q.locator("[data-free-next]").click();
+  }
+  await expect(page).toHaveURL(/\/en\/placement\/result\//, { timeout: 30_000 });
+  await expect(page.locator("[data-free-timeup]")).toContainText("3 of 60");
+  await expect(page.locator("[data-free-right]")).toContainText("3 of 3 right");
+
+  // With the clock at its last seconds the page ends the test by itself.
+  await page.goto("/en/placement");
+  await page.locator("[data-free-start]").click();
+  const first = page.locator("[data-free-question='1']");
+  await expect(first).toBeVisible({ timeout: 20_000 });
+  await first.locator("[data-free-option='skip']").click();
+  await first.locator("[data-free-next]").click();
+  await expect(page.locator("[data-free-question='2']")).toBeVisible({ timeout: 20_000 });
+  sql(
+    `update free_placement_attempts set created_at = now() - interval '59 minutes 56 seconds' where id = (select id from ${sitting})`,
+  );
+  await page.reload();
+  await expect(page.locator("[data-free-clock]")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/placement\/result\//, { timeout: 30_000 });
+  await expect(page.locator("[data-free-timeup]")).toContainText("1 of 60");
 });

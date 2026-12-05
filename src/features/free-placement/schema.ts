@@ -67,6 +67,8 @@ export const startSchema = z.object({
 export interface PublicQuestion {
   n: number;
   total: number;
+  /** Seconds left on the clock, as the server counts them. */
+  left: number;
   skill: (typeof SKILLS)[number];
   stem: string;
   options: { oid: string; text: string }[];

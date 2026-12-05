@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { stepRng } from "@/features/placement/engine/rng";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
+import { timeAllowed } from "./levels";
 import { arrange, nextPlace } from "./order";
 import type { PoolItem } from "./pick";
 import { itemContents, setContent } from "./pool";
@@ -24,12 +25,13 @@ export interface Sitting {
   items: AskedItem[];
   queue: Queued[];
   avoid: string[];
+  startedAt: string;
   finishedAt: string | null;
   result: Summary | null;
 }
 
 const COLUMNS =
-  "id, secret, device, length, listening, seed, step, items, queue, avoid, finished_at, result";
+  "id, secret, device, length, listening, seed, step, items, queue, avoid, created_at, finished_at, result";
 
 function toSitting(row: Record<string, unknown>): Sitting {
   return {
@@ -42,10 +44,15 @@ function toSitting(row: Record<string, unknown>): Sitting {
     items: row.items as AskedItem[],
     queue: row.queue as Queued[],
     avoid: row.avoid as string[],
+    startedAt: row.created_at as string,
     finishedAt: row.finished_at as string | null,
     result: row.result as Summary | null,
   };
 }
+
+/** Seconds left on the clock, which starts with the test and never stops (negative = over). */
+export const secondsLeft = (s: Pick<Sitting, "startedAt" | "length">, now = Date.now()) =>
+  Math.ceil((Date.parse(s.startedAt) + timeAllowed(s.length) * 1000 - now) / 1000);
 
 /** The sitting this browser holds the secret of, if any. */
 export async function currentSitting(): Promise<Sitting | null> {
@@ -107,6 +114,7 @@ export async function publicQuestion(s: Sitting): Promise<PublicQuestion | null>
   const question: PublicQuestion = {
     n: s.items.length + 1,
     total: s.length,
+    left: Math.max(0, secondsLeft(s)),
     skill: now.skill,
     stem: content.stem,
     options: now.order.map((oid) => ({ oid, text: text.get(oid) ?? "" })),

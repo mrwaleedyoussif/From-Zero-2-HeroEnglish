@@ -8,6 +8,9 @@ export type Skill = (typeof SKILLS)[number];
 export const MIN_LENGTH = 60;
 export const MAX_LENGTH = 150;
 export const LENGTH_STEP = 10;
+/** One minute for each question: 60 questions have an hour, 150 have two and a half. */
+export const SECONDS_EACH = 60;
+export const timeAllowed = (length: number) => length * SECONDS_EACH;
 
 /** "A1P" is written "A1+" for people. */
 export const levelLabel = (level: string) => level.replace("P", "+");

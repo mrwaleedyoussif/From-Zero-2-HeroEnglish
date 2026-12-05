@@ -100,3 +100,11 @@
     display: none !important;
   }
 }
+.fp-clock {
+  border: 2px solid rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.08);
+}
+.fp-clock[data-low="true"] {
+  border-color: #ffb86b;
+  color: #ffd9a8;
+}

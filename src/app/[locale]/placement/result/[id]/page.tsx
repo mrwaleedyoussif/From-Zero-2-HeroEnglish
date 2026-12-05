@@ -30,7 +30,7 @@ export default async function FreePlacementResultPage({
     "inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#1b3157] px-5 font-semibold text-white outline-none hover:bg-[#274472] focus-visible:ring-2 focus-visible:ring-white";
   return (
     <FreeShell wide>
-      <ResultView result={sitting.result} listening={sitting.listening} />
+      <ResultView result={sitting.result} listening={sitting.listening} length={sitting.length} />
       <Feedback result={sitting.result} canDo={canDo} />
       <Review asked={sitting.items} contents={contents} locale={locale} />
       <div className="fp-noprint flex flex-wrap items-center gap-3">

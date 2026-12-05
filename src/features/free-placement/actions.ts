@@ -12,11 +12,11 @@ import {
   DEVICE_COOKIE,
   fillQueue,
   publicQuestion,
+  secondsLeft,
   SITTING_COOKIE,
 } from "./attempts";
-import { LEVELS } from "./levels";
+import { type Ended, finished, timeUp } from "./finish";
 import { bankPool, freeSettings } from "./pool";
-import { summarise } from "./result";
 import { type PublicQuestion, startSchema } from "./schema";
 import type { AskedItem } from "./sitting";
 
@@ -92,7 +92,9 @@ export async function startFree(input: {
   });
 }
 
-export type Step = { done: string } | { question: PublicQuestion };
+export type Step = Ended | { question: PublicQuestion };
+/** A slow connection is not the taker's fault: an answer this late (seconds) still counts. */
+const GRACE = 5;
 
 /**
  * Answer the question on screen (`choice` null = "I don't know") and get the next one. The
@@ -103,6 +105,8 @@ export async function answerFree(n: number, choice: string | null): Promise<Acti
     const s = await currentSitting();
     if (!s) throw new ActionError("freeGone");
     if (s.finishedAt) return { done: s.id };
+    const left = secondsLeft(s);
+    if (left < -GRACE) return timeUp(s);
     const now = s.queue[0];
     if (!now) throw new ActionError("freeGone");
     // An answer to a question that is no longer on screen (a second tab, a double press).
@@ -114,8 +118,7 @@ export async function answerFree(n: number, choice: string | null): Promise<Acti
     const settings = await freeSettings();
     if (queue.length === 0 && items.length < s.length)
       queue = await fillQueue({ ...s, items }, await bankPool(settings.levelTests));
-    const over = queue.length === 0;
-    const result = over ? summarise(items) : null;
+    const over = queue.length === 0 || left <= 1;
     const { data } = check(
       await createAdminClient()
         .from("free_placement_attempts")
@@ -123,12 +126,7 @@ export async function answerFree(n: number, choice: string | null): Promise<Acti
           items: asJson(items),
           queue: asJson(queue),
           step: items.length,
-          ...(result && {
-            finished_at: new Date().toISOString(),
-            level: LEVELS[result.level],
-            score: result.score,
-            result: asJson(result),
-          }),
+          ...(over && finished(items)),
         })
         .eq("id", s.id)
         .eq("step", s.step)
@@ -145,6 +143,15 @@ async function next(s: NonNullable<Awaited<ReturnType<typeof currentSitting>>>):
   const question = await publicQuestion(s);
   if (!question) throw new ActionError("freeGone");
   return { question };
+}
+
+/** The browser's clock reached zero: end the test if the server's clock agrees. */
+export async function endFree(): Promise<ActionResult<Step>> {
+  return runAction(async () => {
+    const s = await currentSitting();
+    if (!s) throw new ActionError("freeGone");
+    return secondsLeft(s) <= 2 ? timeUp(s) : next(s);
+  });
 }
 
 /** The device cannot play sound: carry on without listening questions. */

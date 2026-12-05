@@ -2396,8 +2396,8 @@
       "p4": "Not sure? Choose \"I don't know\". Guessing makes your result less true."
     },
     "howMany": "How many questions do you want?",
-    "lengthValue": "{n} questions · about {minutes} minutes",
-    "lengthHint": "More questions give a more exact result. You can stop and come back on this device within two days.",
+    "lengthValue": "{n} questions · {minutes} minutes",
+    "lengthHint": "More questions give a more exact result. You get one minute for each question. The clock starts with the test and does not stop, even if you leave the page.",
     "listening": "Include listening (I can hear sound on this device)",
     "start": "Start the test",
     "starting": "Starting…",
@@ -2446,7 +2446,8 @@
       "print": "Print or save",
       "again": "Take the test again",
       "home": "Home page",
-      "keep": "Keep this page's link to open your result again later."
+      "keep": "Keep this page's link to open your result again later.",
+      "timeUp": "Time ran out: you answered {asked} of {total} questions. Your result uses the answers you gave."
     },
     "about": {
       "A1": "You know a few everyday words and phrases. You can say who you are and understand very simple sentences when people speak slowly.",
@@ -2497,6 +2498,9 @@
       "isOpen": "The free placement test is open to everyone",
       "levelTests": "Also use the questions of the printed level tests (forms A and B). Leave this off to keep those tests unseen.",
       "open": "Open the free placement test"
-    }
+    },
+    "timeLeft": "Time left",
+    "hurry": "Hurry up",
+    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}"
   }
 }

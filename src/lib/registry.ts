@@ -106,6 +106,8 @@ export const registry = [
     "owner.calendar",
   ]),
 
+  ...pages(19, ["owner.roster", "leadership.roster", "teacher.roster"]),
+
   ...group("widget", 2, ["owner.schools", "owner.auditLog"]),
   ...group("widget", 4, ["student.placementCta"]),
   ...group("widget", 5, [

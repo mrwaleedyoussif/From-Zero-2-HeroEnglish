@@ -3,6 +3,8 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
+import { removeLearner } from "@/features/roster/actions";
+import { ConfirmForm } from "@/features/roster/components/confirm-form";
 import { GENERAL_CODE } from "../general";
 import { assignLearners, unassignLearner } from "../teacher-actions";
 
@@ -110,6 +112,24 @@ export async function LearnerTeachers({ readOnly }: { readOnly: boolean }) {
             </div>
           )}
         </ActionForm>
+        {!readOnly && !!learners?.length && (
+          <ul className="flex flex-col gap-2" data-remove-learners>
+            {(learners ?? []).map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>{l.full_name}</span>
+                <ConfirmForm
+                  action={removeLearner}
+                  question={t("askLearner", { name: l.full_name })}
+                >
+                  <input type="hidden" name="user_id" value={l.id} />
+                  <Button type="submit" size="sm" variant="outline" data-remove-learner={l.email}>
+                    {t("removeLearner")}
+                  </Button>
+                </ConfirmForm>
+              </li>
+            ))}
+          </ul>
+        )}
         {!readOnly &&
           (learners ?? []).flatMap((l) =>
             teachersOf(l.id).map((x) => (

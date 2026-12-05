@@ -2628,6 +2628,12 @@ isOneToOne: false
 "refresh_insights":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"remove_class":
+{ Args: { "p_class": string }; Returns: (string)[]
+                           },
+"remove_from_class":
+{ Args: { "p_class": string,"p_student": string }; Returns: undefined
+                           },
 "report_recipients":
 { Args: { "p_period": string,"p_school": string }; Returns: {
               "email": string,"full_name": string,"locale": string,"priority": number,"user_id": string

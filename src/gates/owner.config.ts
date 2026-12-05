@@ -28,6 +28,12 @@ export const ownerGate = defineGate({
       permission: "users:invite",
       group: "people",
     },
+    {
+      key: "nav.owner.roster",
+      href: "/owner/roster",
+      permission: "classes:remove",
+      group: "people",
+    },
     { key: "nav.owner.roles", href: "/owner/roles", permission: "roles:view", group: "people" },
     {
       key: "nav.owner.messages",

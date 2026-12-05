@@ -32,6 +32,7 @@ export const teacherGate = defineGate({
     { key: "nav.teacher.calendar", main: true, href: "/teacher/calendar" },
     { key: "nav.teacher.messages", main: true, href: "/teacher/messages" },
     { key: "nav.teacher.groups", href: "/teacher/groups", permission: "students:edit" },
+    { key: "nav.teacher.roster", href: "/teacher/roster", permission: "classes:remove" },
     { key: "nav.teacher.rewards", href: "/teacher/rewards", permission: "rewards:grant" },
     { key: "nav.teacher.reports", href: "/teacher/reports", permission: "reports:view" },
     {

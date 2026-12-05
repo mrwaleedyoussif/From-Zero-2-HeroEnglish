@@ -52,18 +52,24 @@ export async function UnitNav({
         <FinishUnit
           unitId={finish}
           nextHref={`/student/units/${strand}/${next.id}`}
-          label={t("finishAndNext")}
+          label={t(lesson ? "finishAndNextLesson" : "finishAndNext")}
           failed={t("notSaved")}
         />
       )}
       {next?.locked && !finish && (
-        <p
-          data-next-locked
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground"
-        >
-          <Lock aria-hidden className="size-4" />
-          {t(lesson ? "finishToOpen" : "finishUnitToOpen")}
-        </p>
+        <div data-next-locked className="flex flex-col items-end gap-1.5">
+          <span
+            aria-disabled
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-dashed border-border bg-muted px-6 text-base font-bold text-muted-foreground"
+          >
+            <Lock aria-hidden className="size-4" />
+            {t(lesson ? "nextLesson" : "nextUnit")}
+            <span className="text-sm font-normal">{name}</span>
+          </span>
+          <p className="text-sm text-muted-foreground">
+            {t(lesson ? "finishToOpen" : "finishUnitToOpen")}
+          </p>
+        </div>
       )}
     </nav>
   );

@@ -2026,6 +2026,7 @@
     "nextUnit": "الوحدة التالية",
     "finishUnitToOpen": "أكمل هذه الوحدة لفتح الوحدة التالية.",
     "finishAndNext": "أنهيت: الوحدة التالية",
+    "finishAndNextLesson": "أنهيت: الدرس التالي",
     "listIntroLessons": "أنهيت {done} من {total} درسًا. افتح الوحدة لترى دروسها.",
     "lessonN": "الدرس {n}",
     "unitTest": "اختبار الوحدة",

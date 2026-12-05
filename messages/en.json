@@ -2026,6 +2026,7 @@
     "nextUnit": "Next unit",
     "finishUnitToOpen": "Finish this unit to open the next one.",
     "finishAndNext": "I have finished: next unit",
+    "finishAndNextLesson": "I have finished: next lesson",
     "listIntroLessons": "{done} of {total} lessons finished. Open a unit to see its lessons.",
     "lessonN": "Lesson {n}",
     "unitTest": "Unit test",

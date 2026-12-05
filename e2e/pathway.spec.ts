@@ -107,6 +107,13 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
     await expect(page.locator("[data-question='GV-L01-U1-LS2-A1-01']")).toContainText(
       "I ___ ready.",
     );
+    // Above the lesson: department, level, unit and lesson.
+    await expect(page.locator("[data-unit-trail] li")).toHaveText([
+      "Language Usage",
+      "Level A1",
+      "Unit 1 · Hello, Friends!",
+      "Lesson 2",
+    ]);
     // The lesson ends with the way on to the next one.
     await expect(page.locator("[data-next-unit='GV-L01-U1-TEST']")).toContainText("Next lesson");
     await expect(page.locator("[data-next-part]")).toHaveCount(0);

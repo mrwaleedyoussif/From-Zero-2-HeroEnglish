@@ -10,8 +10,8 @@ const ANSWERS =
 
 /**
  * A reading text and its questions. On wide screens they stand side by side and the text
- * stays in place while the questions scroll; on narrow ones a "Show the text" button brings
- * the text back over the questions once it has scrolled away.
+ * stays in place while the questions scroll; on narrow ones the text stays fixed under
+ * the questions once it has scrolled away.
  */
 export async function UnitReading({
   unit,
@@ -49,6 +49,7 @@ export async function UnitReading({
       )}
       <PassageDock
         className={side ? "lg:hidden" : ""}
+        beside={!side}
         area={ANSWERS}
         texts={[
           { anchor: "[data-part='passage']", title: passage.title, paragraphs: passage.paragraphs },

@@ -33,7 +33,9 @@ export async function freeSlots(
     .from("course_units")
     .select("id, strand, level, unit")
     .in("strand", [...new Set(rows.map((r) => r.strand))])
-    .in("unit", [...new Set(rows.map((r) => r.unit))]);
+    .in("unit", [...new Set(rows.map((r) => r.unit))])
+    // An archived unit holds no place: only one active unit sits at each place.
+    .eq("status", "active");
   const holders = (data ?? []).filter((d) => {
     const mine = incoming.get(slot(d));
     return mine && mine.id !== d.id && !ids.has(d.id);

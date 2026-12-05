@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Hue } from "@/features/departments/catalog";
+import { PARTS } from "../lessons";
 import "./units.css";
 
 /** One part of a unit: a coloured panel with an icon and a heading. */
@@ -21,7 +22,9 @@ export function UnitPanel({
     <section
       data-hue={hue}
       data-part={part}
-      className="unit-panel flex flex-col gap-4 rounded-2xl p-5"
+      // The list of a unit's parts links straight to each one.
+      id={(PARTS as readonly string[]).includes(part) ? `part-${part}` : undefined}
+      className="unit-panel flex scroll-mt-24 flex-col gap-4 rounded-2xl p-5"
     >
       <h2 className="flex items-center gap-2.5 text-lg font-bold">
         <span aria-hidden className="icon-tile size-9 rounded-xl">

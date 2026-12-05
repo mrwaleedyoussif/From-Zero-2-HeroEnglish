@@ -37,11 +37,13 @@ export function UnitsImport() {
       if (!listed.ok || !listed.data) return setError(te(listed.ok ? "failed" : listed.error));
       const files = listed.data;
       const total: UnitsImportResult = { imported: 0, unchanged: 0, issues: [] };
-      const step = files.some((f) => f.path.endsWith(".docx"))
-        ? STEP_DOCX
-        : files.some((f) => /MAP_(Reading|Language)_G\d\.json$/i.test(f.path))
-          ? STEP_MAP
-          : STEP;
+      const step = files.some((f) => f.guide)
+        ? STEP_MAP
+        : files.some((f) => f.path.endsWith(".docx"))
+          ? STEP_DOCX
+          : files.some((f) => /MAP_(Reading|Language)_G\d\.json$/i.test(f.path))
+            ? STEP_MAP
+            : STEP;
       for (let i = 0; i < files.length; i += step) {
         setProgress({ done: i, total: files.length });
         const r = await importUnitBatch(files.slice(i, i + step));

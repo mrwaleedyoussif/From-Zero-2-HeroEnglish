@@ -106,6 +106,16 @@ test("owner imports unit files from Drive; a unit teaches with hints and keeps t
 
     await page.goto("/en/student/units/RW");
     await expect(page.locator("[data-level='A1+']")).toBeVisible();
+    // A unit that is one piece lists its parts under it; each opens the unit at that part.
+    const parts = page.locator("[data-unit-group='RW-A1P-U01'] [data-unit-part]");
+    await expect(parts).toHaveText([
+      "1Words to know",
+      "2Before you start",
+      "3Reading",
+      "4Check your understanding",
+      "5Writing task",
+    ]);
+    await expect(parts.nth(2)).toHaveAttribute("href", /RW-A1P-U01#part-passage$/);
     await page.locator("[data-unit='RW-A1P-U01']").click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("A new phone");
     // The word plays its recording; the paragraph has none and uses the device voice.

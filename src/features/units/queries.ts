@@ -7,6 +7,7 @@ import type { Actor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { WritingFeedback } from "./writing-feedback";
 import { isVisible } from "@/lib/visibility/server";
+import { type LessonOf, lessonOf, type Part, PART_COLUMNS, partsOf, type UnitRow } from "./lessons";
 import { courseLevel, openUnits } from "./order";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
 
@@ -25,6 +26,10 @@ export interface UnitCard {
   recommended: boolean;
   /** Picked out for this learner (their own list of content): open whatever the order. */
   chosen: boolean;
+  /** The unit this lesson belongs to (Pathway, Phonics, STEP), or null for a whole unit. */
+  lessonOf: LessonOf | null;
+  /** A whole unit's parts (words, listening, speaking …), shown as its lessons. */
+  parts: Part[];
 }
 
 /** A strand's units in course order, with the learner's progress on each. */
@@ -34,7 +39,9 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
     await Promise.all([
       admin
         .from("course_units")
-        .select("id, level, unit, title, title_ar")
+        .select(
+          `id, level, unit, title, title_ar, part_of:content->part_of, phonics:content->phonics, step:content->step, topic:content->>topic, ${PART_COLUMNS}`,
+        )
         .eq("strand", strand)
         .eq("status", "active")
         .limit(1000),
@@ -64,9 +71,11 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
   const dept = departmentOfStrand(allDepartments(), strand)?.key ?? "";
   const mine = new Map((progress ?? []).map((p) => [p.unit_id, p]));
   const order = (l: string) => LEVELS.indexOf(l as Level);
-  const cards = (units ?? [])
+  const cards = ((units ?? []) as unknown as UnitRow[])
     .filter((u) => showsUnit(limit, dept, u))
     .map((u) => ({
+      lessonOf: lessonOf(u),
+      parts: partsOf(u),
       id: u.id,
       level: u.level as Level,
       unit: u.unit,

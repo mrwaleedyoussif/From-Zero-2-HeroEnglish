@@ -7,6 +7,7 @@ import { watchDrive } from "./drive-watch";
 import { notifyDueSoon } from "./due-soon";
 import { notifyWorkDue } from "./work-due";
 import { planDue } from "./enqueue";
+import { purgeFreeSittings } from "./free-purge";
 import { handleEmail } from "./email";
 import { Deferred, handlePdf, handleReport } from "./handlers";
 import { nextDay } from "./plan";
@@ -63,6 +64,7 @@ export async function runTick(source: string, now = new Date()): Promise<TickRes
           await notifyDueSoon(admin, now); // the other once-a-day duty
           // Assigned units and departments; never lets a missing migration stop the tick.
           await notifyWorkDue(admin, now).catch((e: unknown) => console.error(e));
+          await purgeFreeSittings(admin, now).catch((e: unknown) => console.error(e));
           await watchDrive(admin); // and a look at the Drive connection
         }
         await admin

@@ -1,0 +1,77 @@
+import { z } from "zod";
+import { LENGTH_STEP, LEVELS, MAX_LENGTH, MIN_LENGTH, SKILLS } from "./levels";
+
+const oid = z.string().regex(/^o[1-4]$/);
+
+/** One question of the bank, as kept in content/placement/<LEVEL>.json. */
+export const bankItemSchema = z.object({
+  id: z.string().regex(/^[A-C][12]P?-[A-Z]{2}-\d{4}$/),
+  skill: z.enum(SKILLS),
+  subskill: z.string().min(1),
+  can_do: z.string().min(1),
+  type: z.string().min(1),
+  band: z.enum(["entry", "core", "stretch"]),
+  p: z.number().gt(0).lt(1),
+  pool: z.enum(["practice", "placement", "level_test"]),
+  topic: z.string(),
+  stem: z.string().min(1),
+  options: z.array(z.object({ oid, text: z.string().min(1) })).length(4),
+  answer: oid,
+  why: z.string(),
+  why_ar: z.string(),
+  set: z.string().optional(),
+  audio: z.string().optional(),
+  notes: z.record(oid, z.string()).optional(),
+});
+export type BankItem = z.infer<typeof bankItemSchema>;
+/** What is stored in `placement_bank_items.content` (the rest has its own columns). */
+export type ItemContent = Pick<
+  BankItem,
+  "can_do" | "type" | "stem" | "options" | "answer" | "why" | "why_ar" | "notes" | "audio"
+>;
+
+/** A reading passage or a listening script shared by several questions. */
+export const bankSetSchema = z.object({
+  id: z.string().regex(/^[A-C][12]P?-(RT|AS)-\d{2}$/),
+  level: z.enum(LEVELS),
+  kind: z.enum(["passage", "script"]),
+  title: z.string().optional(),
+  genre: z.string(),
+  topic: z.string(),
+  text: z.string().min(1),
+  plays: z.number().int().min(1).max(3).optional(),
+  wpm: z.number().optional(),
+  speakers: z.array(z.object({ tag: z.string(), name: z.string(), voice: z.string() })).optional(),
+});
+export type BankSet = z.infer<typeof bankSetSchema>;
+export type SetContent = Omit<BankSet, "id" | "level" | "kind">;
+
+export const bankFileSchema = z.object({
+  level: z.enum(LEVELS),
+  items: z.array(z.unknown()),
+  sets: z.array(z.unknown()),
+});
+
+/** What the taker chooses before starting. */
+export const startSchema = z.object({
+  length: z
+    .number()
+    .int()
+    .min(MIN_LENGTH)
+    .max(MAX_LENGTH)
+    .refine((n) => n % LENGTH_STEP === 0),
+  listening: z.boolean(),
+});
+
+/** A question as the browser gets it: no key, options already in their order. */
+export interface PublicQuestion {
+  n: number;
+  total: number;
+  skill: (typeof SKILLS)[number];
+  stem: string;
+  options: { oid: string; text: string }[];
+  /** Second question on the same text: the text stays, only the question changes. */
+  part: 0 | 1 | 2;
+  passage?: { title?: string; text: string };
+  audio?: { key: string; lines: { who: number; text: string }[]; plays: number; level: string };
+}

@@ -1,0 +1,102 @@
+/* The free placement test: one colour per skill, used on its chip, its ring and its text. */
+.fp [data-skill="GR"] {
+  --skill: #b79cff;
+}
+.fp [data-skill="VO"] {
+  --skill: #5cc8ff;
+}
+.fp [data-skill="RD"] {
+  --skill: #4ade9c;
+}
+.fp [data-skill="LS"] {
+  --skill: #fcd34d;
+}
+.fp [data-skill="WR"] {
+  --skill: #ff8fa3;
+}
+.fp [data-skill="SP"] {
+  --skill: #ffa45c;
+}
+.fp-chip {
+  border: 2px solid var(--skill);
+  color: var(--skill);
+}
+.fp-option {
+  border: 2px solid rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.05);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.fp-option:hover {
+  border-color: rgb(255 255 255 / 0.5);
+}
+.fp-option[data-on="true"] {
+  border-color: var(--z-gold);
+  background: rgb(226 189 114 / 0.16);
+  transform: translateY(-1px);
+}
+.fp-bar {
+  background: rgb(255 255 255 / 0.14);
+}
+.fp-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5cc8ff, #b79cff, #ff8fa3, #fcd34d);
+  transition: width 0.4s ease;
+}
+.fp-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+.fp-ring .track {
+  stroke: rgb(255 255 255 / 0.14);
+}
+.fp-ring .fill {
+  stroke: var(--skill, var(--z-gold));
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.fp-ring[data-main="level"] .fill {
+  stroke: url(#fp-rainbow);
+}
+.fp-pop {
+  animation: fp-pop 0.6s var(--z-spring) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes fp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.fp-speaking {
+  animation: fp-pulse 1s ease-in-out infinite;
+}
+@keyframes fp-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-pop,
+  .fp-speaking {
+    animation: none;
+  }
+  .fp-option,
+  .fp-bar > i,
+  .fp-ring .fill {
+    transition: none;
+  }
+}
+@media print {
+  .fp-noprint {
+    display: none !important;
+  }
+}

@@ -1,0 +1,93 @@
+import { execFileSync } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { signInByEmail } from "./helpers";
+
+// Needs the seeded local Supabase. The Owner loads the placement bank that comes with the app;
+// then a visitor with no account takes the shortest test (60 questions).
+const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
+const sitting = "(select * from free_placement_attempts order by created_at desc limit 1) s";
+
+test("anyone takes the free placement test: live questions, every level and skill, a result in circles", async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const since = sql("select now()");
+  try {
+    const owner = await (await browser.newContext()).newPage();
+    await signInByEmail(owner, "owner@demo.linguapath.test");
+    await owner.goto("/en/owner/content");
+    await owner.locator("[data-bank-run]").click();
+    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4024", {
+      timeout: 120_000,
+    });
+    expect(sql("select count(*) from placement_bank_items")).toBe("3700");
+
+    // No account: from the home page to the test.
+    const page = await (await browser.newContext()).newPage();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en");
+    await page.locator("[data-free-link]").click();
+    await expect(page).toHaveURL(/\/en\/placement$/);
+    await expect(page.locator("[data-free-chosen]")).toHaveAttribute("data-free-chosen", "60");
+    await page.locator("[data-free-start]").click();
+    await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });
+
+    // Right answers for the first 36 questions, then "I don't know": the key is read from the
+    // database, because the page never holds it.
+    for (let n = 1; n <= 60; n++) {
+      const q = page.locator(`[data-free-question='${n}']`);
+      await expect(q).toBeVisible({ timeout: 20_000 });
+      if (n === 1) expect(await page.content()).not.toContain('"answer"');
+      if (n === 5) {
+        // Leaving and coming back lands on the same question.
+        await page.goto("/en/placement");
+        await expect(page.locator("[data-free-resume]")).toContainText("question 5 of 60");
+        await page.locator("[data-free-continue]").click();
+        await expect(q).toBeVisible({ timeout: 20_000 });
+      }
+      const key = sql(`select queue->0->>'answer' from ${sitting}`);
+      await q.locator(`[data-free-option='${n <= 36 ? key : "skip"}']`).click();
+      await q.locator("[data-free-next]").click();
+    }
+
+    await expect(page).toHaveURL(/\/en\/placement\/result\//, { timeout: 30_000 });
+    await expect(page.locator("[data-free-result]")).toBeVisible();
+    await expect(page.locator("[data-free-ring='level']")).toBeVisible();
+    await expect(page.locator("[data-free-ring='overall']")).toBeVisible();
+    for (const skill of ["GR", "VO", "RD", "LS", "WR", "SP"])
+      await expect(page.locator(`[data-free-ring='${skill}']`)).toBeVisible();
+    await expect(page.locator("[data-free-right]")).toContainText("36 of 60 right");
+    await expect(page.locator("[data-free-feedback]")).toContainText("Your level is");
+    await page.locator("[data-free-review] summary").click();
+    await expect(page.locator("[data-free-review] li[data-right]")).toHaveCount(60);
+    await expect(page.locator("[data-free-review] li[data-right='true']")).toHaveCount(36);
+
+    // What was asked: 60 different questions, from all ten levels and all six skills, with
+    // the right answer in no place three times running.
+    const asked = JSON.parse(sql(`select items from ${sitting}`)) as {
+      id: string;
+      level: number;
+      skill: string;
+      place: number;
+    }[];
+    expect(new Set(asked.map((a) => a.id)).size).toBe(60);
+    expect(new Set(asked.map((a) => a.level)).size).toBe(10);
+    expect(new Set(asked.map((a) => a.skill)).size).toBe(6);
+    asked.forEach((a, i) => {
+      if (i >= 2) expect(asked[i - 1]?.place === a.place && asked[i - 2]?.place === a.place).toBe(false);
+    });
+    // After the tour of every level (20 questions), the level follows the answers: up while
+    // they are right, down once they are not.
+    const mean = (list: typeof asked) => list.reduce((s, a) => s + a.level, 0) / list.length;
+    expect(mean(asked.slice(24, 36))).toBeGreaterThan(mean(asked.slice(48)) + 1);
+
+    // The result page also reads in Arabic, right to left.
+    await page.goto(page.url().replace("/en/", "/ar/"));
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("[data-free-result]")).toContainText("نتيجتك");
+  } finally {
+    sql(`delete from free_placement_attempts where created_at >= '${since}'`);
+    sql("delete from rate_limits where key like 'free:%'");
+  }
+});

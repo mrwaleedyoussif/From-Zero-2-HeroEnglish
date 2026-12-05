@@ -16,6 +16,7 @@ import type { SchoolChoice } from "../school-choices";
 import { schoolLogo } from "../school-logos";
 import { remember } from "../storage";
 import { DepartmentsLink } from "./departments-link";
+import { FreeTestLink } from "./free-test-link";
 import { OptionCard, TONES } from "./option-card";
 import { DOOR, ResumeLink, SCHOOL } from "./resume-link";
 import { SchoolStrip } from "./school-strip";
@@ -175,6 +176,7 @@ export function Journey({
         )}
       </div>
 
+      {step === "who" && <FreeTestLink texts={texts} />}
       {audience && <DepartmentsLink texts={texts} audience={audience} />}
       {step !== "who" && (
         <button

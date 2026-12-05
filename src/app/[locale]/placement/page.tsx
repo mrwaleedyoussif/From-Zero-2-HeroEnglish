@@ -1,0 +1,74 @@
+import { Compass } from "lucide-react";
+import { hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { currentSitting } from "@/features/free-placement/attempts";
+import { FreeShell } from "@/features/free-placement/components/free-shell";
+import { StartForm } from "@/features/free-placement/components/start-form";
+import { bankPool, freeSettings } from "@/features/free-placement/pool";
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+
+export const dynamic = "force-dynamic";
+
+/** Public: the free placement test's front page. Anyone may take it; no account is needed. */
+export default async function FreePlacementPage({ params }: PageProps<"/[locale]/placement">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const t = await getTranslations("FreeTest");
+  const settings = await freeSettings();
+  const ready = settings.open && (await bankPool(settings.levelTests).catch(() => [])).length > 0;
+  const sitting = ready ? await currentSitting() : null;
+  const underWay =
+    sitting && !sitting.finishedAt
+      ? { n: sitting.items.length + 1, total: sitting.length }
+      : undefined;
+
+  return (
+    <FreeShell>
+      <section
+        className="z2h-auth z2h-rise rounded-3xl p-5 sm:p-6"
+        data-tone="violet"
+        data-free-home
+      >
+        <div className="mb-4 flex items-center gap-4">
+          <span
+            aria-hidden
+            className="z2h-auth-icon flex size-14 shrink-0 items-center justify-center rounded-2xl"
+          >
+            <Compass className="size-7" />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold">{t("title")}</h1>
+            <p className="text-[var(--z-soft)]">{t("lead")}</p>
+          </div>
+        </div>
+        {!ready ? (
+          <p className="font-semibold" data-free-closed>
+            {t("closed")}
+          </p>
+        ) : (
+          <>
+            <ul className="mb-5 flex list-disc flex-col gap-1.5 ps-5 text-[var(--z-soft)]">
+              {(["p1", "p2", "p3", "p4"] as const).map((k) => (
+                <li key={k}>{t(`points.${k}`)}</li>
+              ))}
+            </ul>
+            <StartForm underWay={underWay} />
+            {sitting?.finishedAt && (
+              <p className="mt-4 text-sm">
+                <Link
+                  href={`/placement/result/${sitting.id}`}
+                  className="underline underline-offset-4"
+                >
+                  {t("lastResult")}
+                </Link>
+              </p>
+            )}
+          </>
+        )}
+      </section>
+    </FreeShell>
+  );
+}

@@ -8,6 +8,7 @@ const LINKS = [
   ["studentLogin", "/student-login", "sideStudent"],
   ["staffLogin", "/login", "sideStaff"],
   ["departments", "/departments/general", "sideDepartments"],
+  ["placement", "/placement", "sidePlacement"],
 ] as const;
 
 /**

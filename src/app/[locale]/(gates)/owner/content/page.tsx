@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AudioCheckButton } from "@/features/units/components/audio-check";
+import { BankCard } from "@/features/free-placement/components/bank-card";
 import { MapLoad } from "@/features/map/components/map-load";
 import { UnitsImport } from "@/features/units/components/units-import";
 import { AiCheck } from "@/features/units/components/ai-check";
@@ -81,6 +82,7 @@ export default async function ContentPage({ params }: PageProps<"/[locale]/owner
           </p>
           {ready && !actor.viewAs && <UnitsImport />}
           {!actor.viewAs && <MapLoad />}
+          {!actor.viewAs && <BankCard />}
           {!actor.viewAs && <AudioCheckButton />}
           {!actor.viewAs && <AiCheck />}
           {ready && !actor.viewAs && aiPictures() && <WordPictures />}

@@ -26,6 +26,7 @@ export const HOME_KEYS = [
   "designedBy",
   "designer",
   "seeDepartments",
+  "freeTest",
   "skip",
   "tapSound",
 ] as const;

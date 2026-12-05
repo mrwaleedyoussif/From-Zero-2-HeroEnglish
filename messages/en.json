@@ -31,7 +31,8 @@
     "chooseRole": "Who are you?",
     "seeDepartments": "See the departments",
     "skip": "Skip",
-    "tapSound": "Tap for sound"
+    "tapSound": "Tap for sound",
+    "freeTest": "Free placement test"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -66,7 +67,8 @@
     "installHelpMac": "On a Mac in Safari: open the File menu, then “Add to Dock”. In Chrome or Edge: use the install icon in the address bar.",
     "installHelpOther": "In your browser's menu, choose “Install app” or “Add to Home screen”.",
     "installed": "The app is installed on this device.",
-    "password": "Password"
+    "password": "Password",
+    "sidePlacement": "Placement test"
   },
   "Auth": {
     "staffTitle": "Staff sign in",
@@ -173,7 +175,10 @@
     "ttsFailed": "The recording service did not answer. Wait a minute and try again.",
     "needDate": "Assigned work needs a date: choose the day it should be done by.",
     "contentNothing": "Tick at least one department, level or unit, or choose \"Everything\".",
-    "workNobody": "Choose who gets this work: tick a class, a group or at least one student."
+    "workNobody": "Choose who gets this work: tick a class, a group or at least one student.",
+    "freeClosed": "The free placement test is not open right now.",
+    "freeGone": "This test is no longer open on this device. Please start a new one.",
+    "rateLimited": "Too many tests were started from here. Please wait a while and try again."
   },
   "Done": {
     "saved": "Saved",
@@ -2380,5 +2385,122 @@
     "people": "People",
     "units": "Units",
     "nothing": "Nothing found for “{query}”. Try another word."
+  },
+  "FreeTest": {
+    "title": "Free placement test",
+    "lead": "Find your English level, from A1 to C2. No account needed.",
+    "points": {
+      "p1": "One question at a time. You cannot go back.",
+      "p2": "Questions come from every level and every skill: grammar, vocabulary, reading, listening, writing and speaking.",
+      "p3": "The test follows you: after right answers the questions get harder, after wrong answers easier.",
+      "p4": "Not sure? Choose \"I don't know\". Guessing makes your result less true."
+    },
+    "howMany": "How many questions do you want?",
+    "lengthValue": "{n} questions · {minutes} minutes",
+    "lengthHint": "More questions give a more exact result. You get one minute for each question. The clock starts with the test and does not stop, even if you leave the page.",
+    "listening": "Include listening (I can hear sound on this device)",
+    "start": "Start the test",
+    "starting": "Starting…",
+    "resume": "You have a test under way: question {n} of {total}.",
+    "continue": "Continue",
+    "startOver": "Leave it and start a new test",
+    "lastResult": "See the result of your last test",
+    "closed": "The free placement test is not open yet. Please come back soon.",
+    "question": "Question {n} of {total}",
+    "progress": "How far you are",
+    "options": "Answers",
+    "skills": {
+      "GR": "Grammar",
+      "VO": "Vocabulary",
+      "RD": "Reading",
+      "LS": "Listening",
+      "WR": "Writing",
+      "SP": "Speaking"
+    },
+    "dontKnow": "I don't know",
+    "next": "Next",
+    "finish": "See my result",
+    "saving": "Saving…",
+    "chooseFirst": "Choose an answer, or \"I don't know\".",
+    "readFirst": "Read the text, then answer.",
+    "sameText": "One more question on the same text.",
+    "listenFirst": "Listen, then answer.",
+    "sameAudio": "One more question on the same recording.",
+    "play": "Play",
+    "playAgain": "Play again",
+    "playing": "Playing…",
+    "playsLeft": "{n, plural, one {You can play it # more time.} other {You can play it # more times.}}",
+    "noPlays": "No plays left.",
+    "deviceVoice": "Read by your device's own voice.",
+    "noVoice": "This device has no voice to read it aloud.",
+    "noSound": "I can't hear it: carry on without listening questions",
+    "result": {
+      "title": "Your result",
+      "level": "Your level",
+      "overall": "Overall",
+      "outOf100": "out of 100",
+      "right": "{right} of {asked} right",
+      "scaleTitle": "Where you stand, from A1 to C2",
+      "skillsTitle": "Your skills",
+      "notTested": "Listening was not tested, because the test was taken without sound.",
+      "print": "Print or save",
+      "again": "Take the test again",
+      "home": "Home page",
+      "keep": "Keep this page's link to open your result again later.",
+      "timeUp": "Time ran out: you answered {asked} of {total} questions. Your result uses the answers you gave."
+    },
+    "about": {
+      "A1": "You know a few everyday words and phrases. You can say who you are and understand very simple sentences when people speak slowly.",
+      "A1P": "You can use simple sentences about yourself, your family and your day, and understand short, clear texts on things you know.",
+      "A2": "You can talk about everyday things such as school, shopping and free time, and understand the main point of short, simple messages.",
+      "A2P": "You can tell simple stories about the past and your plans, and manage most everyday situations with some help.",
+      "B1": "You can deal with most everyday situations, describe experiences and give simple reasons for your opinions.",
+      "B1P": "You can follow the main ideas of longer talks and texts on familiar topics, and explain your views with some detail.",
+      "B2": "You can understand the main ideas of more difficult texts, speak with some ease, and argue for and against an idea.",
+      "B2P": "You can follow detailed arguments, speak and write clearly on many subjects, and choose language that fits the situation.",
+      "C1": "You understand long, demanding texts and their hidden meaning, and express yourself fluently and precisely for study and work.",
+      "C2": "You understand almost everything you read or hear with ease, and express fine shades of meaning naturally and exactly."
+    },
+    "feedback": {
+      "title": "Feedback",
+      "youAre": "Your level is {level}.",
+      "strong": "Your strongest skills",
+      "weak": "Skills to work on most",
+      "balanced": "Your skills are close to each other.",
+      "practise": "Practise these next",
+      "can": "You can already do these",
+      "next": "Next step: start with {level} lessons and aim for {next}.",
+      "top": "You are at the top of the scale. Keep your English alive with wide reading and real conversation.",
+      "note": "This is a practice placement, not an official certificate. Writing and speaking are checked here with multiple-choice questions; a teacher can check your real writing and speaking."
+    },
+    "tips": {
+      "GR": "Take one grammar point at a time. Read two examples, then write three sentences of your own with it.",
+      "VO": "Learn words in small groups by topic, with a full sentence for each, and meet them again after one day and after one week.",
+      "RD": "Read something short in English every day. Read once for the main idea, then again for the details.",
+      "LS": "Listen to short recordings every day. Listen once without the text, then again while you read it.",
+      "WR": "Write a few sentences every day. Check the word order and the linking words, then write them again better.",
+      "SP": "Learn ready phrases for everyday situations and say them aloud. Repeat after a recording to copy its rhythm."
+    },
+    "review": {
+      "title": "Check my answers ({n})",
+      "yours": "Your answer:",
+      "correct": "Right answer:",
+      "right": "Right",
+      "wrong": "Wrong"
+    },
+    "owner": {
+      "title": "Placement question bank (free placement test)",
+      "help": "Your bank of 3,700 multiple-choice questions, A1 to C2, six skills. Anyone can take the free placement test without an account; the app picks the questions live, one at a time.",
+      "count": "{count} questions in the app",
+      "load": "Load the placement bank",
+      "loading": "Loading…",
+      "loaded": "{saved} saved, {same} already there.",
+      "isOpen": "The free placement test is open to everyone",
+      "levelTests": "Also use the questions of the printed level tests (forms A and B). Leave this off to keep those tests unseen.",
+      "open": "Open the free placement test"
+    },
+    "timeLeft": "Time left",
+    "hurry": "Hurry up",
+    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}"
   }
 }

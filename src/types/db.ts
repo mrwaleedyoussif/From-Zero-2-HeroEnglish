@@ -621,6 +621,40 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"free_placement_attempts": {
+                  Row: {
+                    "avoid": NonNullable<Json>,"created_at": string,"device": string,"finished_at": string | null,"id": string,"items": NonNullable<Json>,"length": number,"level": string | null,"listening": boolean,"queue": NonNullable<Json>,"result": Json | null,"score": number | null,"secret": string,"seed": number,"step": number,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avoid"?: NonNullable<Json>,"created_at"?: string,"device": string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length": number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret": string,"seed": number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "avoid"?: NonNullable<Json>,"created_at"?: string,"device"?: string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length"?: number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret"?: string,"seed"?: number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "free_placement_attempts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"free_placement_settings": {
+                  Row: {
+                    "id": boolean,"level_tests": boolean,"open": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"grades": {
                   Row: {
                     "code": string,"created_at": string,"id": string,"name_ar": string,"name_en": string,"school_id": string,"sort_order": number,"status": string,"updated_at": string
@@ -1239,6 +1273,34 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"description_ar"?: string,"description_en"?: string,"id"?: string,"key"?: string,"module"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"placement_bank_items": {
+                  Row: {
+                    "content": NonNullable<Json>,"created_at": string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio": boolean,"pool": string,"set_id": string | null,"skill": string,"status": string,"subskill": string,"topic": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"created_at"?: string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio"?: boolean,"pool": string,"set_id"?: string | null,"skill": string,"status"?: string,"subskill": string,"topic"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"created_at"?: string,"est_p"?: number,"hash"?: string,"id"?: string,"level"?: string,"needs_audio"?: boolean,"pool"?: string,"set_id"?: string | null,"skill"?: string,"status"?: string,"subskill"?: string,"topic"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"placement_bank_sets": {
+                  Row: {
+                    "content": NonNullable<Json>,"created_at": string,"hash": string,"id": string,"kind": string,"level": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"created_at"?: string,"hash": string,"id": string,"kind": string,"level": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"created_at"?: string,"hash"?: string,"id"?: string,"kind"?: string,"level"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

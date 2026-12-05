@@ -179,7 +179,8 @@
     "workNobody": "Choose who gets this work: tick a class, a group or at least one student.",
     "freeClosed": "The free placement test is not open right now.",
     "freeGone": "This test is no longer open on this device. Please start a new one.",
-    "rateLimited": "Too many tests were started from here. Please wait a while and try again."
+    "rateLimited": "Too many tests were started from here. Please wait a while and try again.",
+    "freeSignUp": "Sign up first: the placement test is free for everyone with an account."
   },
   "Done": {
     "saved": "Saved",
@@ -2422,7 +2423,7 @@
   },
   "FreeTest": {
     "title": "Free placement test",
-    "lead": "Find your English level, from A1 to C2. No account needed.",
+    "lead": "Find your English level, from A1 to C2. Free for everyone who signs up.",
     "points": {
       "p1": "One question at a time. You cannot go back.",
       "p2": "Questions come from every level and every skill: grammar, vocabulary, reading, listening, writing and speaking.",
@@ -2524,7 +2525,7 @@
     },
     "owner": {
       "title": "Placement question bank (free placement test)",
-      "help": "Your bank of 3,700 multiple-choice questions, A1 to C2, six skills. Anyone can take the free placement test without an account; the app picks the questions live, one at a time.",
+      "help": "Your bank of 3,700 multiple-choice questions, A1 to C2, six skills. Everyone who signs up can take the placement test free; the app picks the questions live, one at a time.",
       "count": "{count} questions in the app",
       "load": "Load the placement bank",
       "loading": "Loading…",
@@ -2537,7 +2538,10 @@
     "hurry": "Hurry up",
     "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}",
     "skip": "Skip for now: go to my courses",
-    "toCourses": "Go to my courses"
+    "toCourses": "Go to my courses",
+    "signUpFirst": "The test is free. Sign up first, then take it.",
+    "signUp": "Sign up free",
+    "signIn": "I already have an account: sign in"
   },
   "Roster": {
     "title": "Classes and students",

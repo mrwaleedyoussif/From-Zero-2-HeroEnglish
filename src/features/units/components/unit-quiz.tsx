@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Rich } from "@/components/rich";
 import type { Answered } from "../queries";
+import { quizTextId } from "../recordings";
 import { triesAllowed, type Unit } from "../schema";
+import { PassageBody } from "./passage-body";
 import { PassageDock } from "./passage-dock";
 import { PlayScript } from "./play-script";
 import { UnitQuestions } from "./unit-sections";
@@ -29,6 +31,8 @@ export async function UnitQuiz({
     const a = answers[q.id];
     return a && (a.correct !== false || a.tries >= triesAllowed(q));
   });
+  // STEP and MAP practise the exam, where a text is only read; a lesson's text can be heard too.
+  const plain = !!(unit.step || unit.map);
   const before: Record<string, ReactNode> = {};
   let part: string | undefined;
   for (const g of unit.quiz) {
@@ -53,15 +57,18 @@ export async function UnitQuiz({
           {(unit.map ? g.text?.title : g.title) && (
             <h3 className="font-bold">{unit.map ? g.text?.title : g.title}</h3>
           )}
-          {g.text && (
-            <div dir="ltr" className="unit-passage flex flex-col gap-2 text-start text-lg">
-              {g.text.paragraphs.map((p, i) => (
-                <p key={i} className="whitespace-pre-line">
-                  <Rich text={p} />
-                </p>
-              ))}
-            </div>
-          )}
+          {g.text &&
+            (plain ? (
+              <div dir="ltr" className="unit-passage flex flex-col gap-2 text-start text-lg">
+                {g.text.paragraphs.map((p, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    <Rich text={p} />
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <PassageBody text={{ ...g.text, id: quizTextId(unit.id, g.text.id) }} audio={audio} />
+            ))}
           {g.track && (
             <PlayScript
               src={audio[g.track]}

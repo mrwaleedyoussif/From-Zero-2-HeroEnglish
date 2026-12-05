@@ -22,7 +22,7 @@ export default async function UnitsPage({
   searchParams,
 }: PageProps<"/[locale]/student/units/[strand]">) {
   const { locale, strand } = await params;
-  const { recommend, class: classId } = await searchParams;
+  const { recommend, class: classId, at } = await searchParams;
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.units");
   if (!/^[A-Z]{1,8}$/.test(strand) || !(await mayOpenStrand(actor, strand))) notFound();
@@ -38,7 +38,12 @@ export default async function UnitsPage({
   const done = units.filter((u) => u.done).length;
   const lessons = units.some((u) => u.lessonOf);
   // Where to carry on: the first lesson or unit that is open and not finished.
-  const current = (units.find((u) => !u.done && !u.locked) ?? units[0])?.id;
+  // Coming back from a lesson ("where you are"), the list opens at that lesson's unit instead.
+  const current = (
+    units.find((u) => u.id === at) ??
+    units.find((u) => !u.done && !u.locked) ??
+    units[0]
+  )?.id;
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
   const levels = LEVELS.filter((level) => units.some((u) => u.level === level));
   const here = `/student/units/${strand}`;
@@ -81,8 +86,9 @@ export default async function UnitsPage({
         <section
           key={level}
           data-level={level}
+          id={`level-${level.replace("+", "P")}`}
           data-hue={HUES[i % HUES.length]}
-          className="unit-panel flex flex-col gap-4 rounded-2xl p-5"
+          className="unit-panel flex scroll-mt-24 flex-col gap-4 rounded-2xl p-5"
         >
           <h2 className="flex items-center gap-3 text-lg font-bold">
             <span className="unit-chip rounded-full px-3 py-1 text-base font-extrabold">

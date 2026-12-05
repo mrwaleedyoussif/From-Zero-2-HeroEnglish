@@ -114,6 +114,11 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
       "Unit 1 · Hello, Friends!",
       "Lesson 2",
     ]);
+    // Each step of that line leads there: the unit opens the list at this lesson's unit.
+    await page.locator("[data-unit-trail] a", { hasText: "Unit 1" }).click();
+    await expect(page).toHaveURL(/units\/LU\?at=GV-L01-U1-LS2#unit-open$/);
+    await expect(page.locator("details#unit-open")).toContainText("Hello, Friends!");
+    await page.goBack();
     // The lesson ends with the way on to the next one.
     await expect(page.locator("[data-next-unit='GV-L01-U1-TEST']")).toContainText("Next lesson");
     await expect(page.locator("[data-next-part]")).toHaveCount(0);
@@ -122,6 +127,10 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
     await page.goto("/en/student/units/LU/GV-L01-U1-TEST");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Unit 1 Test");
     await expect(page.locator("[data-part='quiz']")).toContainText("Adam is nine years old.");
+    // The story can be heard: the whole text, or paragraph by paragraph.
+    const story = page.locator("[data-part='quiz'] [data-group]").first();
+    await expect(story.getByRole("button", { name: "Listen to the whole text" })).toBeVisible();
+    await expect(story.getByRole("button", { name: "Listen to paragraph 1" })).toBeVisible();
   } finally {
     rmSync(join(DRIVE ?? "", "Pathway-GV"), { recursive: true, force: true });
     sql("delete from course_units where strand = 'LU'");

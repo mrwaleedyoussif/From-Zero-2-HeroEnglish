@@ -60,14 +60,20 @@ export async function recordingsToMake(): Promise<
   return runAction(async () => {
     await allowed();
     const admin = createAdminClient();
-    const { data: units, error } = await admin
-      .from("course_units")
-      .select("id, content")
-      .eq("status", "active")
-      .order("id")
-      .limit(1200);
-    if (error) throw new ActionError("failed");
-    const all = (units ?? []).flatMap((u) =>
+    // Every active unit, read in pages (one request returns 1000 rows at most).
+    const units: { id: string; content: unknown }[] = [];
+    for (let from = 0; from < 20_000; from += 500) {
+      const { data, error } = await admin
+        .from("course_units")
+        .select("id, content")
+        .eq("status", "active")
+        .order("id")
+        .range(from, from + 499);
+      if (error) throw new ActionError("failed");
+      units.push(...(data ?? []));
+      if ((data ?? []).length < 500) break;
+    }
+    const all = units.flatMap((u) =>
       recordingsOf({ ...(u.content as unknown as Spoken), id: u.id }).map((r) => ({
         ...r,
         unit: u.id,

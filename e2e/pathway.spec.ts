@@ -127,6 +127,10 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
     await page.goto("/en/student/units/LU/GV-L01-U1-TEST");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Unit 1 Test");
     await expect(page.locator("[data-part='quiz']")).toContainText("Adam is nine years old.");
+    // The story can be heard: the whole text, or paragraph by paragraph.
+    const story = page.locator("[data-part='quiz'] [data-group]").first();
+    await expect(story.getByRole("button", { name: "Listen to the whole text" })).toBeVisible();
+    await expect(story.getByRole("button", { name: "Listen to paragraph 1" })).toBeVisible();
   } finally {
     rmSync(join(DRIVE ?? "", "Pathway-GV"), { recursive: true, force: true });
     sql("delete from course_units where strand = 'LU'");

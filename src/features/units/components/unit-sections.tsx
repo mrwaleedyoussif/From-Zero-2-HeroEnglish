@@ -4,12 +4,9 @@ import { getTranslations } from "next-intl/server";
 import type { Hue } from "@/features/departments/catalog";
 import type { Answered } from "../queries";
 import type { SetName } from "../marking";
-import { paragraphId } from "../recordings";
 import { publicQuestion, type Question, shownAnswer, triesAllowed, type Unit } from "../schema";
-import { PlayScript } from "./play-script";
-import { ReadAlong } from "./read-along";
+import { PassageBody } from "./passage-body";
 import { SpeakButton } from "./speak-button";
-import { VoiceSpeed } from "./voice-speed";
 import { Bi, UnitPanel } from "./unit-panel";
 import { QuestionSet } from "./question-set";
 import type { Checked } from "./unit-question";
@@ -27,34 +24,9 @@ export async function UnitText({
   part: string;
   audio: Audio;
 }) {
-  const t = await getTranslations("Units");
   return (
     <UnitPanel hue="green" icon={BookOpenText} title={text.title} part={part}>
-      <VoiceSpeed />
-      <PlayScript
-        src={audio[text.id]}
-        lines={text.paragraphs.map((p, i) => ({
-          text: p.replaceAll("**", ""),
-          src: audio[paragraphId(text.id, i)],
-          track: paragraphId(text.id, i),
-        }))}
-        labels={{ play: t("playPassage"), stop: t("stop") }}
-      />
-      <div dir="ltr" className="unit-passage flex flex-col gap-3 text-start text-lg">
-        {text.paragraphs.map((p, i) => (
-          <div key={p} className="flex items-start gap-2">
-            <SpeakButton
-              text={p.replaceAll("**", "")}
-              label={t("listenPara", { n: i + 1 })}
-              src={audio[paragraphId(text.id, i)]}
-              track={paragraphId(text.id, i)}
-            />
-            <p>
-              <ReadAlong track={paragraphId(text.id, i)} text={p} />
-            </p>
-          </div>
-        ))}
-      </div>
+      <PassageBody text={text} audio={audio} />
     </UnitPanel>
   );
 }

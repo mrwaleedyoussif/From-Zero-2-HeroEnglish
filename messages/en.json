@@ -1648,7 +1648,9 @@
     "pendingNext": "We will email you when it is approved. Then sign in again with your email and a new code.",
     "backHome": "Back to the home page",
     "trialOverTitle": "Your free trial has ended",
-    "trialOverIntro": "Thank you for trying Zero-2-Hero English. Your account is waiting for approval to continue."
+    "trialOverIntro": "Thank you for trying Zero-2-Hero English. Your account is waiting for approval to continue.",
+    "pendingTest": "While you wait, find your English level. The placement test is free.",
+    "pendingTestButton": "Take the free placement test"
   },
   "OwnerLearners": {
     "title": "General learners",
@@ -2533,7 +2535,9 @@
     },
     "timeLeft": "Time left",
     "hurry": "Hurry up",
-    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}"
+    "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}",
+    "skip": "Skip for now: go to my courses",
+    "toCourses": "Go to my courses"
   },
   "Roster": {
     "title": "Classes and students",

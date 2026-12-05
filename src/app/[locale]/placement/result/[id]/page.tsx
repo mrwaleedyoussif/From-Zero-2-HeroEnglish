@@ -9,6 +9,7 @@ import { ResultView } from "@/features/free-placement/components/result-view";
 import { Review } from "@/features/free-placement/components/review";
 import { itemContents } from "@/features/free-placement/pool";
 import { Link } from "@/i18n/navigation";
+import { getActor } from "@/lib/auth/session";
 import { routing } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function FreePlacementResultPage({
   const t = await getTranslations("FreeTest");
   const contents = await itemContents(sitting.items.map((i) => i.id));
   const canDo = new Map([...contents].map(([key, c]) => [key, c.can_do]));
+  const member = !!(await getActor());
   const pill =
     "inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#1b3157] px-5 font-semibold text-white outline-none hover:bg-[#274472] focus-visible:ring-2 focus-visible:ring-white";
   return (
@@ -38,9 +40,15 @@ export default async function FreePlacementResultPage({
         <Link href="/placement" className={pill} data-free-again>
           {t("result.again")}
         </Link>
-        <Link href="/" className={pill}>
-          {t("result.home")}
-        </Link>
+        {member ? (
+          <Link href="/home" className={pill} data-free-courses>
+            {t("toCourses")}
+          </Link>
+        ) : (
+          <Link href="/" className={pill}>
+            {t("result.home")}
+          </Link>
+        )}
       </div>
       <p className="fp-noprint text-sm text-[var(--z-soft)]">{t("result.keep")}</p>
     </FreeShell>

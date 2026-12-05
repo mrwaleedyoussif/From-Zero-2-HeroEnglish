@@ -61,6 +61,8 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await reachWelcome(page, email);
   await page.getByRole("button", { name: "Start learning" }).click();
   await expect(page).toHaveURL(/\/en\/learner\/pending$/);
+  // While waiting, the free placement test is offered.
+  await expect(page.locator("[data-pending-test]")).toHaveAttribute("href", "/en/placement");
   // Still waiting: a correct code does not let them in, and no portal opens.
   await tryCode(page, email);
   await expect(page.getByText("still waiting for approval")).toBeVisible();
@@ -158,6 +160,9 @@ test("an invitation code lets a learner in at once, until its places run out", a
   await page.getByLabel(/I agree that/).check();
   await page.getByLabel("Invitation code (optional)").fill(code.toLowerCase());
   await page.getByRole("button", { name: "Start learning" }).click();
+  // In at once: the free placement test comes first, and may be skipped.
+  await expect(page).toHaveURL(/\/en\/placement$/);
+  await page.locator("[data-free-skip]").click();
   await expect(page).toHaveURL(/\/en\/student$/);
 
   // The one place is taken: the next person with the same code is refused.

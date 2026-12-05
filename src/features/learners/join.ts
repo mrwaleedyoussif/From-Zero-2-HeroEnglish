@@ -114,6 +114,7 @@ export async function completeProfile(
         .catch(() => undefined);
   }
   if (!open) await supabase.auth.signOut();
-  redirect({ href: open ? "/home" : "/learner/pending", locale: input.data.locale });
+  // In at once: the free placement test comes first (it can be skipped).
+  redirect({ href: open ? "/placement" : "/learner/pending", locale: input.data.locale });
   return {};
 }

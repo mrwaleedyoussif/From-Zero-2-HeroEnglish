@@ -18,8 +18,13 @@ export function testUnit(
   let count = 0;
   const quiz = [...sections].flatMap(([section, items], gi) => {
     const letter = /^Part ([A-H])\b/.exec(section)?.[1] ?? "";
-    const text = texts[letter];
-    if (items.some((i) => i.text_id) && !text) {
+    // Items name the text they are about ("test-B"): usually their own part's, sometimes an
+    // earlier part's, which is already on the page and is not shown twice.
+    const named = new Set(
+      items.flatMap((i) => (i.text_id ? [/-([A-H])$/.exec(i.text_id)?.[1] ?? letter] : [])),
+    );
+    const text = named.has(letter) ? texts[letter] : undefined;
+    if ([...named].some((l) => !texts[l])) {
       problems.push(`${id}: the text of "${section}" was not found in the Teacher's Guide`);
       return [];
     }

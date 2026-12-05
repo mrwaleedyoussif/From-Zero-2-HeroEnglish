@@ -113,6 +113,27 @@ describe("Pathway units", () => {
     expect(unitSchema.parse(docs[5]).quiz).toHaveLength(1);
   });
 
+  it("keeps a test part that asks about an earlier part's text", () => {
+    const later = {
+      q: "Compare.",
+      options: ["x", "y"],
+      answer: "a",
+      section: "Part D – Check",
+      text_id: "test-B",
+    };
+    const { docs, problems } = pathwayToUnits(
+      { ...unit, unit_test: [...unit.unit_test, later] },
+      { B: { title: "A story", paragraphs: ["Text."] } },
+    );
+    expect(problems).toEqual([]);
+    const quiz = unitSchema.parse(docs[5]).quiz;
+    expect(quiz.map((g) => [g.title, !!g.text])).toEqual([
+      ["Part A – Words", false],
+      ["Part B – Read", true],
+      ["Part D – Check", false],
+    ]);
+  });
+
   it("turns each kind of item into a question the app marks", () => {
     const by = (kind: string, item: object) =>
       toQuestion("Q", { q: "Stem", answer: "", ...item }, kind);

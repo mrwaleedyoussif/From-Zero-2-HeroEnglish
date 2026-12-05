@@ -114,6 +114,11 @@ test("a Pathway unit comes in as lessons under its unit and replaces the course'
       "Unit 1 · Hello, Friends!",
       "Lesson 2",
     ]);
+    // Each step of that line leads there: the unit opens the list at this lesson's unit.
+    await page.locator("[data-unit-trail] a", { hasText: "Unit 1" }).click();
+    await expect(page).toHaveURL(/units\/LU\?at=GV-L01-U1-LS2#unit-open$/);
+    await expect(page.locator("details#unit-open")).toContainText("Hello, Friends!");
+    await page.goBack();
     // The lesson ends with the way on to the next one.
     await expect(page.locator("[data-next-unit='GV-L01-U1-TEST']")).toContainText("Next lesson");
     await expect(page.locator("[data-next-part]")).toHaveCount(0);

@@ -99,6 +99,7 @@ export default async function UnitPage({
       />
       <UnitTrail
         strand={strand}
+        id={unit.id}
         level={unit.level}
         unit={unit.unit}
         title={unit.title}

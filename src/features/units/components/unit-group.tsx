@@ -79,11 +79,13 @@ async function LessonUnit({
   const t = await getTranslations("Units");
   const done = g.lessons.filter((l) => l.done).length;
   const all = done === g.lessons.length;
+  const open = g.lessons.some((l) => l.id === current);
   return (
     <details
       data-unit-group={g.key}
-      open={g.lessons.some((l) => l.id === current)}
-      className="group"
+      id={open ? "unit-open" : undefined}
+      open={open}
+      className="group scroll-mt-24"
     >
       <summary className={summary}>
         <span className="unit-chip flex size-[52px] shrink-0 items-center justify-center rounded-full text-lg font-extrabold">

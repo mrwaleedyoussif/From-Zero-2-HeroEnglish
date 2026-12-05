@@ -105,6 +105,8 @@ export const CATALOG: Record<Audience, readonly Department[]> = {
       strands: ["MR", "ML"],
       home: "/student/map",
     },
+    // NAFS (نافس), the national assessment: listed for the school; no material is loaded yet.
+    dept("nafs", "slate", PREP),
     ...EXAMS,
   ],
 };

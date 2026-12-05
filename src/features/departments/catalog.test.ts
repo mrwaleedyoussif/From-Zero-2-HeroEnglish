@@ -27,6 +27,7 @@ describe("department catalogue", () => {
       "ghars",
       "mcgrawHill",
       "mapTest",
+      "nafs",
       "step",
       "ielts",
       "sat",

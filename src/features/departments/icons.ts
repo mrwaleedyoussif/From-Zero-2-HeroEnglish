@@ -1,6 +1,7 @@
 import {
   AudioLines,
   BookOpenText,
+  ClipboardCheck,
   Ear,
   GraduationCap,
   Languages,
@@ -26,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   ghars: Sprout,
   mcgrawHill: LibraryBig,
   mapTest: LineChart,
+  nafs: ClipboardCheck,
   step: Target,
   ielts: GraduationCap,
   sat: Trophy,

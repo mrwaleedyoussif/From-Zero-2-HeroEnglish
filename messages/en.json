@@ -180,7 +180,8 @@
     "freeClosed": "The free placement test is not open right now.",
     "freeGone": "This test is no longer open on this device. Please start a new one.",
     "rateLimited": "Too many tests were started from here. Please wait a while and try again.",
-    "freeSignUp": "Sign up first: the placement test is free for everyone with an account."
+    "freeSignUp": "Sign up first: the placement test is free for everyone with an account.",
+    "unitNone": "Tick at least one lesson to give."
   },
   "Done": {
     "saved": "Saved",
@@ -2312,7 +2313,11 @@
     "save": "Save",
     "open": "Choose what this student sees",
     "limited": "This student is shown only chosen content.",
-    "mocks": "Mock exams only (they also come with the whole department)"
+    "mocks": "Mock exams only (they also come with the whole department)",
+    "openTitle": "Open a department for this student",
+    "openHelp": "These departments are not open on this student's list. Tick one to open it for this student only; other students are not affected. Untick and save to close it again.",
+    "openSave": "Save opened departments",
+    "openNone": "Every department with lessons is already open for this student."
   },
   "Map": {
     "title": "MAP Test practice",
@@ -2387,8 +2392,8 @@
     "what": "What to give",
     "course": "Course",
     "kinds": {
-      "lesson": "A lesson",
-      "unit": "A unit",
+      "lesson": "A library lesson",
+      "unit": "A lesson or unit",
       "skill": "A skill (department)"
     },
     "how": "How",
@@ -2400,7 +2405,7 @@
     "level": "Level",
     "wholeCourse": "The whole department",
     "send": "Send to the student",
-    "pickCourse": "Choose a course above.",
+    "pickCourse": "Choose a department above, then the level, the unit and the lesson.",
     "noUnits": "This course has no units loaded yet.",
     "noLessons": "No library lessons are available to assign yet.",
     "noClass": "This student is not in one of your classes this year, so you cannot give them work.",
@@ -2410,7 +2415,12 @@
     "suggested": "Recommended",
     "dueOn": "by {date}",
     "done": "Done",
-    "notDone": "Not done yet"
+    "notDone": "Not done yet",
+    "step": {
+      "level": "Level:",
+      "unit": "Unit:",
+      "lesson": "Tick the lessons to give"
+    }
   },
   "Find": {
     "open": "Find a page, a person or a unit",

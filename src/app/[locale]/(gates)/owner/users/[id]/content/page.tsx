@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { StudentContent } from "@/features/departments/components/student-content";
+import { StudentDepartments } from "@/features/departments/components/student-departments";
 import { can } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
+import { platformTarget } from "@/lib/auth/scope";
 import { createClient } from "@/lib/supabase/server";
 
 /** The Owner chooses what one student is shown. */
@@ -31,6 +33,9 @@ export default async function UserContentPage({
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={t("title", { name: person.full_name })} description={t("intro")} />
+      {(await can(actor, "visibility:manage", platformTarget)) && (
+        <StudentDepartments studentId={id} />
+      )}
       <StudentContent studentId={id} />
     </div>
   );

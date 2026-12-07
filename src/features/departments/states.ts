@@ -39,23 +39,56 @@ export async function departmentsFor(audience: Audience): Promise<Department[]> 
   return applyStates(audience, (await departmentStates()).get(audience) ?? new Map());
 }
 
-/** What this student has been limited to, or null when they see everything (the usual case). */
-export const contentLimit = cache(async (studentId: string): Promise<ContentLimit | null> => {
+/**
+ * Departments the Owner opened for this one student, whatever their list says. (Empty until
+ * the table exists, so the site works before the database change is run.)
+ */
+export const openedFor = cache(async (studentId: string): Promise<Set<string>> => {
   const { data } = await createAdminClient()
-    .from("student_content")
-    .select("department, level, unit_id")
+    .from("student_departments")
+    .select("department")
     .eq("student_id", studentId)
-    .limit(2000);
-  return limitFrom(data ?? []);
+    .limit(60);
+  return new Set((data ?? []).map((d) => d.department));
 });
 
-/** One learner's departments: their audience's list, less what has been kept from them. */
+/**
+ * What this student has been limited to, or null when they see everything (the usual case).
+ * A department opened for them by name is theirs whole, even inside a limit.
+ */
+export const contentLimit = cache(async (studentId: string): Promise<ContentLimit | null> => {
+  const [{ data }, opened] = await Promise.all([
+    createAdminClient()
+      .from("student_content")
+      .select("department, level, unit_id")
+      .eq("student_id", studentId)
+      .limit(2000),
+    openedFor(studentId),
+  ]);
+  const limit = limitFrom(data ?? []);
+  if (limit) for (const key of opened) limit.whole.add(key);
+  return limit;
+});
+
+/**
+ * One learner's departments: their audience's list, less what has been kept from them, plus
+ * the ones opened for them alone (a "Soon" one opens; one missing from the list is added).
+ */
 export async function departmentsForLearner(
-  audience: Audience,
+  audience: Audience | null,
   studentId: string,
 ): Promise<Department[]> {
-  const limit = await contentLimit(studentId);
-  return (await departmentsFor(audience)).filter((d) => showsDepartment(limit, d.key));
+  const [limit, opened] = await Promise.all([contentLimit(studentId), openedFor(studentId)]);
+  const list = audience
+    ? (await departmentsFor(audience)).filter((d) => showsDepartment(limit, d.key))
+    : [];
+  if (opened.size === 0) return list;
+  const extra = allDepartments().filter((d) => opened.has(d.key) && departmentHref(d));
+  const mine = new Map(extra.map((d) => [d.key, d]));
+  return [
+    ...list.map((d) => mine.get(d.key) ?? d),
+    ...extra.filter((d) => !list.some((l) => l.key === d.key)),
+  ];
 }
 
 /**

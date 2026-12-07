@@ -1931,6 +1931,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"student_departments": {
+                  Row: {
+                    "created_at": string,"department": string,"set_by": string | null,"student_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"department": string,"set_by"?: string | null,"student_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"department"?: string,"set_by"?: string | null,"student_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_departments_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_departments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"submission_scores": {
                   Row: {
                     "cefr": string,"comment": string | null,"created_at": string,"id": string,"rubric_id": string | null,"school_id": string,"scorer_id": string,"scores": NonNullable<Json>,"submission_id": string,"updated_at": string
@@ -2663,6 +2689,9 @@ isOneToOne: false
                            },
 "set_student_content":
 { Args: { "p_items": Json,"p_student": string }; Returns: number
+                           },
+"set_student_departments":
+{ Args: { "p_departments": (string)[],"p_student": string }; Returns: number
                            },
 "staff_last_seen":
 { Args: { "p_school": string }; Returns: {

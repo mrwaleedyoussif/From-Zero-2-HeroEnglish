@@ -23,7 +23,7 @@ export default async function LearnerPage({
   searchParams,
 }: PageProps<"/[locale]/teacher/groups/[student]">) {
   const { locale, student } = await params;
-  const { give, course } = await searchParams;
+  const { give, course, level, unit } = await searchParams;
   const kind: GiveKind = GIVE_KINDS.find((k) => k === give) ?? "unit";
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "students:edit", "page.teacher.groups");
@@ -91,6 +91,8 @@ export default async function LearnerPage({
           here={`/teacher/groups/${student}`}
           kind={kind}
           course={typeof course === "string" ? course : undefined}
+          level={typeof level === "string" ? level : undefined}
+          unit={typeof unit === "string" ? unit : undefined}
           locale={locale}
         />
       )}

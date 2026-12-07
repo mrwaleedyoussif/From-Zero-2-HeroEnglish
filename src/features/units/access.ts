@@ -22,11 +22,8 @@ export async function mayOpenStrand(actor: Actor, strand: string): Promise<boole
     .eq("id", schoolId)
     .maybeSingle();
   const audience = school && audienceFor(school);
-  return (
-    !!audience &&
-    (await departmentsForLearner(audience, actor.effective.id)).some(
-      (d) => !d.soon && (d.strand === strand || d.strands?.includes(strand)),
-    )
+  return (await departmentsForLearner(audience ?? null, actor.effective.id)).some(
+    (d) => !d.soon && (d.strand === strand || d.strands?.includes(strand)),
   );
 }
 
@@ -45,8 +42,7 @@ export async function openStrands(actor: Actor): Promise<string[] | null> {
     .eq("id", schoolId)
     .maybeSingle();
   const audience = school && audienceFor(school);
-  if (!audience) return [];
-  return (await departmentsForLearner(audience, actor.effective.id))
+  return (await departmentsForLearner(audience ?? null, actor.effective.id))
     .filter((d) => !d.soon)
     .flatMap((d) => d.strands ?? (d.strand ? [d.strand] : []));
 }

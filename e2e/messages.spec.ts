@@ -22,14 +22,14 @@ test("a teacher writes to a class inside the app; the student reads it and canno
   try {
     const teacher = await (await browser.newContext()).newPage();
     await signInByEmail(teacher, "teacher@demo.linguapath.test");
-    // Every page is an icon on the task bar; the side button opens the main shortcuts.
+    // The main pages are icons on the task bar; the side button opens the menu of every page.
     await teacher.goto("/en/teacher");
     const bar = teacher.locator("[data-taskbar]");
     const short = teacher.locator("#side-menu");
     await expect(bar.getByRole("link", { name: "Messages", exact: true })).toBeVisible();
-    await expect(bar.getByRole("link")).toHaveCount(await bar.locator("a").count());
+    await expect(bar.getByRole("link", { name: "Reports" })).toHaveCount(0); // not a main page
     await teacher.locator("[data-menu-button]").click();
-    await expect(short.getByRole("link", { name: "Reports" })).toHaveCount(0); // not a main page
+    await expect(short.getByRole("link", { name: "Reports" })).toBeVisible();
     await short.getByRole("link", { name: "Messages", exact: true }).click();
     await expect(teacher).toHaveURL(/\/en\/teacher\/messages/);
     await expect(teacher.locator("#side-menu")).toHaveAttribute("data-open", "false");

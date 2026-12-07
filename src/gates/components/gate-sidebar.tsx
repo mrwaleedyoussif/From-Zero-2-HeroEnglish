@@ -18,14 +18,17 @@ export interface SidebarLabels {
 /** How long the open menu waits, with nobody on it, before it tucks itself away again. */
 const IDLE_MS = 6000;
 
-/** How many shortcuts the side menu holds when the gate does not name its main pages. */
+/** How many shortcuts the task bar holds when the gate does not name its main pages. */
 const SHORT = 5;
+/** A phone's bar has room for this many pages beside the "More" button. */
+const PHONE = 4;
 
 /**
- * The portal's navigation, in two parts. A task bar along the bottom of every page holds an
- * icon for each page (it scrolls sideways when there are many). A small button in the middle
- * of the right edge opens a short menu with the main pages only; it closes by itself after a
- * choice, a click outside, Escape, or a few seconds with nobody on it.
+ * The portal's navigation, in two parts. A short task bar along the bottom holds the main
+ * pages only (and the open page), so it always fits the screen without scrolling; its "More"
+ * button, like the small button in the middle of the right edge, opens the menu with every
+ * page. The menu closes by itself after a choice, a click outside, Escape, or a few seconds
+ * with nobody on it.
  */
 export function GateSidebar({
   items,
@@ -46,18 +49,17 @@ export function GateSidebar({
   const current = useCurrent(items);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const bar = useRef<HTMLElement>(null);
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const waiting = items.reduce((n, i) => n + (i.badge?.n ?? 0), 0);
   const main = items.filter((i) => i.main);
-  const short = !taskbar ? items : main.length ? main : items.slice(0, SHORT);
-
-  // Keep the open page's icon in view on the task bar.
-  useEffect(() => {
-    bar.current
-      ?.querySelector("[aria-current='page']")
-      ?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [current]);
+  // The bar: the main pages, and the open page when it is not one of them.
+  const mains = main.length ? main : items.slice(0, SHORT);
+  const here = items.find((i) => i.href === current);
+  const onBar = here && !mains.includes(here) ? [...mains, here] : mains;
+  // On a phone only a few fit: the first ones, the open page always among them.
+  const few = onBar.slice(0, PHONE);
+  const phone =
+    here && onBar.includes(here) && !few.includes(here) ? [...few.slice(0, -1), here] : few;
 
   const rest = useCallback(() => clearTimeout(idle.current), []);
   const tuck = useCallback(() => {
@@ -145,7 +147,7 @@ export function GateSidebar({
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain">
           {extra?.top}
-          {short.map((item) => (
+          {items.map((item) => (
             <NavItem key={item.href} item={item} current={item.href === current} shape="side" />
           ))}
           {extra?.bottom}
@@ -153,14 +155,31 @@ export function GateSidebar({
       </nav>
       {taskbar && (
         <nav
-          ref={bar}
           aria-label={labels.nav}
           data-taskbar
-          className="side-bar dark fixed inset-x-0 bottom-0 z-30 flex justify-start gap-1 overflow-x-auto px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden [&>:first-child]:ms-auto [&>:last-child]:me-auto"
+          className="side-bar dark fixed inset-x-0 bottom-0 z-30 flex justify-center gap-1 px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
         >
-          {items.map((item) => (
-            <NavItem key={item.href} item={item} current={item.href === current} shape="bar" />
+          {onBar.map((item) => (
+            <span
+              key={item.href}
+              className={`flex max-w-24 min-w-0 flex-1 ${phone.includes(item) ? "" : "max-sm:hidden"}`}
+            >
+              <NavItem item={item} current={item.href === current} shape="bar" />
+            </span>
           ))}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="side-menu"
+            data-bar-more
+            className="side-bar-item flex min-h-14 max-w-24 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight"
+          >
+            <span aria-hidden data-hue="slate" className="icon-tile size-8 rounded-lg">
+              <Menu className="size-[18px]" />
+            </span>
+            <span className="w-full truncate text-center">{labels.more}</span>
+          </button>
         </nav>
       )}
     </>

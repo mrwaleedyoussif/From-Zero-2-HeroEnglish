@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
 // The portal menu (sidebar on a computer, bottom bar on a phone) and adding grades to a school.
-test("owner: a task bar of icons, a short side menu that closes by itself, and grades are easy to add", async ({
+test("owner: a short task bar, a menu of every page that closes by itself, and grades are easy to add", async ({
   page,
 }) => {
   await signInByEmail(page, "owner@demo.linguapath.test");
@@ -16,17 +16,17 @@ test("owner: a task bar of icons, a short side menu that closes by itself, and g
   await full.click();
   await expect(full).toHaveAttribute("aria-pressed", "false");
 
-  // Every page has an icon on the task bar along the bottom.
+  // The task bar along the bottom is short: the main pages only, and a "More" button.
   const bar = page.locator("[data-taskbar]");
-  await expect(bar.getByRole("link", { name: "Audit log", exact: true })).toBeAttached();
-  // The side button opens a short menu of the main pages; Escape tucks it away again.
+  expect(await bar.getByRole("link").count()).toBeLessThanOrEqual(7);
+  await expect(bar.getByRole("link", { name: "Audit log", exact: true })).toHaveCount(0);
+  // The side button opens the menu with every page; Escape tucks it away again.
   const button = page.locator("[data-menu-button]");
   const menu = page.locator("#side-menu");
   await expect(button).toHaveAttribute("aria-expanded", "false");
   await button.click();
   await expect(menu).toHaveAttribute("data-open", "true");
-  expect(await menu.getByRole("link").count()).toBeLessThanOrEqual(6);
-  await expect(menu.getByRole("link", { name: "Audit log" })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "Audit log", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("data-open", "false");
   await button.click();
@@ -51,16 +51,16 @@ test("owner: a task bar of icons, a short side menu that closes by itself, and g
   await page.getByRole("button", { name: "Add grade", exact: true }).click();
   await expect(page.getByText(/grade code must be 1 to 4 letters or digits/)).toBeVisible();
 
-  // Phone: the task bar scrolls sideways to reach every page.
+  // Phone: the bar fits the screen without scrolling; "More" reaches every other page, and
+  // the open page then has its own place on the bar.
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/en/owner");
-  const audit = bar.getByRole("link", { name: "Audit log", exact: true });
-  // The bar moves to the current page as it loads, so a first click can land on a neighbour.
-  await expect(async () => {
-    await audit.scrollIntoViewIfNeeded();
-    await audit.click();
-    await expect(page).toHaveURL(/\/en\/owner\/audit$/, { timeout: 4000 });
-  }).toPass({ timeout: 20_000 });
+  expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await bar.getByRole("link").filter({ visible: true }).count()).toBeLessThanOrEqual(4);
+  await page.locator("[data-bar-more]").click();
+  await menu.getByRole("link", { name: "Audit log", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/owner\/audit$/);
+  await expect(bar.getByRole("link", { name: "Audit log", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
     false,
   );

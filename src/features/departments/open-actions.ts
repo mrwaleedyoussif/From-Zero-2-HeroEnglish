@@ -7,103 +7,95 @@ import { assertCanWrite, ForbiddenError } from "@/lib/auth/can";
 import { platformTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { departmentHref } from "./catalog";
+import { departmentHref, DEPARTMENT_STATES, type DepartmentState } from "./catalog";
 import { allDepartments } from "./states";
 
-const input = z.object({
-  student: z.guid(),
-  departments: z.array(z.string().regex(/^[A-Za-z]{2,40}$/)).max(60),
-});
+const key = z.string().regex(/^[A-Za-z]{2,40}$/);
+type Choices = Map<string, DepartmentState>;
+
+/** Only the Owner (visibility:manage), and only departments that have lessons behind them. */
+async function owner(keys: readonly string[]) {
+  const actor = await getActor();
+  if (!actor) throw new ActionError("signedOut");
+  await assertCanWrite(actor, "visibility:manage", platformTarget);
+  const real = new Set(
+    allDepartments()
+      .filter((d) => departmentHref(d))
+      .map((d) => d.key),
+  );
+  if (keys.some((k) => !real.has(k))) throw new ActionError("invalid");
+  return createClient();
+}
+
+/** Write one person's choices; the database function checks the right again and audits. */
+async function save(db: Awaited<ReturnType<typeof createClient>>, user: string, mine: Choices) {
+  const { error } = await db.rpc("set_user_departments", {
+    p_user: user,
+    p_items: [...mine].map(([department, state]) => ({ department, state })),
+  });
+  if (error) {
+    if (error.code === "42501") throw new ForbiddenError("visibility:manage");
+    throw new ActionError("failed");
+  }
+}
+
+const done = (r: ActionResult): ActionResult => (r.ok ? { ok: true, message: "saved" } : r);
 
 /**
- * Owner: open departments for one student, whatever their list says (a "Soon" or hidden one,
- * or one their school does not have). The ticked boxes replace the earlier choice; none ticked
- * takes them all back. The database function checks the right again and records the change.
+ * Owner, on one person's page: each department open, closed ("soon"), hidden, or as their
+ * list says (no choice). The form sends `state:<department>` for every department.
  */
-export async function saveStudentDepartments(_p: unknown, form: FormData): Promise<ActionResult> {
+export async function saveUserDepartments(_p: unknown, form: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    const i = input.parse({
-      student: form.get("student"),
-      departments: form.getAll("department").map(String),
-    });
-    const actor = await getActor();
-    if (!actor) throw new ActionError("signedOut");
-    await assertCanWrite(actor, "visibility:manage", platformTarget);
-    // Only a department with lessons behind it can be opened.
-    const real = new Set(
-      allDepartments()
-        .filter((d) => departmentHref(d))
-        .map((d) => d.key),
-    );
-    if (i.departments.some((d) => !real.has(d))) throw new ActionError("invalid");
-    const db = await createClient();
-    const { error } = await db.rpc("set_student_departments", {
-      p_student: i.student,
-      p_departments: i.departments,
-    });
-    if (error) {
-      if (error.code === "42501") throw new ForbiddenError("visibility:manage");
-      throw new ActionError("failed");
+    const user = z.guid().parse(form.get("user"));
+    const mine: Choices = new Map();
+    for (const [name, value] of form.entries()) {
+      if (!name.startsWith("state:") || !value) continue;
+      mine.set(key.parse(name.slice(6)), z.enum(DEPARTMENT_STATES).parse(value));
     }
+    await save(await owner([...mine.keys()]), user, mine);
     revalidatePath("/", "layout");
     return undefined;
-  }).then((r) => (r.ok ? { ok: true, message: "saved" } : r));
+  }).then(done);
 }
 
 const many = z.object({
-  students: z.array(z.guid()).min(1).max(50),
-  departments: z
-    .array(z.string().regex(/^[A-Za-z]{2,40}$/))
-    .min(1)
-    .max(60),
-  mode: z.enum(["open", "close"]),
+  users: z.array(z.guid()).min(1).max(50),
+  departments: z.array(key).min(1).max(60),
+  mode: z.enum([...DEPARTMENT_STATES, "normal"]),
 });
 
 /**
- * Owner: open (or close again) departments for several students at once. Each student's own
- * list of opened departments is added to or taken from; nothing else about them changes.
+ * Owner → Departments: open, close or hide departments for several people at once, or put
+ * them back as their list says. Each person's other choices stay as they were.
  */
-export async function openForStudents(_p: unknown, form: FormData): Promise<ActionResult> {
+export async function setForUsers(_p: unknown, form: FormData): Promise<ActionResult> {
   return runAction(async () => {
     const parsed = many.safeParse({
-      students: form.getAll("student").map(String),
+      users: form.getAll("user").map(String),
       departments: form.getAll("department").map(String),
       mode: form.get("mode"),
     });
     if (!parsed.success) throw new ActionError("openNothing");
     const i = parsed.data;
-    const actor = await getActor();
-    if (!actor) throw new ActionError("signedOut");
-    await assertCanWrite(actor, "visibility:manage", platformTarget);
-    const real = new Set(
-      allDepartments()
-        .filter((d) => departmentHref(d))
-        .map((d) => d.key),
-    );
-    if (i.departments.some((d) => !real.has(d))) throw new ActionError("invalid");
-    const db = await createClient();
-    const { data: rows, error: readError } = await db
+    const db = await owner(i.departments);
+    const { data: rows, error } = await db
       .from("student_departments")
-      .select("student_id, department")
-      .in("student_id", i.students);
-    if (readError) throw new ActionError("failed");
-    for (const student of i.students) {
-      const now = new Set(
-        (rows ?? []).filter((r) => r.student_id === student).map((r) => r.department),
+      .select("student_id, department, state")
+      .in("student_id", i.users);
+    if (error) throw new ActionError("failed");
+    for (const user of i.users) {
+      const mine: Choices = new Map(
+        (rows ?? [])
+          .filter((r) => r.student_id === user)
+          .map((r) => [r.department, r.state as DepartmentState]),
       );
       for (const d of i.departments)
-        if (i.mode === "open") now.add(d);
-        else now.delete(d);
-      const { error } = await db.rpc("set_student_departments", {
-        p_student: student,
-        p_departments: [...now],
-      });
-      if (error) {
-        if (error.code === "42501") throw new ForbiddenError("visibility:manage");
-        throw new ActionError("failed");
-      }
+        if (i.mode === "normal") mine.delete(d);
+        else mine.set(d, i.mode);
+      await save(db, user, mine);
     }
     revalidatePath("/", "layout");
     return undefined;
-  }).then((r) => (r.ok ? { ok: true, message: "saved" } : r));
+  }).then(done);
 }

@@ -7,6 +7,7 @@ import { AccountCard } from "@/features/users/components/account-card";
 import { EffectiveCard } from "@/features/users/components/effective-card";
 import { OverridesCard } from "@/features/users/components/overrides-card";
 import { RolesCard } from "@/features/users/components/roles-card";
+import { UserDepartments } from "@/features/departments/components/user-departments";
 import {
   getUserDetail,
   listPermissions,
@@ -113,6 +114,11 @@ export default async function UserPage({
         targetOptions={targetOptions}
         labels={labels}
       />
+      {writable && (await can(actor, "visibility:manage", platformTarget)) && (
+        <div id="user-departments" className="scroll-mt-24">
+          <UserDepartments userId={id} />
+        </div>
+      )}
       {detail.profile.kind === "student" && writable && (
         <Link
           href={`/owner/users/${id}/content`}

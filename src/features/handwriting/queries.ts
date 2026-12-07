@@ -1,6 +1,6 @@
 import "server-only";
 import { audienceFor } from "@/features/departments/catalog";
-import { departmentsForLearner } from "@/features/departments/states";
+import { departmentsForLearner, departmentsForStaff } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +12,8 @@ export const HOME = "/student/handwriting";
 
 /** Open when the person's department list offers the Handwriting department (staff preview). */
 export async function mayOpenHandwriting(actor: Actor, _style?: Style): Promise<boolean> {
-  if (await canSomewhere(actor, "content:view")) return true;
+  if (await canSomewhere(actor, "content:view"))
+    return (await departmentsForStaff(actor.effective.id)).some((d) => !d.soon && d.home === HOME);
   const schoolId = actor.effective.school_id;
   if (!schoolId) return false;
   const db = await createClient();

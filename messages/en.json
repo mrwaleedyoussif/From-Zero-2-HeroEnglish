@@ -2066,7 +2066,13 @@
       "skill": "Writing skill",
       "task": "Writing task"
     },
-    "assignThis": "Assign"
+    "assignThis": "Assign",
+    "road": {
+      "title": "Your golden road",
+      "progress": "{done} of {total} done",
+      "stop": "Level {level}: {done} of {total} done",
+      "here": "You are here"
+    }
   },
   "OwnerDepartments": {
     "title": "Departments",
@@ -2317,11 +2323,7 @@
     "save": "Save",
     "open": "Choose what this student sees",
     "limited": "This student is shown only chosen content.",
-    "mocks": "Mock exams only (they also come with the whole department)",
-    "openTitle": "Open a department for this student",
-    "openHelp": "These departments are not open on this student's list. Tick one to open it for this student only; other students are not affected. Untick and save to close it again.",
-    "openSave": "Save opened departments",
-    "openNone": "Every department with lessons is already open for this student."
+    "mocks": "Mock exams only (they also come with the whole department)"
   },
   "Map": {
     "title": "MAP Test practice",
@@ -2591,16 +2593,36 @@
     "assignThis": "Assign"
   },
   "OpenFor": {
-    "title": "Open a department for particular students",
-    "help": "Find students by name, tick them and the departments, then open. It opens for those students only, whatever their list says. Other students are not affected.",
+    "title": "Open or close departments for particular people",
+    "help": "Find anyone by name or username (learners or staff), tick them and the departments, then choose. It applies to those people only, whatever their list says.",
     "find": "Student name or username",
     "search": "Find",
-    "nobody": "No student found for “{query}”.",
-    "students": "Students",
+    "nobody": "Nobody found for “{query}”.",
+    "students": "People",
     "departments": "Departments",
-    "open": "Open for the ticked students",
-    "close": "Close again for the ticked students",
-    "now": "Students with a department opened for them",
-    "nobodyYet": "Nobody yet."
+    "now": "People with their own department choices",
+    "nobodyYet": "Nobody yet.",
+    "states": {
+      "open": "Open",
+      "soon": "Closed",
+      "hidden": "Hidden"
+    },
+    "do": {
+      "open": "Open",
+      "soon": "Close (show as Soon)",
+      "hidden": "Hide",
+      "normal": "Back to their list"
+    }
+  },
+  "UserDepartments": {
+    "title": "Departments for this person",
+    "help": "Each department is as this person's list says, unless you choose otherwise here: open it for them, close it (shown as \"Soon\") or hide it. Works for any account, learner or staff. Nobody else is affected.",
+    "asList": "As their list says",
+    "states": {
+      "open": "Open",
+      "soon": "Closed (shown as Soon)",
+      "hidden": "Hidden"
+    },
+    "save": "Save"
   }
 }

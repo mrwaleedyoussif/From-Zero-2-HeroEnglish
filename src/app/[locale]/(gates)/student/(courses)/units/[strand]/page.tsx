@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { CATALOG } from "@/features/departments/catalog";
+import { LevelRoad } from "@/features/units/components/level-road";
 import { UnitGroups } from "@/features/units/components/unit-group";
 import { RecommendButton, RecommendUnit } from "@/features/units/components/recommend-unit";
 import { strandUnits } from "@/features/units/queries";
@@ -83,6 +84,18 @@ export default async function UnitsPage({
         </p>
       )}
       {units.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
+      <LevelRoad
+        current={units.find((u) => u.id === current)?.level}
+        stops={levels.map((level) => {
+          const mine = units.filter((u) => u.level === level);
+          return {
+            level,
+            done: mine.filter((u) => u.done).length,
+            total: mine.length,
+            locked: mine.every((u) => u.locked),
+          };
+        })}
+      />
       {levels.map((level, i) => (
         <section
           key={level}

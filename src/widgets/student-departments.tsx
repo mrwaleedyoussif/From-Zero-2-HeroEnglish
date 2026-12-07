@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { audienceFor } from "@/features/departments/catalog";
 import { DepartmentGrid } from "@/features/departments/components/department-grid";
-import { allDepartments, departmentsForLearner } from "@/features/departments/states";
+import { departmentsForLearner, departmentsForStaff } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import { createClient } from "@/lib/supabase/server";
 import type { WidgetProps } from ".";
@@ -18,7 +18,12 @@ export async function StudentDepartmentsWidget({ actor }: WidgetProps) {
         className="flex min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-3"
       >
         <h2 className="text-base font-semibold">{t("allForStaff")}</h2>
-        <DepartmentGrid audience="all" all={allDepartments()} locale={locale} linked />
+        <DepartmentGrid
+          audience="all"
+          all={await departmentsForStaff(actor.effective.id)}
+          locale={locale}
+          linked
+        />
       </section>
     );
   const schoolId = actor.effective.school_id;

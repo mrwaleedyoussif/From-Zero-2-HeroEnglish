@@ -93,7 +93,7 @@ for (const c of [
     await audit(page);
 
     await page.goto(`${c.path}/departments/andalus-international`);
-    await expect(page.locator("[data-department]")).toHaveCount(13);
+    await expect(page.locator("[data-department]")).toHaveCount(14);
     await expect(page.locator('[data-department="ghars"]')).toContainText("غرس");
     await audit(page);
   });

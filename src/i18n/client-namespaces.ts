@@ -4,6 +4,7 @@
  * especially Arabic ones, small. Add a namespace here when a client component starts using it.
  */
 export const CLIENT_NAMESPACES = [
+  "AssignMany",
   "Auth",
   "Cards",
   "ContentErrors",

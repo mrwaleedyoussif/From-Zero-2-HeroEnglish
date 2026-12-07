@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { AUDIENCES, CATALOG } from "@/features/departments/catalog";
+import { OpenForStudents } from "@/features/departments/components/open-for-students";
 import { DepartmentSwitch } from "@/features/departments/components/department-switches";
 import { departmentIcon } from "@/features/departments/icons";
 import { departmentStates } from "@/features/departments/states";
@@ -10,6 +11,7 @@ import "@/features/departments/components/department-grid.css";
 /** Owner: open, close or hide every department, separately for each kind of learner. */
 export default async function OwnerDepartmentsPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/owner/departments">) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -17,10 +19,12 @@ export default async function OwnerDepartmentsPage({
   const t = await getTranslations("OwnerDepartments");
   const td = await getTranslations("Departments");
   const chosen = await departmentStates();
+  const { q } = await searchParams;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("intro")} />
+      <OpenForStudents query={typeof q === "string" ? q : undefined} />
       <p className="text-sm text-muted-foreground">{t("stateHelp")}</p>
       <div className="grid gap-6 xl:grid-cols-2">
         {AUDIENCES.map((audience) => (

@@ -11,11 +11,12 @@ export const teacherGate = defineGate({
     { key: "nav.teacher.insights", href: "/teacher/insights", permission: "students:view" },
     { key: "nav.teacher.library", href: "/teacher/library", permission: "content:view" },
     {
-      key: "nav.teacher.assignments",
+      key: "nav.teacher.assign",
       main: true,
-      href: "/teacher/assignments",
+      href: "/teacher/assign",
       permission: "lessons:assign",
     },
+    { key: "nav.teacher.assignments", href: "/teacher/assignments", permission: "lessons:assign" },
     {
       key: "nav.teacher.departments",
       main: true,

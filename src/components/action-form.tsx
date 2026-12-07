@@ -48,7 +48,8 @@ export function ActionForm({
       // fields even when the action failed. We reset only on success (see effect above).
       onSubmit={(e) => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
+        // The button that was pressed counts too: a form may have two (open / close).
+        const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         startTransition(() => formAction(data));
       }}
     >

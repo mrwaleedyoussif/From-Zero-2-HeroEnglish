@@ -54,6 +54,19 @@ test("the Owner opens a department for one student only", async ({ browser }) =>
     await expect(after).toHaveURL(/\/en\/student\/handwriting$/);
     await expect(after.getByRole("heading", { level: 1, name: "Handwriting" })).toBeVisible();
 
+    // From the Departments page the Owner finds students by name and closes it again.
+    await owner.goto("/en/owner/departments?q=omar");
+    const many = owner.locator("[data-open-for]");
+    await expect(many.locator(`[data-opened-student='${omar}']`)).toContainText("Handwriting");
+    await many.getByRole("checkbox", { name: /omar\.s/ }).check();
+    await many.getByRole("checkbox", { name: "Handwriting" }).check();
+    await many.locator("[data-close-go]").click();
+    await expect(owner.getByText("Saved", { exact: true })).toBeVisible();
+    await expect(many.locator(`[data-opened-student='${omar}']`)).toHaveCount(0);
+    await many.getByRole("checkbox", { name: "Handwriting" }).check();
+    await many.locator("[data-open-go]").click();
+    await expect(many.locator(`[data-opened-student='${omar}']`)).toContainText("Handwriting");
+
     // Another student of the same school is not affected.
     expect(sql("select count(*) from student_departments")).toBe("1");
   } finally {

@@ -181,7 +181,8 @@
     "freeGone": "This test is no longer open on this device. Please start a new one.",
     "rateLimited": "Too many tests were started from here. Please wait a while and try again.",
     "freeSignUp": "Sign up first: the placement test is free for everyone with an account.",
-    "unitNone": "Tick at least one lesson to give."
+    "unitNone": "Tick at least one lesson to give.",
+    "openNothing": "Tick at least one student and one department."
   },
   "Done": {
     "saved": "Saved",
@@ -549,7 +550,8 @@
         "monitor": "Monitor",
         "departments": "Departments & lessons",
         "calendar": "Calendar",
-        "roster": "Classes & students"
+        "roster": "Classes & students",
+        "assign": "Assign lessons"
       },
       "student": {
         "home": "Home",
@@ -622,7 +624,8 @@
         "monitor": "Monitor",
         "departments": "Departments & lessons",
         "calendar": "Calendar",
-        "roster": "Classes & students"
+        "roster": "Classes & students",
+        "assign": "Assign lessons"
       },
       "student": {
         "home": "Home",
@@ -2062,7 +2065,8 @@
       "practice": "Practice",
       "skill": "Writing skill",
       "task": "Writing task"
-    }
+    },
+    "assignThis": "Assign"
   },
   "OwnerDepartments": {
     "title": "Departments",
@@ -2566,5 +2570,37 @@
     "askClass": "Remove class {code} with its {n} students? Its groups, teams and class work go with it. This cannot be undone.",
     "classHelp": "Removing the class takes it off every list, with its groups, teams and class work. The students keep their accounts and their learning record.",
     "closeAccounts": "Also close the accounts of its students (those in no other class)"
+  },
+  "AssignMany": {
+    "title": "Assign lessons",
+    "intro": "Tick the lessons and the students, then send once. Students of different classes can be chosen together.",
+    "what": "1. Which lessons?",
+    "who": "2. Which students?",
+    "findLesson": "Type part of a lesson or unit name…",
+    "findStudent": "Type part of a student's name…",
+    "course": "Department",
+    "level": "Level",
+    "unit": "Unit",
+    "chosen": "Lessons chosen",
+    "remove": "Remove",
+    "none": "No lesson has that in its name.",
+    "studentsChosen": "{count, plural, =0 {No student chosen yet} one {1 student chosen} other {# students chosen}}",
+    "wholeClass": "The whole class {name}",
+    "send": "Send",
+    "noClass": "You have no class this year, so there is nobody to give lessons to.",
+    "assignThis": "Assign"
+  },
+  "OpenFor": {
+    "title": "Open a department for particular students",
+    "help": "Find students by name, tick them and the departments, then open. It opens for those students only, whatever their list says. Other students are not affected.",
+    "find": "Student name or username",
+    "search": "Find",
+    "nobody": "No student found for “{query}”.",
+    "students": "Students",
+    "departments": "Departments",
+    "open": "Open for the ticked students",
+    "close": "Close again for the ticked students",
+    "now": "Students with a department opened for them",
+    "nobodyYet": "Nobody yet."
   }
 }

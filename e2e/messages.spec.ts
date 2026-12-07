@@ -81,7 +81,7 @@ test("a teacher writes to a class inside the app; the student reads it and canno
       .click();
     await expect(teacher).toHaveURL(/\/en\/teacher\/departments$/);
     const all = teacher.locator("[data-departments='all']");
-    await expect(all.locator("[data-department]")).toHaveCount(13);
+    await expect(all.locator("[data-department]")).toHaveCount(14);
     // One Handwriting department holds both hands.
     await all.locator("[data-department='handwriting']").getByRole("link").click();
     await expect(teacher).toHaveURL(/\/en\/student\/handwriting$/);

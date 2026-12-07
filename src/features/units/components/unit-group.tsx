@@ -1,4 +1,4 @@
-import { ChevronDown, CircleCheck } from "lucide-react";
+import { ChevronDown, CircleCheck, Send } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { groupLessons, type Grouped } from "../lessons";
@@ -16,11 +16,14 @@ export async function UnitGroups({
   strand,
   units,
   current,
+  assign = false,
 }: {
   strand: string;
   units: Card[];
   /** The lesson or unit to carry on with: its unit is shown open. */
   current?: string;
+  /** For teachers: an "Assign" button beside every lesson. */
+  assign?: boolean;
 }) {
   const t = await getTranslations("Units");
   const items = groupLessons(units);
@@ -30,11 +33,18 @@ export async function UnitGroups({
       {items.map((item) =>
         "lessons" in item ? (
           <li key={item.key}>
-            <LessonUnit strand={strand} g={item} book={books.size > 1} current={current} />
+            <LessonUnit
+              strand={strand}
+              g={item}
+              book={books.size > 1}
+              current={current}
+              assign={assign}
+            />
           </li>
         ) : item.parts.length > 1 && !item.locked ? (
           <li key={item.id} data-unit-group={item.id} className="flex flex-col gap-2">
             <UnitCard strand={strand} u={item} />
+            {assign && <AssignLink id={item.id} label={t("assignThis")} />}
             <ol
               aria-label={t("lessonsCount", { n: item.parts.length })}
               className="flex flex-wrap gap-2 ps-4"
@@ -56,8 +66,9 @@ export async function UnitGroups({
             </ol>
           </li>
         ) : (
-          <li key={item.id}>
+          <li key={item.id} className="flex flex-col gap-1">
             <UnitCard strand={strand} u={item} />
+            {assign && <AssignLink id={item.id} label={t("assignThis")} />}
           </li>
         ),
       )}
@@ -70,11 +81,13 @@ async function LessonUnit({
   g,
   book,
   current,
+  assign,
 }: {
   strand: string;
   g: Grouped<Card>;
   book: boolean;
   current?: string;
+  assign: boolean;
 }) {
   const t = await getTranslations("Units");
   const done = g.lessons.filter((l) => l.done).length;
@@ -103,11 +116,26 @@ async function LessonUnit({
       </summary>
       <ol className="mt-2 grid gap-2 ps-4 sm:grid-cols-2 xl:grid-cols-3">
         {g.lessons.map((l) => (
-          <li key={l.id}>
+          <li key={l.id} className="flex flex-col gap-1">
             <UnitCard strand={strand} u={l} />
+            {assign && <AssignLink id={l.id} label={t("assignThis")} />}
           </li>
         ))}
       </ol>
     </details>
+  );
+}
+
+/** Beside a lesson, for teachers: straight to "Assign lessons" with this lesson ticked. */
+function AssignLink({ id, label }: { id: string; label: string }) {
+  return (
+    <Link
+      href={`/teacher/assign?unit=${id}`}
+      data-assign-lesson={id}
+      className="inline-flex min-h-9 items-center gap-1.5 self-end rounded-full border border-border bg-background px-3 text-sm font-semibold hover:bg-muted"
+    >
+      <Send aria-hidden className="size-4" />
+      {label}
+    </Link>
   );
 }

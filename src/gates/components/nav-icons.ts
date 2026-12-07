@@ -29,6 +29,7 @@ import {
   Users,
   UsersRound,
   Wifi,
+  Send,
 } from "lucide-react";
 
 /** An icon for each kind of page, by the last part of its registry key. */
@@ -54,6 +55,7 @@ export const ICONS: Record<string, LucideIcon> = {
   profile: UserRound,
   library: Library,
   assignments: ClipboardList,
+  assign: Send,
   groups: UsersRound,
   roster: UserMinus,
   coachingLog: NotebookPen,

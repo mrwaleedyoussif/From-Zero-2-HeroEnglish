@@ -22,11 +22,8 @@ export async function mayOpenHandwriting(actor: Actor, _style?: Style): Promise<
     .eq("id", schoolId)
     .maybeSingle();
   const audience = school && audienceFor(school);
-  return (
-    !!audience &&
-    (await departmentsForLearner(audience, actor.effective.id)).some(
-      (d) => !d.soon && d.home === HOME,
-    )
+  return (await departmentsForLearner(audience ?? null, actor.effective.id)).some(
+    (d) => !d.soon && d.home === HOME,
   );
 }
 

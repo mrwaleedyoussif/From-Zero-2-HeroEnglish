@@ -50,12 +50,10 @@ async function Departments({ actor }: { actor: Actor }) {
       ? { data: null }
       : await db.from("schools").select("code, name_en").eq("id", schoolId).maybeSingle();
   const audience = school && audienceFor(school);
-  if (!staff && !audience) return null;
   const list = staff
     ? allDepartments()
-    : audience
-      ? await departmentsForLearner(audience, actor.effective.id)
-      : [];
+    : await departmentsForLearner(audience ?? null, actor.effective.id);
+  if (list.length === 0) return null;
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
   const t = await getTranslations({ locale, namespace: "Departments" });
   return (

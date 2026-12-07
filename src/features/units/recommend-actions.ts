@@ -26,7 +26,8 @@ const who = z.object({
   /** Assigned (required, needs a date) rather than only recommended. */
   required: z.boolean(),
 });
-const unitInput = who.extend({ unit: z.string().regex(/^[A-Z0-9-]{3,40}$/) });
+/** One unit from its own page, or the lessons ticked on a student's page. */
+const unitInput = who.extend({ units: z.array(z.string().regex(/^[A-Z0-9-]{3,40}$/)).max(20) });
 const courseInput = who.extend({
   strand: z.string().regex(/^[A-Z]{1,8}$/),
   level: z.enum(LEVELS).optional(),
@@ -81,17 +82,20 @@ const extra = (i: z.infer<typeof who>) => ({
 export async function recommendUnit(_p: unknown, form: FormData): Promise<ActionResult> {
   const required = form.get("mode") === "assign";
   return runAction(async () => {
-    const i = unitInput.parse({ ...whoFrom(form), unit: form.get("unit") });
+    const i = unitInput.parse({ ...whoFrom(form), units: form.getAll("unit").map(String) });
+    if (i.units.length === 0) throw new ActionError("unitNone");
     const targets = await targetsOf(i);
     const db = await createClient();
-    const { error } = await db.rpc("recommend_unit", {
-      p_class: i.class_id,
-      p_unit: i.unit,
-      p_targets: targets,
-      p_note: i.note ?? "",
-      ...extra(i),
-    });
-    if (error) refused(error);
+    for (const unit of new Set(i.units)) {
+      const { error } = await db.rpc("recommend_unit", {
+        p_class: i.class_id,
+        p_unit: unit,
+        p_targets: targets,
+        p_note: i.note ?? "",
+        ...extra(i),
+      });
+      if (error) refused(error);
+    }
     revalidatePath("/", "layout");
     return undefined;
   }).then(sent(required));

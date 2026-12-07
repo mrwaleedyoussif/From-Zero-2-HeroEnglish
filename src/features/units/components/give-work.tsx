@@ -9,9 +9,10 @@ import { Link } from "@/i18n/navigation";
 import type { Actor } from "@/lib/auth/session";
 import { classesForStudent } from "../given-work";
 import { strandUnits } from "../queries";
-import { recommendCourse, recommendUnit } from "../recommend-actions";
+import { recommendCourse } from "../recommend-actions";
 import { courseLabel } from "../recommended";
 import { LEVELS } from "../schema";
+import { GiveUnits } from "./give-units";
 import { GiveWhen as When } from "./give-when";
 import { UnitPanel } from "./unit-panel";
 import { GivenList } from "./given-list";
@@ -24,8 +25,9 @@ const chip = (on: boolean) =>
   `rounded-full border px-3 py-1 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`;
 
 /**
- * On a student's page: give them a lesson, a unit or a whole department (a skill), as a
- * suggestion or as required work with a date. Below it, what they were already given.
+ * On a student's page: give them a lesson of a course (department, then level, unit and
+ * lesson, a tap each), a whole department (a skill) or a library lesson, as a suggestion or as
+ * required work with a date. Below it, what they were already given.
  */
 export async function GiveWork({
   actor,
@@ -33,6 +35,8 @@ export async function GiveWork({
   here,
   kind,
   course,
+  level,
+  unit,
   locale,
 }: {
   actor: Actor;
@@ -40,6 +44,9 @@ export async function GiveWork({
   here: string;
   kind: GiveKind;
   course?: string;
+  /** The level and the unit chosen so far, when giving a lesson of a course. */
+  level?: string;
+  unit?: string;
   locale: string;
 }) {
   const t = await getTranslations("GiveWork");
@@ -54,8 +61,11 @@ export async function GiveWork({
   const chosen = strands.includes(course ?? "") ? course : undefined;
   const units = chosen && kind !== "lesson" ? await strandUnits(actor, chosen) : [];
   const levels = LEVELS.filter((l) => units.some((u) => u.level === l));
-  const lessons = kind === "lesson" ? await assignableLessons(actor) : [];
-  const href = (k: GiveKind, c?: string) => `${here}?give=${k}${c ? `&course=${c}` : ""}#give-work`;
+  // Library lessons are offered only once the library has some.
+  const lessons = await assignableLessons(actor);
+  const kinds = GIVE_KINDS.filter((k) => k !== "lesson" || lessons.length > 0);
+  const href = (k: GiveKind, c?: string, l?: string, u?: string) =>
+    `${here}?give=${k}${c ? `&course=${c}` : ""}${l ? `&level=${encodeURIComponent(l)}` : ""}${u ? `&unit=${u}` : ""}#give-work`;
   const hidden = cls && (
     <>
       <input type="hidden" name="class_id" value={cls.id} />
@@ -77,7 +87,7 @@ export async function GiveWork({
         ) : (
           <div className="flex flex-col gap-4">
             <nav aria-label={t("what")} className="flex flex-wrap gap-2">
-              {GIVE_KINDS.map((k) => (
+              {kinds.map((k) => (
                 <Link key={k} href={href(k, chosen)} data-give={k} className={chip(k === kind)}>
                   {t(`kinds.${k}`)}
                 </Link>
@@ -129,44 +139,34 @@ export async function GiveWork({
             {kind !== "lesson" && chosen && units.length === 0 && (
               <p className="text-sm text-muted-foreground">{t("noUnits")}</p>
             )}
-            {kind !== "lesson" && chosen && units.length > 0 && (
+            {kind === "unit" && chosen && units.length > 0 && (
+              <GiveUnits
+                cards={units}
+                level={level}
+                unit={unit}
+                href={(l, u) => href("unit", chosen, l, u)}
+                hidden={hidden}
+              />
+            )}
+            {kind === "skill" && chosen && units.length > 0 && (
               <ActionForm
-                action={kind === "unit" ? recommendUnit : recommendCourse}
+                action={recommendCourse}
                 className="flex flex-col gap-3"
                 successMessage="recommended"
               >
                 {hidden}
-                {kind === "unit" ? (
-                  <label className="flex flex-col gap-1 text-sm font-semibold">
-                    {t("kinds.unit")}
-                    <select name="unit" required className={field}>
-                      {levels.map((level) => (
-                        <optgroup key={level} label={level}>
-                          {units
-                            .filter((u) => u.level === level)
-                            .map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.title}
-                              </option>
-                            ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <label className="flex flex-col gap-1 text-sm font-semibold">
-                    {t("level")}
-                    <input type="hidden" name="strand" value={chosen} />
-                    <select name="level" className={field}>
-                      <option value="">{t("wholeCourse")}</option>
-                      {levels.map((l) => (
-                        <option key={l} value={l}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                  {t("level")}
+                  <input type="hidden" name="strand" value={chosen} />
+                  <select name="level" className={field}>
+                    <option value="">{t("wholeCourse")}</option>
+                    {levels.map((l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <When lesson={false} />
                 <Button type="submit" className="self-start" data-give-send>
                   {t("send")}

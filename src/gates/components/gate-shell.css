@@ -214,7 +214,7 @@
     visibility 0s 0.3s;
 }
 
-/* The task bar: every page as an icon, along the bottom; the open page is gold with a mark. */
+/* The task bar: the main pages as icons, along the bottom; the open page is gold with a mark. */
 .side-bar {
   color: #e2e8f0;
   background: linear-gradient(100deg, #0e223d, #16356b 55%, #3b2a7a);

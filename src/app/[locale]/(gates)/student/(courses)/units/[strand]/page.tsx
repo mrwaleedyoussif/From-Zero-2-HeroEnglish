@@ -45,6 +45,7 @@ export default async function UnitsPage({
     units[0]
   )?.id;
   const mayRecommend = !actor.viewAs && (await canSomewhere(actor, "lessons:assign"));
+  const mayAssign = mayRecommend && (await canSomewhere(actor, "gate:teacher"));
   const levels = LEVELS.filter((level) => units.some((u) => u.level === level));
   const here = `/student/units/${strand}`;
 
@@ -100,6 +101,7 @@ export default async function UnitsPage({
             strand={strand}
             units={units.filter((u) => u.level === level)}
             current={current}
+            assign={mayAssign}
           />
         </section>
       ))}

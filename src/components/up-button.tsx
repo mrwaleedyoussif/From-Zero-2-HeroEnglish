@@ -22,10 +22,13 @@ export function UpButton() {
         if (near) near.click();
         else router.push(up);
       }}
-      className="fixed start-4 bottom-24 z-30 inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-white/70 bg-primary px-4 font-bold text-primary-foreground shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring print:hidden"
+      title={t("up")}
+      // On the edge, half-way up, opposite the menu button: there it never rests on a button
+      // at the foot of a page.
+      className="fixed start-0 top-1/2 z-30 flex h-12 w-8 -translate-y-1/2 items-center justify-center rounded-e-2xl border-2 border-s-0 border-white/70 bg-primary text-primary-foreground shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-12 print:hidden"
     >
-      <ArrowUp aria-hidden className="size-5" />
-      {t("up")}
+      <ArrowUp aria-hidden className="size-6" />
+      <span className="sr-only">{t("up")}</span>
     </button>
   );
 }

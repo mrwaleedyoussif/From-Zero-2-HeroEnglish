@@ -1933,14 +1933,14 @@ isOneToOne: false
                   ]
                 },"student_departments": {
                   Row: {
-                    "created_at": string,"department": string,"set_by": string | null,"student_id": string
+                    "created_at": string,"department": string,"set_by": string | null,"state": string,"student_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"department": string,"set_by"?: string | null,"student_id": string
+                    "created_at"?: string,"department": string,"set_by"?: string | null,"state"?: string,"student_id": string
                   }
                   Update: {
-                    "created_at"?: string,"department"?: string,"set_by"?: string | null,"student_id"?: string
+                    "created_at"?: string,"department"?: string,"set_by"?: string | null,"state"?: string,"student_id"?: string
                   }
                   Relationships: [
                     {
@@ -2692,6 +2692,9 @@ isOneToOne: false
                            },
 "set_student_departments":
 { Args: { "p_departments": (string)[],"p_student": string }; Returns: number
+                           },
+"set_user_departments":
+{ Args: { "p_items": Json,"p_user": string }; Returns: number
                            },
 "staff_last_seen":
 { Args: { "p_school": string }; Returns: {

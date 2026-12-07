@@ -1,7 +1,13 @@
 import "server-only";
 import { audienceFor } from "@/features/departments/catalog";
-import { showsMocks } from "@/features/departments/content-limit";
-import { contentLimit, departmentsForLearner } from "@/features/departments/states";
+import { departmentOfStrand, showsMocks } from "@/features/departments/content-limit";
+import {
+  allDepartments,
+  contentLimit,
+  departmentsForLearner,
+  departmentsForStaff,
+  userStates,
+} from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +18,11 @@ import { createClient } from "@/lib/supabase/server";
  * the table themselves: after this check the server reads for them.
  */
 export async function mayOpenStrand(actor: Actor, strand: string): Promise<boolean> {
-  if (await canSomewhere(actor, "content:view")) return true;
+  if (await canSomewhere(actor, "content:view")) {
+    const mine = departmentOfStrand(await departmentsForStaff(actor.effective.id), strand);
+    // A course outside every department stays open to staff, as before.
+    return mine ? !mine.soon : !departmentOfStrand(allDepartments(), strand);
+  }
   const schoolId = actor.effective.school_id;
   if (!schoolId) return false;
   const db = await createClient();
@@ -32,7 +42,12 @@ export async function mayOpenStrand(actor: Actor, strand: string): Promise<boole
  * content); learners get the strands of the departments open to them.
  */
 export async function openStrands(actor: Actor): Promise<string[] | null> {
-  if (await canSomewhere(actor, "content:view")) return null;
+  if (await canSomewhere(actor, "content:view")) {
+    if ((await userStates(actor.effective.id)).size === 0) return null;
+    return (await departmentsForStaff(actor.effective.id))
+      .filter((d) => !d.soon)
+      .flatMap((d) => d.strands ?? (d.strand ? [d.strand] : []));
+  }
   const schoolId = actor.effective.school_id;
   if (!schoolId) return [];
   const db = await createClient();

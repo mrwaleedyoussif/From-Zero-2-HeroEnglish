@@ -98,7 +98,11 @@ export function SpeakingTask({
           <b>{t("speaking.follow")}</b> <span dir="ltr">{task.follow.join(" ")}</span>
         </p>
       )}
-      {task.time && <p className="text-sm">{t("speaking.time", { time: task.time })}</p>}
+      {task.time && (
+        <p className="text-sm">
+          <b>{t("speaking.time")}</b> <bdi dir="ltr">{task.time}</bdi>
+        </p>
+      )}
       {!listen.supported ? (
         <p className="text-sm font-semibold">{t("speaking.unsupported")}</p>
       ) : (

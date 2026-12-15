@@ -643,14 +643,14 @@ isOneToOne: false
                   ]
                 },"free_placement_settings": {
                   Row: {
-                    "id": boolean,"level_tests": boolean,"open": boolean,"updated_at": string
+                    "id": boolean,"level_tests": boolean,"open": boolean,"updated_at": string,"writing_price": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string
+                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string,"writing_price"?: number
                   }
                   Update: {
-                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string
+                    "id"?: boolean,"level_tests"?: boolean,"open"?: boolean,"updated_at"?: string,"writing_price"?: number
                   }
                   Relationships: [
                     
@@ -1338,6 +1338,38 @@ isOneToOne: false
     },{
       foreignKeyName: "placement_retakes_student_id_fkey"
       columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"placement_task_answers": {
+                  Row: {
+                    "answer": string,"attempt_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"kind": string,"marked_at": string | null,"marks": Json | null,"price": number | null,"requested_at": string | null,"stats": NonNullable<Json>,"status": string,"task_id": string,"tries": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"attempt_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"kind": string,"marked_at"?: string | null,"marks"?: Json | null,"price"?: number | null,"requested_at"?: string | null,"stats"?: NonNullable<Json>,"status"?: string,"task_id": string,"tries"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "answer"?: string,"attempt_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"kind"?: string,"marked_at"?: string | null,"marks"?: Json | null,"price"?: number | null,"requested_at"?: string | null,"stats"?: NonNullable<Json>,"status"?: string,"task_id"?: string,"tries"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "placement_task_answers_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "free_placement_attempts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "placement_task_answers_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "placement_task_answers_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]

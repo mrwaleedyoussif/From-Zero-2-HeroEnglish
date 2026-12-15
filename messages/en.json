@@ -2608,7 +2608,7 @@
       "writing": {
         "title": "Writing task",
         "include": "Include:",
-        "length": "Length: {length}",
+        "length": "Length:",
         "words": "{count, plural, one {# word} other {# words}}",
         "placeholder": "Write your answer here…",
         "ask": "Ask for correction (${price})",
@@ -2621,7 +2621,7 @@
       },
       "speaking": {
         "title": "Speaking task",
-        "time": "Speak for about {time}.",
+        "time": "Speaking time:",
         "asks": "Answer these questions:",
         "follow": "Then answer:",
         "pictures": "Look at the pictures.",

@@ -75,7 +75,11 @@ export function WritingTask({
           <b>{t("writing.include")}</b> <span dir="ltr">{task.include.join(" · ")}</span>
         </p>
       )}
-      {task.length && <p className="text-sm">{t("writing.length", { length: task.length })}</p>}
+      {task.length && (
+        <p className="text-sm">
+          <b>{t("writing.length")}</b> <bdi dir="ltr">{task.length}</bdi>
+        </p>
+      )}
       {marks ? (
         <>
           <p className="rounded-xl bg-white/5 p-3 text-sm whitespace-pre-line" dir="ltr">

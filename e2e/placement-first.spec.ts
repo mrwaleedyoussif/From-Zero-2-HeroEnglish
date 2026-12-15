@@ -67,7 +67,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(() => {
   sql(`delete from free_placement_attempts where created_at >= '${since}'`);
-  sql("delete from rate_limits where key like 'free:%'");
+  sql("delete from rate_limits where key like 'free:%' or key like 'task:%'");
   sql(`insert into visibility_rules (target_key, subject_type, subject_id, effect, note)
        select k, 'plan', p.id, 'hide', 'e2e: off'
        from unnest(array['feature.learnerOpenSignup', 'feature.placementFirst']) k, plans p
@@ -146,4 +146,71 @@ test("a school student without a level takes the test first and may start at ano
   await expect(page.locator("[data-chosen-level]")).toContainText(`You chose to start at ${other}`);
   await page.goto("/en/student/lessons");
   await expect(page).toHaveURL(/\/en\/student\/lessons$/);
+});
+
+test("after the result: a writing task waits for the Owner's approval, a speaking task to say", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto("/en/student-login");
+  await page.getByLabel("School code").fill("riy01");
+  await page.getByLabel("Username").fill("omar.s");
+  await page.getByLabel("PIN (6 digits)").fill("246810");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+  await page.goto("/en/placement");
+  const latest = await quickTest(page);
+  const result = page.url();
+
+  const writing = page.locator("[data-task='writing']");
+  await expect(writing).toHaveAttribute("data-task-status", "new");
+  await expect(writing.locator("[data-task-ask]")).toHaveText("Ask for correction ($5)");
+  await writing
+    .locator("[data-task-text]")
+    .fill("My favourite day is Friday because I visit my family.");
+  await writing.locator("[data-task-ask]").click();
+  await expect(writing).toHaveAttribute("data-task-status", "requested");
+  await expect(writing).toContainText("Pay $5 as the school tells you");
+  expect(
+    sql(`select status || ' ' || price from placement_task_answers
+         where attempt_id = ${latest} and kind = 'writing'`),
+  ).toBe("requested 5.00");
+  // Speaking: a button where the browser can listen, else a note.
+  await expect(
+    page
+      .locator("[data-task='speaking']")
+      .locator("[data-task-speak], :text('cannot listen')")
+      .first(),
+  ).toBeVisible();
+
+  // Someone else with the result link sees the result but not the tasks.
+  const other = await (await browser.newContext()).newPage();
+  await other.goto(result);
+  await expect(other.locator("[data-free-result]").first()).toBeVisible();
+  await expect(other.locator("[data-free-tasks]")).toHaveCount(0);
+
+  // The Owner: approving needs the AI reader (off here), declining works and is audited.
+  const owner = await (await browser.newContext()).newPage();
+  await signInByEmail(owner, "owner@demo.linguapath.test");
+  await owner.goto("/en/owner/corrections");
+  const item = owner
+    .locator("[data-correction='requested']")
+    .filter({ hasText: "visit my family" });
+  await expect(item).toBeVisible();
+  await expect(owner.getByText("AI marking is off")).toBeVisible();
+  await item.locator("[data-correction-approve]").click();
+  await expect(item.getByRole("alert")).toBeVisible();
+  await item.getByRole("button", { name: "Not paid: decline" }).click();
+  await expect(
+    owner.locator("[data-correction='declined']").filter({ hasText: "visit my family" }),
+  ).toBeVisible();
+  expect(
+    sql(`select count(*) from audit_log a join placement_task_answers t on t.id = a.target_id
+         where a.action = 'billing.correction_declined' and t.attempt_id = ${latest}`),
+  ).toBe("1");
+
+  await page.reload();
+  await expect(writing).toHaveAttribute("data-task-status", "declined");
+  await expect(writing).toContainText("You can change your writing and ask again.");
 });

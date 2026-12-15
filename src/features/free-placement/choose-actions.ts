@@ -7,7 +7,7 @@ import { canSomewhere } from "@/lib/auth/can";
 import { getActor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { levelLabel } from "./levels";
+import { startLabel } from "./levels";
 
 const chooseSchema = z.object({
   attempt: z.uuid(),
@@ -37,7 +37,7 @@ export async function chooseStartLevel(input: {
       .not("finished_at", "is", null)
       .maybeSingle();
     if (!row?.level) throw new ActionError("forbidden");
-    const suggested = levelLabel(row.level);
+    const suggested = startLabel(row.level);
     const chosen = level && level !== suggested ? level : null;
     const { error } = await admin
       .from("free_placement_attempts")

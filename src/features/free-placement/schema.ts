@@ -1,12 +1,20 @@
 import { z } from "zod";
-import { LENGTH_STEP, LEVELS, MAX_LENGTH, MIN_LENGTH, SKILLS } from "./levels";
+import {
+  AGES,
+  LENGTH_STEP,
+  LEVELS,
+  MAX_LENGTH,
+  MIN_LENGTH,
+  MCQ_SKILLS,
+  type Skill,
+} from "./levels";
 
 const oid = z.string().regex(/^o[1-4]$/);
 
 /** One question of the bank, as kept in content/placement/<LEVEL>.json. */
 export const bankItemSchema = z.object({
-  id: z.string().regex(/^[A-C][12]P?-[A-Z]{2}-\d{4}$/),
-  skill: z.enum(SKILLS),
+  id: z.string().regex(/^PB-(GR|VO|RE|LI)-[A-Z0-9]+-[YTA]-\d{4}$/),
+  skill: z.enum(MCQ_SKILLS),
   subskill: z.string().min(1),
   can_do: z.string().min(1),
   type: z.string().min(1),
@@ -14,6 +22,7 @@ export const bankItemSchema = z.object({
   p: z.number().gt(0).lt(1),
   pool: z.enum(["practice", "placement", "level_test"]),
   topic: z.string(),
+  age: z.enum(AGES),
   stem: z.string().min(1),
   options: z.array(z.object({ oid, text: z.string().min(1) })).length(4),
   answer: oid,
@@ -32,7 +41,7 @@ export type ItemContent = Pick<
 
 /** A reading passage or a listening script shared by several questions. */
 export const bankSetSchema = z.object({
-  id: z.string().regex(/^[A-C][12]P?-(RT|AS)-\d{2}$/),
+  id: z.string().regex(/^PB-(RET|LIT)-[A-Z0-9]+-[YTA]-\d{3}$/),
   level: z.enum(LEVELS),
   kind: z.enum(["passage", "script"]),
   title: z.string().optional(),
@@ -61,6 +70,7 @@ export const startSchema = z.object({
     .max(MAX_LENGTH)
     .refine((n) => n % LENGTH_STEP === 0),
   listening: z.boolean(),
+  age: z.enum(AGES),
 });
 
 /** A question as the browser gets it: no key, options already in their order. */
@@ -69,7 +79,7 @@ export interface PublicQuestion {
   total: number;
   /** Seconds left on the clock, as the server counts them. */
   left: number;
-  skill: (typeof SKILLS)[number];
+  skill: Skill;
   stem: string;
   options: { oid: string; text: string }[];
   /** Second question on the same text: the text stays, only the question changes. */

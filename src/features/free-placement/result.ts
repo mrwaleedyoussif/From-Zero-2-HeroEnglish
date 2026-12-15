@@ -6,12 +6,14 @@ export interface SkillResult {
   skill: Skill;
   asked: number;
   right: number;
-  /** Level index (0 = A1 … 9 = C2) and the same ability on the 0–100 scale. */
+  /** Level index (0 = Pre-A1 … 10 = C2) and the same ability on the 0–100 scale. */
   level: number;
   score: number;
 }
 
 export interface Summary {
+  /** 11 = the scale with Pre-A1 (from the 4,000-item bank); missing = the old A1–C2 scale. */
+  scale?: 11;
   level: number;
   score: number;
   asked: number;
@@ -82,6 +84,7 @@ export function summarise(asked: readonly AskedItem[]): Summary {
     .filter((a) => a.right && a.level >= level - 1)
     .sort((a, b) => b.level - a.level);
   return {
+    scale: 11,
     level,
     score: scoreOf(overall.theta),
     asked: asked.length,

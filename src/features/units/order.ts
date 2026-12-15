@@ -24,6 +24,13 @@ export function openUnits(steps: readonly Step[], level: Level | null): Set<stri
   return open;
 }
 
-/** The placement result (A1…C2) as a course level; anything else means "no level yet". */
+/**
+ * The placement result (A1…C2) as a course level; anything else means "no level yet". Pre-A1,
+ * below the first course level, starts at A1.
+ */
 export const courseLevel = (cefr: string | null | undefined): Level | null =>
-  (LEVELS as readonly string[]).includes(cefr ?? "") ? (cefr as Level) : null;
+  cefr === "Pre-A1"
+    ? "A1"
+    : (LEVELS as readonly string[]).includes(cefr ?? "")
+      ? (cefr as Level)
+      : null;

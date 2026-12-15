@@ -1,20 +1,22 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { LEVELS, type Skill } from "./levels";
+import { forAge } from "./ages";
+import { type Age, LEVELS, type Skill } from "./levels";
 import type { PoolItem } from "./pick";
 import type { ItemContent, SetContent } from "./schema";
 
 const KEEP_MS = 10 * 60_000;
-let kept: { at: number; rows: Promise<(PoolItem & { pool: string })[]> } | null = null;
+type Row = PoolItem & { pool: string; age: Age | null };
+let kept: { at: number; rows: Promise<Row[]> } | null = null;
 
-async function read(): Promise<(PoolItem & { pool: string })[]> {
+async function read(): Promise<Row[]> {
   const db = createAdminClient();
   // One request per level: the API returns at most 1000 rows at a time.
   const pages = await Promise.all(
     LEVELS.map((level) =>
       db
         .from("placement_bank_items")
-        .select("id, skill, subskill, topic, est_p, pool, set_id")
+        .select("id, skill, subskill, topic, est_p, pool, set_id, age")
         .eq("level", level)
         .eq("status", "active")
         .eq("needs_audio", false),
@@ -31,21 +33,22 @@ async function read(): Promise<(PoolItem & { pool: string })[]> {
       p: Number(r.est_p),
       set: r.set_id,
       pool: r.pool,
+      age: r.age as Age | null,
     }));
   });
 }
 
 /**
- * The questions the public test may draw from, without wording or keys, kept in memory for
- * ten minutes. The printed level tests stay out unless the Owner allows them.
+ * The questions the public test may draw from for one age group, without wording or keys, kept
+ * in memory for ten minutes. The printed level tests stay out unless the Owner allows them.
  */
-export async function bankPool(levelTests: boolean): Promise<PoolItem[]> {
+export async function bankPool(levelTests: boolean, age: Age = "A"): Promise<PoolItem[]> {
   if (!kept || Date.now() - kept.at > KEEP_MS) {
     kept = { at: Date.now(), rows: read() };
     kept.rows.catch(() => (kept = null));
   }
   const rows = await kept.rows;
-  return levelTests ? rows : rows.filter((r) => r.pool !== "level_test");
+  return forAge(levelTests ? rows : rows.filter((r) => r.pool !== "level_test"), age);
 }
 
 /** Forget the kept list (after the Owner loads the bank). */

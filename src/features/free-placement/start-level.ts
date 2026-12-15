@@ -1,7 +1,7 @@
 import "server-only";
 import { getActor } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { levelLabel } from "./levels";
+import { startLabel } from "./levels";
 
 export interface StartChoice {
   attempt: string;
@@ -31,5 +31,5 @@ export async function startChoice(attempt: string): Promise<StartChoice | null> 
   // Before the chosen_level migration: the level alone.
   const data = first.error ? (await mine("level")).data : first.data;
   if (!data?.level) return null;
-  return { attempt, suggested: levelLabel(data.level), chosen: data.chosen_level ?? null };
+  return { attempt, suggested: startLabel(data.level), chosen: data.chosen_level ?? null };
 }

@@ -31,9 +31,10 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export async function startFree(input: {
   length: number;
   listening: boolean;
+  age: string;
 }): Promise<ActionResult> {
   return runAction(async () => {
-    const { length, listening } = startSchema.parse(input);
+    const { length, listening, age } = startSchema.parse(input);
     const settings = await freeSettings();
     if (!settings.open) throw new ActionError("freeClosed");
     if (!(await signedUp())) throw new ActionError("freeSignUp");
@@ -45,7 +46,7 @@ export async function startFree(input: {
       { key: `free:device:${device}`, ...START_DEVICE },
     ]);
     if (!ok) throw new ActionError("rateLimited");
-    const pool = await bankPool(settings.levelTests);
+    const pool = await bankPool(settings.levelTests, age);
     if (pool.length === 0) throw new ActionError("freeClosed");
 
     const db = createAdminClient();
@@ -62,7 +63,7 @@ export async function startFree(input: {
       ),
     ];
     const actor = await getActor();
-    const sitting = { length, listening, seed: randomInt(1, 2 ** 31 - 1), items: [], avoid };
+    const sitting = { length, listening, age, seed: randomInt(1, 2 ** 31 - 1), items: [], avoid };
     const queue = await fillQueue(sitting, pool);
     if (queue.length === 0) throw new ActionError("freeClosed");
     const secret = randomBytes(24).toString("hex");
@@ -75,6 +76,7 @@ export async function startFree(input: {
           user_id: actor && !actor.viewAs ? actor.real.id : null,
           length,
           listening,
+          age,
           seed: sitting.seed,
           queue: asJson(queue),
           avoid: asJson(avoid),
@@ -119,7 +121,7 @@ export async function answerFree(n: number, choice: string | null): Promise<Acti
     let queue = s.queue.slice(1);
     const settings = await freeSettings();
     if (queue.length === 0 && items.length < s.length)
-      queue = await fillQueue({ ...s, items }, await bankPool(settings.levelTests));
+      queue = await fillQueue({ ...s, items }, await bankPool(settings.levelTests, s.age));
     const over = queue.length === 0 || left <= 1;
     const { data } = check(
       await createAdminClient()
@@ -165,7 +167,7 @@ export async function dropListening(): Promise<ActionResult<Step>> {
     const fresh = { ...s, listening: false };
     const queue =
       s.queue[0]?.skill === "LS"
-        ? await fillQueue(fresh, await bankPool(settings.levelTests))
+        ? await fillQueue(fresh, await bankPool(settings.levelTests, s.age))
         : s.queue;
     check(
       await createAdminClient()

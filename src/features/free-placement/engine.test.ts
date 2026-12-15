@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { mulberry32, stepRng } from "../placement/engine/rng";
+import { forAge } from "./ages";
 import { estimate } from "./estimate";
 import {
   centre,
@@ -9,7 +10,8 @@ import {
   LEVELS,
   nearestLevel,
   scoreOf,
-  SKILLS,
+  type Age,
+  MCQ_SKILLS,
   type Skill,
 } from "./levels";
 import { arrange, nextPlace } from "./order";
@@ -26,12 +28,13 @@ interface BankFile {
     topic: string;
     p: number;
     pool: string;
+    age: Age;
     set?: string;
     audio?: string;
   }[];
 }
-/** The real bank as the public test uses it: no level-test pool, nothing that needs audio. */
-const POOL: PoolItem[] = LEVELS.flatMap((level, index) => {
+/** The real bank as the public test uses it, for each age group. */
+const BANK = LEVELS.flatMap((level, index) => {
   const file = JSON.parse(readFileSync(`content/placement/${level}.json`, "utf8")) as BankFile;
   return file.items
     .filter((i) => i.pool !== "level_test" && !i.audio)
@@ -43,8 +46,10 @@ const POOL: PoolItem[] = LEVELS.flatMap((level, index) => {
       topic: i.topic,
       p: i.p,
       set: i.set ?? null,
+      age: i.age,
     }));
 });
+const POOL: PoolItem[] = forAge(BANK, "A");
 
 /** A whole sitting by a taker of a given ability, answering as the scale predicts. */
 function sit(
@@ -81,7 +86,7 @@ describe("free placement: plan", () => {
       const tour = slots.filter((s) => s.stage === "tour");
       for (let level = 0; level < LEVELS.length; level++)
         expect(tour.filter((s) => s.level === level)).toHaveLength(tourPerLevel(length));
-      for (const skill of SKILLS)
+      for (const skill of MCQ_SKILLS)
         expect(slots.filter((s) => s.skill === skill).length).toBeGreaterThanOrEqual(7);
       slots.forEach((s, i) => {
         if (s.pair === 1)
@@ -135,9 +140,11 @@ describe("free placement: a whole sitting on the real bank", () => {
     const asked = sit(150, 42, centre(4));
     expect(new Set(asked.map((a) => a.id)).size).toBe(150);
     const texts = asked.filter((a) => a.set).map((a) => a.set);
-    for (const t of new Set(texts)) expect(texts.filter((x) => x === t)).toHaveLength(2);
+    // A text comes with two questions, or one when its recording has only one.
+    for (const t of new Set(texts))
+      expect(texts.filter((x) => x === t).length).toBeLessThanOrEqual(2);
     expect(new Set(asked.map((a) => a.level)).size).toBe(LEVELS.length);
-    expect(new Set(asked.map((a) => a.skill)).size).toBe(SKILLS.length);
+    expect(new Set(asked.map((a) => a.skill)).size).toBe(MCQ_SKILLS.length);
   });
   it("follows the taker: after the tour a strong taker gets harder questions", () => {
     const mean = (ability: number) => {
@@ -167,6 +174,21 @@ describe("free placement: a whole sitting on the real bank", () => {
   });
 });
 
+describe("free placement: age groups", () => {
+  it("asks each group its own questions, and older ones where it has none", () => {
+    const young = forAge(BANK, "Y");
+    const teens = forAge(BANK, "T");
+    const at = (pool: typeof BANK, level: string) =>
+      new Set(pool.filter((i) => LEVELS[i.level] === level).map((i) => i.age));
+    expect(at(young, "A1")).toEqual(new Set(["Y"]));
+    expect(at(young, "B2")).toEqual(new Set(["T"]));
+    expect(at(young, "C2")).toEqual(new Set(["A"]));
+    expect(at(teens, "C2")).toEqual(new Set(["A"]));
+    for (const pool of [young, teens, POOL])
+      expect(new Set(pool.map((i) => i.level)).size).toBe(LEVELS.length);
+  });
+});
+
 describe("free placement: scale and result", () => {
   it("moves up with right answers and down with wrong ones", () => {
     const b = centre(4);
@@ -180,15 +202,15 @@ describe("free placement: scale and result", () => {
     ]).theta;
     expect(up).toBeGreaterThan(down);
     expect(nearestLevel(-99)).toBe(0);
-    expect(nearestLevel(99)).toBe(9);
-    expect(scoreOf(centre(0))).toBeLessThan(scoreOf(centre(9)));
+    expect(nearestLevel(99)).toBe(10);
+    expect(scoreOf(centre(0))).toBeLessThan(scoreOf(centre(10)));
     expect(scoreOf(-99)).toBe(0);
     expect(scoreOf(99)).toBe(100);
   });
   it("names skills, what to practise and what is already there", () => {
     const result = summarise(sit(60, 77, centre(3), false));
     expect(result.skills.map((s) => s.skill)).not.toContain("LS");
-    expect(result.skills).toHaveLength(5);
+    expect(result.skills).toHaveLength(3);
     expect(result.right).toBe(result.skills.reduce((s, k) => s + k.right, 0));
     expect(result.practise.length).toBeGreaterThan(0);
     expect(new Set(result.practise).size).toBe(result.practise.length);

@@ -70,7 +70,7 @@ export async function ResultView({
         >
           ▼
         </span>
-        <ol className="grid grid-cols-10 gap-0.5 text-center text-[11px] font-bold sm:text-xs">
+        <ol className="grid grid-cols-11 gap-0.5 text-center text-[10px] leading-tight font-bold sm:text-xs">
           {LEVELS.map((_, i) => (
             <li
               key={i}

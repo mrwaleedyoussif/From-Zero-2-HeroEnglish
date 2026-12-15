@@ -6,6 +6,7 @@ export const studentGate = defineGate({
   permission: "gate:student",
   priority: 50,
   theme: "student",
+  placementFirst: true,
   nav: [
     { key: "nav.student.home", main: true, href: "/student" },
     {

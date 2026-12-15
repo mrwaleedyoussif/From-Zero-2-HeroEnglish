@@ -697,7 +697,9 @@
       "webPush": "Web push notifications",
       "parentGate": "Parent portal",
       "unitOrder": "Units one after another",
-      "learnerTrial": "Free trial for new learners"
+      "learnerTrial": "Free trial for new learners",
+      "learnerOpenSignup": "Open sign-up: new learners get in at once",
+      "placementFirst": "Placement test first for learners without a level"
     },
     "limit": {
       "students": "Max students",
@@ -2451,7 +2453,16 @@
     "lengthValue": "{n} questions · {minutes} minutes",
     "lengthHint": "More questions give a more exact result. You get one minute for each question. The clock starts with the test and does not stop, even if you leave the page.",
     "listening": "Include listening (I can hear sound on this device)",
-    "start": "Start the test",
+    "start": {
+      "title": "We suggest you start at <level></level>",
+      "lead": "Your courses will open at this level. If it feels too easy or too hard, you can choose another level.",
+      "go": "Start at <level></level>",
+      "other": "Choose another level",
+      "pick": "Level",
+      "goOther": "Start at this level",
+      "chosen": "You chose to start at <level></level>.",
+      "failed": "That did not save. Please try again."
+    },
     "starting": "Starting…",
     "resume": "You have a test under way: question {n} of {total}.",
     "continue": "Continue",

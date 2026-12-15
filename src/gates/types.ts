@@ -31,6 +31,8 @@ export interface GateConfig {
   sidebar?: readonly SidebarBlock[];
   /** Registry widget keys shown on the gate home, in order. */
   homeWidgets: readonly string[];
+  /** A learner with no level yet takes the placement test before entering (feature.placementFirst). */
+  placementFirst?: boolean;
 }
 
 export function defineGate<const G extends GateConfig>(gate: G): G {

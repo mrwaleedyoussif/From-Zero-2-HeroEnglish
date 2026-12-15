@@ -6,6 +6,8 @@ import { Feedback } from "@/features/free-placement/components/feedback";
 import { FreeShell } from "@/features/free-placement/components/free-shell";
 import { PrintButton } from "@/features/free-placement/components/print-button";
 import { ResultView } from "@/features/free-placement/components/result-view";
+import { StartLevel } from "@/features/free-placement/components/start-level";
+import { startChoice } from "@/features/free-placement/start-level";
 import { Review } from "@/features/free-placement/components/review";
 import { itemContents } from "@/features/free-placement/pool";
 import { Link } from "@/i18n/navigation";
@@ -28,11 +30,13 @@ export default async function FreePlacementResultPage({
   const contents = await itemContents(sitting.items.map((i) => i.id));
   const canDo = new Map([...contents].map(([key, c]) => [key, c.can_do]));
   const member = !!(await getActor());
+  const choice = await startChoice(sitting.id);
   const pill =
     "inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#1b3157] px-5 font-semibold text-white outline-none hover:bg-[#274472] focus-visible:ring-2 focus-visible:ring-white";
   return (
     <FreeShell wide>
       <ResultView result={sitting.result} listening={sitting.listening} length={sitting.length} />
+      {choice && <StartLevel choice={choice} />}
       <Feedback result={sitting.result} canDo={canDo} />
       <Review asked={sitting.items} contents={contents} locale={locale} />
       <div className="fp-noprint flex flex-wrap items-center gap-3">

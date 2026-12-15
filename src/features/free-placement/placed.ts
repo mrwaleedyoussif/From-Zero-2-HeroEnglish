@@ -1,22 +1,29 @@
 import "server-only";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentSitting } from "./attempts";
 import { levelLabel } from "./levels";
 
 /**
- * The level a learner reached in the free placement test ("A1+"), or null before any. A test
- * taken on this device before signing in (while waiting for approval) becomes theirs here.
+ * The level a learner starts at after the free placement test ("A1+"): the one they chose on
+ * the result page, else the one the test suggested; null before any test. A test taken on this
+ * device before signing in becomes theirs here. Cached per request.
  */
-export async function freePlacedLevel(studentId: string): Promise<string | null> {
+export const freePlacedLevel = cache(async (studentId: string): Promise<string | null> => {
   const db = createAdminClient();
-  const { data } = await db
-    .from("free_placement_attempts")
-    .select("level")
-    .eq("user_id", studentId)
-    .not("finished_at", "is", null)
-    .order("finished_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const latest = (columns: string) =>
+    db
+      .from("free_placement_attempts")
+      .select(columns)
+      .eq("user_id", studentId)
+      .not("finished_at", "is", null)
+      .order("finished_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ level: string | null; chosen_level?: string | null }>();
+  const first = await latest("level, chosen_level");
+  // Before the database has `chosen_level` (code deployed ahead of its migration).
+  const data = first.error ? (await latest("level")).data : first.data;
+  if (data?.chosen_level) return data.chosen_level;
   if (data?.level) return levelLabel(data.level);
   const here = await currentSitting().catch(() => null);
   if (!here?.finishedAt) return null;
@@ -28,4 +35,4 @@ export async function freePlacedLevel(studentId: string): Promise<string | null>
     .select("level")
     .maybeSingle();
   return mine?.level ? levelLabel(mine.level) : null;
-}
+});

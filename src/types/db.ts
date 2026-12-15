@@ -623,14 +623,14 @@ isOneToOne: false
                   ]
                 },"free_placement_attempts": {
                   Row: {
-                    "avoid": NonNullable<Json>,"created_at": string,"device": string,"finished_at": string | null,"id": string,"items": NonNullable<Json>,"length": number,"level": string | null,"listening": boolean,"queue": NonNullable<Json>,"result": Json | null,"score": number | null,"secret": string,"seed": number,"step": number,"updated_at": string,"user_id": string | null
+                    "avoid": NonNullable<Json>,"chosen_level": string | null,"created_at": string,"device": string,"finished_at": string | null,"id": string,"items": NonNullable<Json>,"length": number,"level": string | null,"listening": boolean,"queue": NonNullable<Json>,"result": Json | null,"score": number | null,"secret": string,"seed": number,"step": number,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avoid"?: NonNullable<Json>,"created_at"?: string,"device": string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length": number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret": string,"seed": number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device": string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length": number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret": string,"seed": number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "avoid"?: NonNullable<Json>,"created_at"?: string,"device"?: string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length"?: number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret"?: string,"seed"?: number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device"?: string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length"?: number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret"?: string,"seed"?: number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {

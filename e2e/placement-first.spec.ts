@@ -1,0 +1,146 @@
+import { execFileSync } from "node:child_process";
+import { expect, type Page, test } from "@playwright/test";
+import { signInByEmail } from "./helpers";
+
+// Needs the local Supabase and GENERAL_LEARNERS_ENABLED=true. global-setup switches open
+// sign-up and "placement test first" off for the other tests; this file switches them on.
+test.skip(
+  !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.GENERAL_LEARNERS_ENABLED !== "true",
+  "general learners not enabled",
+);
+test.describe.configure({ mode: "serial" });
+
+const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
+const SWITCHES = "('feature.learnerOpenSignup', 'feature.placementFirst')";
+const latest = "(select id from free_placement_attempts order by created_at desc limit 1)";
+let since = "";
+
+async function freshCode(email: string): Promise<string> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/generate_link`, {
+    method: "POST",
+    headers: {
+      apikey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+      Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ type: "magiclink", email }),
+  });
+  const { email_otp } = (await res.json()) as { email_otp?: string };
+  if (!email_otp) throw new Error(`No code for ${email}`);
+  return email_otp;
+}
+
+/** Start the shortest test, answer one question, then let the clock run out: a result at once. */
+async function quickTest(page: Page) {
+  await page.locator("[data-free-start]").click();
+  for (let n = 1; n <= 2; n++) {
+    const q = page.locator(`[data-free-question='${n}']`);
+    await expect(q).toBeVisible({ timeout: 20_000 });
+    const key = sql(`select queue->0->>'answer' from free_placement_attempts where id = ${latest}`);
+    await q.locator(`[data-free-option='${key}']`).click();
+    if (n === 2)
+      sql(`update free_placement_attempts set created_at = now() - interval '2 hours'
+           where id = ${latest}`);
+    await q.locator("[data-free-next]").click();
+  }
+  await expect(page).toHaveURL(/\/en\/placement\/result\//, { timeout: 30_000 });
+}
+
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(180_000);
+  since = sql("select now()");
+  if (sql("select count(*) from placement_bank_items") === "0") {
+    const owner = await (await browser.newContext()).newPage();
+    await signInByEmail(owner, "owner@demo.linguapath.test");
+    await owner.goto("/en/owner/content");
+    await owner.locator("[data-bank-run]").click();
+    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4024", {
+      timeout: 120_000,
+    });
+  }
+  sql(`delete from visibility_rules where target_key in ${SWITCHES} and note = 'e2e: off'`);
+});
+
+test.afterAll(() => {
+  sql(`delete from free_placement_attempts where created_at >= '${since}'`);
+  sql("delete from rate_limits where key like 'free:%'");
+  sql(`insert into visibility_rules (target_key, subject_type, subject_id, effect, note)
+       select k, 'plan', p.id, 'hide', 'e2e: off'
+       from unnest(array['feature.learnerOpenSignup', 'feature.placementFirst']) k, plans p
+       where p.key = 'free'
+       and not exists (select 1 from visibility_rules v where v.target_key = k)`);
+});
+
+test("anyone can sign up, gets in at once and takes the placement test before the courses", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const email = `open.${Date.now()}@example.test`;
+  await page.goto("/en/learner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByText(`We sent a code to ${email}`)).toBeVisible();
+  await page.getByLabel("Code from the email").fill(await freshCode(email));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/en\/learner\/welcome$/);
+  await page.getByLabel("Your name").fill("Open Learner");
+  await page.getByLabel("I am 18 or older.").check();
+  await page.getByLabel(/I agree that/).check();
+  await page.getByRole("button", { name: "Start learning" }).click();
+
+  // No approval needed, no invitation code: in at once, and the test comes first (no skipping).
+  await expect(page).toHaveURL(/\/en\/placement$/);
+  await expect(page.locator("[data-free-skip]")).toHaveCount(0);
+  await page.goto("/en/student/lessons");
+  await expect(page).toHaveURL(/\/en\/placement$/);
+
+  await quickTest(page);
+  const card = page.locator("[data-start-level]");
+  const suggested = (await card.getAttribute("data-start-level")) ?? "";
+  await expect(card).toContainText(`We suggest you start at ${suggested}`);
+  await card.locator("[data-start-suggested]").click();
+  await expect(page).toHaveURL(/\/en\/student$/);
+  // The courses are open now, at the suggested level.
+  await page.goto("/en/student/lessons");
+  await expect(page).toHaveURL(/\/en\/student\/lessons$/);
+  expect(
+    sql(`select coalesce(chosen_level, 'none') from free_placement_attempts where id = ${latest}`),
+  ).toBe("none");
+});
+
+test("a school student without a level takes the test first and may start at another level", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  sql(`delete from free_placement_attempts a using profiles p
+       where p.id = a.user_id and p.username = 'omar.s'`);
+  await page.goto("/en/student-login");
+  await page.getByLabel("School code").fill("riy01");
+  await page.getByLabel("Username").fill("omar.s");
+  await page.getByLabel("PIN (6 digits)").fill("246810");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/placement$/, { timeout: 15_000 });
+  await expect(page.locator("[data-free-skip]")).toHaveCount(0);
+
+  await quickTest(page);
+  const result = page.url();
+  const card = page.locator("[data-start-level]");
+  const suggested = (await card.getAttribute("data-start-level")) ?? "";
+  const other = suggested === "B1" ? "A1+" : "B1";
+  await card.locator("summary").click();
+  await card.locator("[data-pick-level]").selectOption(other);
+  await card.locator("[data-start-other]").click();
+  await expect(page).toHaveURL(/\/en\/student$/);
+  expect(sql(`select chosen_level from free_placement_attempts where id = ${latest}`)).toBe(other);
+  expect(
+    sql(`select count(*) from audit_log where action = 'placement.start_level'
+         and created_at >= '${since}'`),
+  ).not.toBe("0");
+
+  // Back on the result, the choice is shown; the courses stay open.
+  await page.goto(result);
+  await expect(page.locator("[data-chosen-level]")).toContainText(`You chose to start at ${other}`);
+  await page.goto("/en/student/lessons");
+  await expect(page).toHaveURL(/\/en\/student\/lessons$/);
+});

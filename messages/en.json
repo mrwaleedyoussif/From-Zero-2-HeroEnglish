@@ -515,7 +515,8 @@
         "messages": "Messages",
         "online": "Online now",
         "calendar": "Calendar",
-        "roster": "Classes & students"
+        "roster": "Classes & students",
+        "corrections": "Writing corrections"
       },
       "leadership": {
         "home": "Overview",
@@ -589,7 +590,8 @@
         "messages": "Messages",
         "online": "Online now",
         "calendar": "Calendar",
-        "roster": "Classes & students"
+        "roster": "Classes & students",
+        "corrections": "Writing corrections"
       },
       "leadership": {
         "home": "Overview",
@@ -699,7 +701,9 @@
       "unitOrder": "Units one after another",
       "learnerTrial": "Free trial for new learners",
       "learnerOpenSignup": "Open sign-up: new learners get in at once",
-      "placementFirst": "Placement test first for learners without a level"
+      "placementFirst": "Placement test first for learners without a level",
+      "freeWriting": "Writing task after the free placement test (paid correction)",
+      "freeSpeaking": "Speaking task after the free placement test (marked at once)"
     },
     "limit": {
       "students": "Max students",
@@ -2578,6 +2582,61 @@
       "A": "An adult (18+)",
       "hint": "The questions are written for this age: the same levels, with topics that suit you.",
       "first": "Choose who is taking the test first."
+    },
+    "tasks": {
+      "title": "Show your writing and speaking (optional)",
+      "intro": "Two short tasks at your level. Your speaking is marked at once. Your writing is corrected after you pay ${price}.",
+      "crit": {
+        "taskAchievement": "Task achievement",
+        "organization": "Organization",
+        "vocabularyRange": "Vocabulary range",
+        "grammarAccuracy": "Grammar accuracy",
+        "fluency": "Fluency",
+        "pronunciation": "Pronunciation",
+        "interaction": "Interaction"
+      },
+      "bands": [
+        "You are at or above this task's level: try a harder task next.",
+        "You are at this task's level.",
+        "This task is above your level for now: keep practising."
+      ],
+      "total": "{total} out of {max}",
+      "fixes": "Corrections",
+      "next": "Next step",
+      "better": "A better version",
+      "model": "A model answer",
+      "writing": {
+        "title": "Writing task",
+        "include": "Include:",
+        "length": "Length: {length}",
+        "words": "{count, plural, one {# word} other {# words}}",
+        "placeholder": "Write your answer here…",
+        "ask": "Ask for correction (${price})",
+        "update": "Save my changes",
+        "requested": "Your writing has been sent. Pay ${price} as the school tells you; your correction appears here once the payment is approved.",
+        "declined": "Your request was not approved. You can change your writing and ask again.",
+        "approved": "Payment approved: your correction is being prepared. Please look again soon.",
+        "marked": "Your corrected writing",
+        "tooShort": "Write a few sentences first."
+      },
+      "speaking": {
+        "title": "Speaking task",
+        "time": "Speak for about {time}.",
+        "asks": "Answer these questions:",
+        "follow": "Then answer:",
+        "pictures": "Look at the pictures.",
+        "start": "Start speaking",
+        "stop": "Stop",
+        "heard": "What the app heard:",
+        "tries": "{left, plural, =0 {No tries left} one {# try left} other {# tries left}}",
+        "unsupported": "Your browser cannot listen. Open this page in Chrome or Edge to do the speaking task.",
+        "marking": "Marking…",
+        "nothing": "The app did not hear anything. Check your microphone and try again.",
+        "playback": "Listen to yourself",
+        "privacy": "Your voice is not saved: only the words the app heard are marked.",
+        "marked": "Your speaking marks",
+        "sending": "Sending…"
+      }
     }
   },
   "Roster": {
@@ -2644,5 +2703,28 @@
       "hidden": "Hidden"
     },
     "save": "Save"
+  },
+  "Corrections": {
+    "title": "Writing corrections",
+    "intro": "Learners who finished the free placement test can ask for their writing to be corrected. They pay you outside the app. When a learner has paid, press \"Paid: approve and correct\" and the AI reader corrects the writing at once; the learner sees it on their result page.",
+    "price": "Price of one correction (US$)",
+    "savePrice": "Save price",
+    "saved": "Saved.",
+    "empty": "No requests waiting.",
+    "waiting": "Waiting for you ({count})",
+    "recent": "Recently decided",
+    "asked": "Asked {date}",
+    "approve": "Paid: approve and correct",
+    "retry": "Correct again",
+    "decline": "Not paid: decline",
+    "aiOff": "AI marking is off. Set AI_ENABLED=true and ANTHROPIC_API_KEY in Vercel before approving.",
+    "status": {
+      "requested": "Waiting",
+      "approved": "Approved, not yet corrected",
+      "marked": "Corrected",
+      "declined": "Declined"
+    },
+    "level": "Task level {level}",
+    "learner": "Learner"
   }
 }

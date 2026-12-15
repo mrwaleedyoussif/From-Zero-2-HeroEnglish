@@ -9,6 +9,7 @@ import { ResultView } from "@/features/free-placement/components/result-view";
 import { StartLevel } from "@/features/free-placement/components/start-level";
 import { startChoice } from "@/features/free-placement/start-level";
 import { Review } from "@/features/free-placement/components/review";
+import { TasksPanel } from "@/features/free-placement/components/tasks-panel";
 import { itemContents } from "@/features/free-placement/pool";
 import { Link } from "@/i18n/navigation";
 import { getActor } from "@/lib/auth/session";
@@ -38,6 +39,7 @@ export default async function FreePlacementResultPage({
       <ResultView result={sitting.result} listening={sitting.listening} length={sitting.length} />
       {choice && <StartLevel choice={choice} />}
       <Feedback result={sitting.result} canDo={canDo} />
+      <TasksPanel attempt={sitting.id} />
       <Review asked={sitting.items} contents={contents} locale={locale} />
       <div className="fp-noprint flex flex-wrap items-center gap-3">
         <PrintButton label={t("result.print")} className={pill} />

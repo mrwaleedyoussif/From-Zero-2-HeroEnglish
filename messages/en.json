@@ -2554,8 +2554,8 @@
     },
     "owner": {
       "title": "Placement question bank (free placement test)",
-      "help": "Your bank of 3,700 multiple-choice questions, A1 to C2, six skills. Everyone who signs up can take the placement test free; the app picks the questions live, one at a time.",
-      "count": "{count} questions in the app",
+      "help": "Your bank of 3,500 multiple-choice questions and 523 texts and recordings, Pre-A1 to C2, four skills (grammar, vocabulary, reading, listening), for young learners, teens and adults. Everyone who signs up can take the placement test free; the app picks the questions live, one at a time. Loading it also retires the questions of the first bank.",
+      "count": "{count} questions in use",
       "load": "Load the placement bank",
       "loading": "Loading…",
       "loaded": "{saved} saved, {same} already there.",

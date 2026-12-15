@@ -62,8 +62,9 @@ export function QuestionSet({
       const right = Object.values(r.data).filter((f) => f.correct !== false).length;
       const score = Math.round((right / Math.max(1, open.length)) * 100);
       setCheer((c) => ({ n: (c?.n ?? 0) + 1, score }));
-      // A finished exercise can open the next lesson: refresh the page around it.
-      router.refresh();
+      // A finished exercise can open the next lesson: refresh the page around it. While a
+      // question is still open for another try nothing else on the page changes yet.
+      if (questions.every((q) => next[q.id]?.answer)) router.refresh();
     });
 
   return (

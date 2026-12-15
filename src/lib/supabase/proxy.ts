@@ -22,7 +22,7 @@ export async function refreshSession(request: NextRequest, response: NextRespons
       },
     },
   });
-  // Validates the JWT and refreshes it when needed. Do not remove.
-  await supabase.auth.getUser();
+  // Refreshes the session when needed and checks its signature. Do not remove.
+  await supabase.auth.getClaims();
   return response;
 }

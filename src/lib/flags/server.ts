@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 const flagsOffFor = cache(async (userId: string): Promise<ReadonlySet<string>> => {
   const db = await createClient();
-  const { data, error } = await db.rpc("feature_flags_off_for", { p_user: userId });
+  const { data, error } = await db.rpc("feature_flags_off_for", { p_user: userId }, { get: true });
   // Before the database has the function (code deployed ahead of its migration): nothing is off.
   if (error) return new Set();
   return new Set(data ?? []);

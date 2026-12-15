@@ -42,15 +42,19 @@ async function loadProfile(id: string): Promise<Profile | null> {
   return (data as Profile | null) ?? null;
 }
 
-/** The signed-in user (validated with Supabase Auth), or null. Cached per request. */
+/**
+ * The signed-in user, or null. Cached per request. getClaims checks the session's signature
+ * (on the server itself when the project signs with asymmetric keys, otherwise by asking
+ * Supabase Auth), so pages do not need a round trip to Auth each time; a disabled account is
+ * still refused at once by the profile status below.
+ */
 export const getActor = cache(async (): Promise<Actor | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+  if (!userId) return null;
 
-  const real = await loadProfile(user.id);
+  const real = await loadProfile(userId);
   if (!real || real.status !== "active") return null;
 
   const token = (await cookies()).get(VIEW_AS_COOKIE)?.value;

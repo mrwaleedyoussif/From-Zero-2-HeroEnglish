@@ -10,7 +10,7 @@ import { decide, type VisibilityDecision, type VisibilityRule } from "./engine";
 /** Rules that apply to a user (SQL decides which), cached per request. */
 export const visibilityRulesFor = cache(async (userId: string): Promise<VisibilityRule[]> => {
   const db = await createClient();
-  const { data, error } = await db.rpc("visibility_rules_for", { p_user: userId });
+  const { data, error } = await db.rpc("visibility_rules_for", { p_user: userId }, { get: true });
   if (error) throw new Error("Could not load visibility rules", { cause: error });
   return data ?? [];
 });

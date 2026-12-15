@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { publicEnv } from "@/lib/env.public";
 import type { Database } from "@/types/db";
+import { retryingFetch } from "./retry-fetch";
 
 /**
  * Session cookies are only ever read by the server (there is no browser Supabase client), so
@@ -21,6 +22,7 @@ export async function createClient() {
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
+      global: { fetch: retryingFetch() },
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (toSet) => {

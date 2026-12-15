@@ -105,8 +105,8 @@ export async function boards(classId: string, me: string | null) {
   const db = await createClient();
   const since = thisWeek();
   const [cls, teams] = await Promise.all([
-    db.rpc("class_leaderboard", { p_class: classId, p_since: since }),
-    db.rpc("team_scores", { p_class: classId, p_since: since }),
+    db.rpc("class_leaderboard", { p_class: classId, p_since: since }, { get: true }),
+    db.rpc("team_scores", { p_class: classId, p_since: since }, { get: true }),
   ]);
   const names = new Map((cls.data ?? []).map((r) => [r.student_id, r.full_name]));
   const byTeam = new Map<

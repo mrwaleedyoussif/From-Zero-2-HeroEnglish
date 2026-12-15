@@ -53,6 +53,6 @@ export async function findUser(query: string) {
 
 export async function rulesForUser(userId: string): Promise<VisibilityRule[]> {
   const db = await createClient();
-  const { data } = await db.rpc("visibility_rules_for", { p_user: userId });
+  const { data } = await db.rpc("visibility_rules_for", { p_user: userId }, { get: true });
   return data ?? [];
 }

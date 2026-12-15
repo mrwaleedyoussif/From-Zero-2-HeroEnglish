@@ -13,7 +13,6 @@ test.describe.configure({ mode: "serial" });
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const SWITCHES = "('feature.learnerOpenSignup', 'feature.placementFirst')";
-const latest = "(select id from free_placement_attempts order by created_at desc limit 1)";
 let since = "";
 
 async function freshCode(email: string): Promise<string> {
@@ -32,19 +31,22 @@ async function freshCode(email: string): Promise<string> {
 }
 
 /** Start the shortest test, answer one question, then let the clock run out: a result at once. */
-async function quickTest(page: Page) {
+async function quickTest(page: Page): Promise<string> {
   await page.locator("[data-free-start]").click();
+  let id = "";
   for (let n = 1; n <= 2; n++) {
     const q = page.locator(`[data-free-question='${n}']`);
     await expect(q).toBeVisible({ timeout: 20_000 });
-    const key = sql(`select queue->0->>'answer' from free_placement_attempts where id = ${latest}`);
+    id ||= sql(`select id from free_placement_attempts order by created_at desc limit 1`);
+    const key = sql(`select queue->0->>'answer' from free_placement_attempts where id = '${id}'`);
     await q.locator(`[data-free-option='${key}']`).click();
     if (n === 2)
       sql(`update free_placement_attempts set created_at = now() - interval '2 hours'
-           where id = ${latest}`);
+           where id = '${id}'`);
     await q.locator("[data-free-next]").click();
   }
-  await expect(page).toHaveURL(/\/en\/placement\/result\//, { timeout: 30_000 });
+  await expect(page).toHaveURL(new RegExp(`/en/placement/result/${id}$`), { timeout: 30_000 });
+  return `'${id}'`;
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -95,7 +97,7 @@ test("anyone can sign up, gets in at once and takes the placement test before th
   await page.goto("/en/student/lessons");
   await expect(page).toHaveURL(/\/en\/placement$/);
 
-  await quickTest(page);
+  const latest = await quickTest(page);
   const card = page.locator("[data-start-level]");
   const suggested = (await card.getAttribute("data-start-level")) ?? "";
   await expect(card).toContainText(`We suggest you start at ${suggested}`);
@@ -123,7 +125,7 @@ test("a school student without a level takes the test first and may start at ano
   await expect(page).toHaveURL(/\/en\/placement$/, { timeout: 15_000 });
   await expect(page.locator("[data-free-skip]")).toHaveCount(0);
 
-  await quickTest(page);
+  const latest = await quickTest(page);
   const result = page.url();
   const card = page.locator("[data-start-level]");
   const suggested = (await card.getAttribute("data-start-level")) ?? "";

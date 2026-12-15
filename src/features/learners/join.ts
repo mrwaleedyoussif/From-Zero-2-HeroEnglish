@@ -70,6 +70,9 @@ export async function completeProfile(
       : await admin
           .from("user_roles")
           .insert({ user_id: user.id, role_id: role.id, scope_type: "self", scope_id: null });
+    // Open sign-up (the Owner's switch, on unless turned off): in at once, no approval needed.
+    if (!granted.error && !open && (await isVisibleTo(user.id, "feature.learnerOpenSignup")))
+      open = !(await admin.from("profiles").update({ status: "active" }).eq("id", user.id)).error;
     const asked = granted.error
       ? granted
       : await admin.from("learner_requests").insert({

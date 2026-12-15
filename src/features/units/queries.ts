@@ -1,4 +1,3 @@
-import { freePlacedLevel } from "@/features/free-placement/placed";
 import "server-only";
 import { departmentOfStrand, picksUnit, showsUnit } from "@/features/departments/content-limit";
 import { allDepartments, contentLimit } from "@/features/departments/states";
@@ -9,7 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { WritingFeedback } from "./writing-feedback";
 import { isVisible } from "@/lib/visibility/server";
 import { type LessonOf, lessonOf, type Part, PART_COLUMNS, partsOf, type UnitRow } from "./lessons";
-import { courseLevel, openUnits } from "./order";
+import { openUnits } from "./order";
+import { placedLevel } from "./placed-level";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
 
 export interface UnitCard {
@@ -100,20 +100,6 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
 async function stepByStep(actor: Actor): Promise<boolean> {
   if (await canSomewhere(actor, "content:view")) return false;
   return isVisible(actor, "feature.unitOrder");
-}
-
-/** The learner's level from their latest placement result, or null before any test. */
-async function placedLevel(studentId: string): Promise<Level | null> {
-  const { data } = await createAdminClient()
-    .from("ability_estimates")
-    .select("cefr")
-    .eq("student_id", studentId)
-    .is("skill_id", null)
-    .order("measured_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  // No test in the app yet: the free placement test counts.
-  return courseLevel(data?.cefr) ?? courseLevel(await freePlacedLevel(studentId));
 }
 
 /** What the learner has done on one question so far. */

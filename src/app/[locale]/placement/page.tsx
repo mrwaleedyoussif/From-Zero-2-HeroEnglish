@@ -6,6 +6,7 @@ import { currentSitting } from "@/features/free-placement/attempts";
 import { FreeShell } from "@/features/free-placement/components/free-shell";
 import { StartForm } from "@/features/free-placement/components/start-form";
 import { bankPool, freeSettings } from "@/features/free-placement/pool";
+import { needsPlacement } from "@/features/free-placement/required";
 import { signedUp } from "@/features/free-placement/signed";
 import { Link } from "@/i18n/navigation";
 import { getActor } from "@/lib/auth/session";
@@ -24,7 +25,10 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
   const signed = await signedUp();
   const sitting = ready && signed ? await currentSitting() : null;
   // Someone who has just signed up lands here; they may go straight to their courses.
-  const member = !!(await getActor());
+  const actor = await getActor();
+  const member = !!actor;
+  // A learner with no level yet must take the test: no way round it to the courses.
+  const mustTake = !!actor && (await needsPlacement(actor));
   const underWay =
     sitting && !sitting.finishedAt
       ? { n: sitting.items.length + 1, total: sitting.length }
@@ -86,7 +90,7 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
             )}
           </>
         )}
-        {member && (
+        {member && !mustTake && (
           <p className="mt-4 text-sm">
             <Link href="/home" className="underline underline-offset-4" data-free-skip>
               {t("skip")}

@@ -19,10 +19,10 @@ test("a signed-up person takes the free placement test: live questions, every le
     await signInByEmail(owner, "owner@demo.linguapath.test");
     await owner.goto("/en/owner/content");
     await owner.locator("[data-bank-run]").click();
-    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4024", {
+    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4023", {
       timeout: 120_000,
     });
-    expect(sql("select count(*) from placement_bank_items")).toBe("3700");
+    expect(sql("select count(*) from placement_bank_items where status = 'active'")).toBe("3500");
 
     // No account: the home page leads to the test, which asks to sign up first.
     const page = await (await browser.newContext()).newPage();
@@ -39,6 +39,7 @@ test("a signed-up person takes the free placement test: live questions, every le
     await page.goto("/en/placement");
     await expect(page.locator("[data-free-chosen]")).toHaveAttribute("data-free-chosen", "60");
     await expect(page.locator("[data-free-chosen]")).toContainText("60 questions · 60 minutes");
+    await page.locator("[data-free-age='A']").check();
     await page.locator("[data-free-start]").click();
     await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });
 
@@ -66,7 +67,7 @@ test("a signed-up person takes the free placement test: live questions, every le
     await expect(page.locator("[data-free-result]")).toBeVisible();
     await expect(page.locator("[data-free-ring='level']")).toBeVisible();
     await expect(page.locator("[data-free-ring='overall']")).toBeVisible();
-    for (const skill of ["GR", "VO", "RD", "LS", "WR", "SP"])
+    for (const skill of ["GR", "VO", "RD", "LS"])
       await expect(page.locator(`[data-free-ring='${skill}']`)).toBeVisible();
     await expect(page.locator("[data-free-right]")).toContainText("36 of 60 right");
     await expect(page.locator("[data-free-feedback]")).toContainText("Your level is");
@@ -74,7 +75,7 @@ test("a signed-up person takes the free placement test: live questions, every le
     await expect(page.locator("[data-free-review] li[data-right]")).toHaveCount(60);
     await expect(page.locator("[data-free-review] li[data-right='true']")).toHaveCount(36);
 
-    // What was asked: 60 different questions, from all ten levels and all six skills, with
+    // What was asked: 60 different questions, from all eleven levels and all four skills, with
     // the right answer in no place three times running.
     const asked = JSON.parse(sql(`select items from ${sitting}`)) as {
       id: string;
@@ -83,13 +84,13 @@ test("a signed-up person takes the free placement test: live questions, every le
       place: number;
     }[];
     expect(new Set(asked.map((a) => a.id)).size).toBe(60);
-    expect(new Set(asked.map((a) => a.level)).size).toBe(10);
-    expect(new Set(asked.map((a) => a.skill)).size).toBe(6);
+    expect(new Set(asked.map((a) => a.level)).size).toBe(11);
+    expect(new Set(asked.map((a) => a.skill)).size).toBe(4);
     asked.forEach((a, i) => {
       if (i >= 2)
         expect(asked[i - 1]?.place === a.place && asked[i - 2]?.place === a.place).toBe(false);
     });
-    // After the tour of every level (20 questions), the level follows the answers: up while
+    // After the tour of every level (22 questions), the level follows the answers: up while
     // they are right, down once they are not.
     const mean = (list: typeof asked) => list.reduce((s, a) => s + a.level, 0) / list.length;
     // (The draw is random, so the margin is small: the last questions sit clearly lower.)
@@ -112,6 +113,7 @@ test("the clock ends the free placement test with the answers given so far", asy
   const page = await (await browser.newContext()).newPage();
   await signInByEmail(page, "teacher@demo.linguapath.test");
   await page.goto("/en/placement");
+  await page.locator("[data-free-age='A']").check();
   await page.locator("[data-free-start]").click();
   for (let n = 1; n <= 4; n++) {
     const q = page.locator(`[data-free-question='${n}']`);
@@ -131,6 +133,7 @@ test("the clock ends the free placement test with the answers given so far", asy
 
   // With the clock at its last seconds the page ends the test by itself.
   await page.goto("/en/placement");
+  await page.locator("[data-free-age='A']").check();
   await page.locator("[data-free-start]").click();
   const first = page.locator("[data-free-question='1']");
   await expect(first).toBeVisible({ timeout: 20_000 });

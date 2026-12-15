@@ -32,6 +32,7 @@ async function freshCode(email: string): Promise<string> {
 
 /** Start the shortest test, answer one question, then let the clock run out: a result at once. */
 async function quickTest(page: Page): Promise<string> {
+  await page.locator("[data-free-age='A']").check();
   await page.locator("[data-free-start]").click();
   let id = "";
   for (let n = 1; n <= 2; n++) {
@@ -57,7 +58,7 @@ test.beforeAll(async ({ browser }) => {
     await signInByEmail(owner, "owner@demo.linguapath.test");
     await owner.goto("/en/owner/content");
     await owner.locator("[data-bank-run]").click();
-    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4024", {
+    await expect(owner.locator("[data-bank-loaded]")).toHaveAttribute("data-bank-loaded", "4023", {
       timeout: 120_000,
     });
   }

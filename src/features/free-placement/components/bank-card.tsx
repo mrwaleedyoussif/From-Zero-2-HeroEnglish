@@ -9,6 +9,7 @@ export async function BankCard() {
   const db = await createClient();
   const { count } = await db
     .from("placement_bank_items")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("status", "active");
   return <BankLoad count={count ?? 0} open={settings.open} levelTests={settings.levelTests} />;
 }

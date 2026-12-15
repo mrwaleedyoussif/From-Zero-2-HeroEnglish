@@ -17,6 +17,30 @@ export interface BankLoadResult {
   saved: number;
   same: number;
   problems: string[];
+  /** Questions of the first bank set aside by this call. */
+  retired?: number;
+}
+
+const RETIRE_STEP = 600;
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** Archive up to `most` active questions of the first bank (ids not "PB-…"), 100 at a time. */
+async function retireOld(db: Db, most: number): Promise<number> {
+  let done = 0;
+  while (done < most) {
+    const { data, error } = await db
+      .from("placement_bank_items")
+      .select("id")
+      .eq("status", "active")
+      .not("id", "like", "PB-%")
+      .limit(100);
+    if (error) throw new ActionError("failed");
+    const ids = (data ?? []).map((r) => r.id);
+    if (!ids.length) break;
+    check(await db.from("placement_bank_items").update({ status: "archived" }).in("id", ids));
+    done += ids.length;
+  }
+  return done;
 }
 
 const sha = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -98,22 +122,17 @@ export async function loadBank(level: string): Promise<ActionResult<BankLoadResu
     for (let at = 0; at < itemRows.length; at += 200)
       check(await db.from("placement_bank_items").upsert(itemRows.slice(at, at + 200)));
     result.saved = setRows.length + itemRows.length;
-    if (name === LEVELS.at(-1)) {
-      // The 4,000-item bank replaces the first one: its questions (ids not "PB-…") are kept for
-      // the answer review of old results but never asked again.
-      check(
-        await db
-          .from("placement_bank_items")
-          .update({ status: "archived" })
-          .not("id", "like", "PB-%")
-          .eq("status", "active"),
-      );
+    // The 4,000-item bank replaces the first one: its questions (ids not "PB-…") are kept for
+    // the answer review of old results but never asked again. A few hundred per level, by id, so
+    // no single update runs into the database's time limit; the last level finishes the rest.
+    const last = name === LEVELS.at(-1);
+    result.retired = await retireOld(db, last ? Infinity : RETIRE_STEP);
+    if (last)
       await db.rpc("log_audit", {
         p_action: "content.import",
         p_target_table: "placement_bank_items",
         p_details: { source: "bundled placement bank 4000" },
       });
-    }
     forgetPool();
     revalidatePath("/[locale]/owner/content", "page");
     return result;

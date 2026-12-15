@@ -27,15 +27,12 @@ function shuffled<T>(list: readonly T[], rng: Rng): T[] {
 
 /**
  * The whole test as a list of places, the same every time for one seed. Skills come round in
- * shuffled rounds (grammar, vocabulary, writing and speaking one question each; reading and
- * listening two each on a shared text), so every skill is asked again and again and no skill
- * order repeats. The tour gives every level the same number of questions, easiest first.
+ * shuffled rounds (grammar and vocabulary one question each; reading and listening two each on
+ * a shared text), so every skill is asked again and again and no skill order repeats. The tour gives every level the same number of questions, easiest first.
  */
 export function plan(length: number, seed: number, listening: boolean): Slot[] {
   const rng = mulberry32(seed);
-  const round: Skill[] = listening
-    ? ["GR", "VO", "RD", "LS", "WR", "SP"]
-    : ["GR", "VO", "RD", "WR", "SP"];
+  const round: Skill[] = listening ? ["GR", "VO", "RD", "LS"] : ["GR", "VO", "RD"];
   const size = (s: Skill) => (s === "RD" || s === "LS" ? 2 : 1);
   let waiting: Skill[] = [];
   let last: Skill | null = null;

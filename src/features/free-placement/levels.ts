@@ -1,8 +1,28 @@
-/** The scale of the free placement test: ten levels, six skills, and how hard a question is. */
-export const LEVELS = ["A1", "A1P", "A2", "A2P", "B1", "B1P", "B2", "B2P", "C1", "C2"] as const;
+/**
+ * The scale of the free placement test: eleven levels (PA1 = Pre-A1), the skills, and how hard a
+ * question is. The multiple-choice test asks grammar, vocabulary, reading and listening; writing
+ * and speaking are open tasks done after the result.
+ */
+export const LEVELS = [
+  "PA1",
+  "A1",
+  "A1P",
+  "A2",
+  "A2P",
+  "B1",
+  "B1P",
+  "B2",
+  "B2P",
+  "C1",
+  "C2",
+] as const;
 export type Level = (typeof LEVELS)[number];
 export const SKILLS = ["GR", "VO", "RD", "LS", "WR", "SP"] as const;
 export type Skill = (typeof SKILLS)[number];
+export const MCQ_SKILLS = ["GR", "VO", "RD", "LS"] as const satisfies readonly Skill[];
+/** Who the questions are written for: young learners (6–11), teens (12–17), adults. */
+export const AGES = ["Y", "T", "A"] as const;
+export type Age = (typeof AGES)[number];
 
 /** The taker chooses how long the test is. */
 export const MIN_LENGTH = 60;
@@ -12,8 +32,10 @@ export const LENGTH_STEP = 10;
 export const SECONDS_EACH = 60;
 export const timeAllowed = (length: number) => length * SECONDS_EACH;
 
-/** "A1P" is written "A1+" for people. */
-export const levelLabel = (level: string) => level.replace("P", "+");
+/** "A1P" is written "A1+" and "PA1" "Pre-A1" for people. */
+export const levelLabel = (level: string) => (level === "PA1" ? "Pre-A1" : level.replace("P", "+"));
+/** The course level a result suggests starting at: Pre-A1 starts at A1, the first course level. */
+export const startLabel = (level: string) => (level === "PA1" ? "A1" : levelLabel(level));
 export const levelName = (index: number) => levelLabel(LEVELS[clampLevel(index)] ?? "A1");
 export const clampLevel = (index: number) => Math.min(LEVELS.length - 1, Math.max(0, index));
 
@@ -21,7 +43,7 @@ export const clampLevel = (index: number) => Math.min(LEVELS.length - 1, Math.ma
 export const STEP = 0.8;
 /** With four options a guess is right one time in four. */
 export const GUESS = 0.25;
-/** The ability of a learner right at a level: A1 = −3.6 … C2 = +3.6. */
+/** The ability of a learner right at a level: Pre-A1 = −4.0 … C2 = +4.0. */
 export const centre = (level: number) => (level - (LEVELS.length - 1) / 2) * STEP;
 export const nearestLevel = (theta: number) =>
   clampLevel(Math.round(theta / STEP + (LEVELS.length - 1) / 2));
@@ -40,7 +62,7 @@ export function difficulty(level: number, estP: number): number {
 export const chance = (theta: number, b: number) =>
   GUESS + (1 - GUESS) / (1 + Math.exp(-(theta - b)));
 
-/** Ability on a 0–100 scale: about 9 at A1, 50 between B1 and B1+, about 91 at C2. */
+/** Ability on a 0–100 scale: about 8 at Pre-A1, 50 at B1, about 92 at C2. */
 export function scoreOf(theta: number): number {
   const low = centre(0) - STEP;
   const high = centre(LEVELS.length - 1) + STEP;

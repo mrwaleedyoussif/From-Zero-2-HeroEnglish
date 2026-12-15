@@ -623,14 +623,14 @@ isOneToOne: false
                   ]
                 },"free_placement_attempts": {
                   Row: {
-                    "avoid": NonNullable<Json>,"chosen_level": string | null,"created_at": string,"device": string,"finished_at": string | null,"id": string,"items": NonNullable<Json>,"length": number,"level": string | null,"listening": boolean,"queue": NonNullable<Json>,"result": Json | null,"score": number | null,"secret": string,"seed": number,"step": number,"updated_at": string,"user_id": string | null
+                    "age": string,"avoid": NonNullable<Json>,"chosen_level": string | null,"created_at": string,"device": string,"finished_at": string | null,"id": string,"items": NonNullable<Json>,"length": number,"level": string | null,"listening": boolean,"queue": NonNullable<Json>,"result": Json | null,"score": number | null,"secret": string,"seed": number,"step": number,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device": string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length": number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret": string,"seed": number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "age"?: string,"avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device": string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length": number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret": string,"seed": number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device"?: string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length"?: number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret"?: string,"seed"?: number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "age"?: string,"avoid"?: NonNullable<Json>,"chosen_level"?: string | null,"created_at"?: string,"device"?: string,"finished_at"?: string | null,"id"?: string,"items"?: NonNullable<Json>,"length"?: number,"level"?: string | null,"listening"?: boolean,"queue"?: NonNullable<Json>,"result"?: Json | null,"score"?: number | null,"secret"?: string,"seed"?: number,"step"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1279,14 +1279,14 @@ isOneToOne: false
                   ]
                 },"placement_bank_items": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio": boolean,"pool": string,"set_id": string | null,"skill": string,"status": string,"subskill": string,"topic": string,"updated_at": string
+                    "age": string | null,"content": NonNullable<Json>,"created_at": string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio": boolean,"pool": string,"set_id": string | null,"skill": string,"status": string,"subskill": string,"topic": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content": NonNullable<Json>,"created_at"?: string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio"?: boolean,"pool": string,"set_id"?: string | null,"skill": string,"status"?: string,"subskill": string,"topic"?: string,"updated_at"?: string
+                    "age"?: string | null,"content": NonNullable<Json>,"created_at"?: string,"est_p": number,"hash": string,"id": string,"level": string,"needs_audio"?: boolean,"pool": string,"set_id"?: string | null,"skill": string,"status"?: string,"subskill": string,"topic"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"est_p"?: number,"hash"?: string,"id"?: string,"level"?: string,"needs_audio"?: boolean,"pool"?: string,"set_id"?: string | null,"skill"?: string,"status"?: string,"subskill"?: string,"topic"?: string,"updated_at"?: string
+                    "age"?: string | null,"content"?: NonNullable<Json>,"created_at"?: string,"est_p"?: number,"hash"?: string,"id"?: string,"level"?: string,"needs_audio"?: boolean,"pool"?: string,"set_id"?: string | null,"skill"?: string,"status"?: string,"subskill"?: string,"topic"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

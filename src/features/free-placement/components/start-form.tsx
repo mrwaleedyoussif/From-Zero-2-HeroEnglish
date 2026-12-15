@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { leaveFree, startFree } from "../actions";
-import { LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, timeAllowed } from "../levels";
+import { type Age, AGES, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, timeAllowed } from "../levels";
 
 /** Choose how long the test is (60 to 150 questions) and start it. No account is asked for. */
 export function StartForm({ underWay }: { underWay?: { n: number; total: number } }) {
@@ -14,13 +14,15 @@ export function StartForm({ underWay }: { underWay?: { n: number; total: number 
   const router = useRouter();
   const [length, setLength] = useState(MIN_LENGTH);
   const [listening, setListening] = useState(true);
+  const [age, setAge] = useState<Age | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
+    if (!age) return setError(t("age.first"));
     setBusy(true);
     setError(null);
-    const r = await startFree({ length, listening });
+    const r = await startFree({ length, listening, age });
     if (r.ok) return router.push("/placement/test");
     setError(te(r.error));
     setBusy(false);
@@ -59,6 +61,30 @@ export function StartForm({ underWay }: { underWay?: { n: number; total: number 
         void start();
       }}
     >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 font-semibold">{t("age.title")}</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {AGES.map((a) => (
+            <label
+              key={a}
+              data-on={age === a}
+              className="fp-option flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5"
+            >
+              <input
+                type="radio"
+                name="fp-age"
+                value={a}
+                checked={age === a}
+                onChange={() => setAge(a)}
+                className="size-5 accent-[#e2bd72]"
+                data-free-age={a}
+              />
+              <span>{t(`age.${a}`)}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-sm text-[var(--z-soft)]">{t("age.hint")}</p>
+      </fieldset>
       <div className="flex flex-col gap-2">
         <label htmlFor="fp-length" className="font-semibold">
           {t("howMany")}

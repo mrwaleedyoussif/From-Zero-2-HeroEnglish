@@ -31,6 +31,7 @@ describe("which units a learner may open", () => {
   it("reads placement results", () => {
     expect(courseLevel("B1")).toBe("B1");
     expect(courseLevel("Z9")).toBeNull();
+    expect(courseLevel("Pre-A1")).toBe("A1");
     expect(courseLevel(null)).toBeNull();
   });
 });

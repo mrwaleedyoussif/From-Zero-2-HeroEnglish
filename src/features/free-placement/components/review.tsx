@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { levelName } from "../levels";
 import type { ItemContent } from "../schema";
 import type { AskedItem } from "../sitting";
+import { RichText } from "./rich-text";
 
 /** Every question with the taker's answer, the right answer and why, opened on request. */
 export async function Review({
@@ -48,20 +49,20 @@ export async function Review({
                 </span>
               </p>
               <p lang="en" dir="ltr" className="text-start font-semibold whitespace-pre-line">
-                {c.stem}
+                <RichText text={c.stem} />
               </p>
               {!a.right && (
                 <p className="mt-1 text-sm">
                   {t("review.yours")}{" "}
                   <span lang="en" dir="ltr" className="text-[#ffb4b4]">
-                    {a.choice ? text.get(a.choice) : t("dontKnow")}
+                    {a.choice ? <RichText text={text.get(a.choice) ?? ""} /> : t("dontKnow")}
                   </span>
                 </p>
               )}
               <p className="mt-1 text-sm">
                 {t("review.correct")}{" "}
                 <span lang="en" dir="ltr" className="font-semibold text-[#4ade9c]">
-                  {text.get(c.answer)}
+                  <RichText text={text.get(c.answer) ?? ""} />
                 </span>
               </p>
               {why && <p className="mt-1 text-sm text-[var(--z-soft)]">{why}</p>}

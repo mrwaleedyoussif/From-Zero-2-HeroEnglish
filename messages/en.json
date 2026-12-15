@@ -2513,6 +2513,7 @@
       "timeUp": "Time ran out: you answered {asked} of {total} questions. Your result uses the answers you gave."
     },
     "about": {
+      "PA1": "You are starting out: you know some first English words, such as colors, numbers and things around you, and you can say your name and age.",
       "A1": "You know a few everyday words and phrases. You can say who you are and understand very simple sentences when people speak slowly.",
       "A1P": "You can use simple sentences about yourself, your family and your day, and understand short, clear texts on things you know.",
       "A2": "You can talk about everyday things such as school, shopping and free time, and understand the main point of short, simple messages.",
@@ -2569,7 +2570,15 @@
     "toCourses": "Go to my courses",
     "signUpFirst": "The test is free. Sign up first, then take it.",
     "signUp": "Sign up free",
-    "signIn": "I already have an account: sign in"
+    "signIn": "I already have an account: sign in",
+    "age": {
+      "title": "Who is taking the test?",
+      "Y": "A child (6–11)",
+      "T": "A teenager (12–17)",
+      "A": "An adult (18+)",
+      "hint": "The questions are written for this age: the same levels, with topics that suit you.",
+      "first": "Choose who is taking the test first."
+    }
   },
   "Roster": {
     "title": "Classes and students",

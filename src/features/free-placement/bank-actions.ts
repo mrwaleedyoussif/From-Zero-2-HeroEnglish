@@ -84,6 +84,7 @@ export async function loadBank(level: string): Promise<ActionResult<BankLoadResu
           skill: i.skill,
           subskill: i.subskill,
           topic: i.topic,
+          age: i.age,
           est_p: i.p,
           pool: i.pool,
           set_id: i.set ?? null,
@@ -97,12 +98,22 @@ export async function loadBank(level: string): Promise<ActionResult<BankLoadResu
     for (let at = 0; at < itemRows.length; at += 200)
       check(await db.from("placement_bank_items").upsert(itemRows.slice(at, at + 200)));
     result.saved = setRows.length + itemRows.length;
-    if (name === LEVELS.at(-1))
+    if (name === LEVELS.at(-1)) {
+      // The 4,000-item bank replaces the first one: its questions (ids not "PB-…") are kept for
+      // the answer review of old results but never asked again.
+      check(
+        await db
+          .from("placement_bank_items")
+          .update({ status: "archived" })
+          .not("id", "like", "PB-%")
+          .eq("status", "active"),
+      );
       await db.rpc("log_audit", {
         p_action: "content.import",
         p_target_table: "placement_bank_items",
-        p_details: { source: "bundled placement bank" },
+        p_details: { source: "bundled placement bank 4000" },
       });
+    }
     forgetPool();
     revalidatePath("/[locale]/owner/content", "page");
     return result;

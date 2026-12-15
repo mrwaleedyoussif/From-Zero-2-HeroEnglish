@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { stepRng } from "@/features/placement/engine/rng";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
-import { timeAllowed } from "./levels";
+import { type Age, timeAllowed } from "./levels";
 import { arrange, nextPlace } from "./order";
 import type { PoolItem } from "./pick";
 import { itemContents, setContent } from "./pool";
@@ -20,6 +20,8 @@ export interface Sitting {
   device: string;
   length: number;
   listening: boolean;
+  /** Whose questions: young learners, teens or adults. */
+  age: Age;
   seed: number;
   step: number;
   items: AskedItem[];
@@ -31,7 +33,25 @@ export interface Sitting {
 }
 
 const COLUMNS =
-  "id, secret, device, length, listening, seed, step, items, queue, avoid, created_at, finished_at, result";
+  "id, secret, device, length, listening, age, seed, step, items, queue, avoid, created_at, finished_at, result";
+
+/**
+ * Sittings from before the 4,000-item bank count levels from A1 (0) without Pre-A1: move them
+ * one up so they read right on today's scale. Their questions have ids not starting "PB-".
+ */
+const lift = <T extends { id: string; level: number }>(list: T[]) =>
+  list.map((i) => (i.id.startsWith("PB-") ? i : { ...i, level: i.level + 1 }));
+
+function upgrade(result: Summary | null): Summary | null {
+  if (!result || result.scale === 11) return result;
+  const up = (l: number) => l + 1;
+  return {
+    ...result,
+    scale: 11,
+    level: up(result.level),
+    skills: result.skills.map((s) => ({ ...s, level: up(s.level) })),
+  };
+}
 
 function toSitting(row: Record<string, unknown>): Sitting {
   return {
@@ -39,14 +59,15 @@ function toSitting(row: Record<string, unknown>): Sitting {
     device: row.device as string,
     length: row.length as number,
     listening: row.listening as boolean,
+    age: (row.age as Age | null) ?? "A",
     seed: row.seed as number,
     step: row.step as number,
-    items: row.items as AskedItem[],
-    queue: row.queue as Queued[],
+    items: lift(row.items as AskedItem[]),
+    queue: lift(row.queue as Queued[]),
     avoid: row.avoid as string[],
     startedAt: row.created_at as string,
     finishedAt: row.finished_at as string | null,
-    result: row.result as Summary | null,
+    result: upgrade(row.result as Summary | null),
   };
 }
 
@@ -80,7 +101,7 @@ export async function finishedSitting(id: string): Promise<Sitting | null> {
 
 /** The next question(s), with the options put in their order and the key kept beside them. */
 export async function fillQueue(
-  s: Pick<Sitting, "length" | "seed" | "listening" | "items" | "avoid">,
+  s: Pick<Sitting, "length" | "seed" | "listening" | "items" | "avoid" | "age">,
   pool: readonly PoolItem[],
 ): Promise<Queued[]> {
   const next = chooseNext(pool, { ...s, asked: s.items, avoid: new Set(s.avoid) });

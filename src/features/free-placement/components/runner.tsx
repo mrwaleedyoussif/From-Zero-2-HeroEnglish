@@ -8,6 +8,7 @@ import { answerFree, dropListening, endFree, type Step } from "../actions";
 import type { PublicQuestion } from "../schema";
 import { Clock } from "./clock";
 import { Listen } from "./listen";
+import { RichText } from "./rich-text";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -129,7 +130,7 @@ export function Runner({ first }: { first: PublicQuestion }) {
         className="mb-4 text-start text-lg font-semibold whitespace-pre-line"
         data-free-stem
       >
-        {q.stem}
+        <RichText text={q.stem} big />
       </p>
       <div role="radiogroup" aria-label={t("options")} className="flex flex-col gap-2.5">
         {q.options.map((o, i) => (
@@ -151,7 +152,9 @@ export function Runner({ first }: { first: PublicQuestion }) {
             >
               {LETTERS[i]}
             </span>
-            <span>{o.text}</span>
+            <span>
+              <RichText text={o.text} />
+            </span>
           </button>
         ))}
         <button

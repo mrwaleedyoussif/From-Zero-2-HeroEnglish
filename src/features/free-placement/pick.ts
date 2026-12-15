@@ -81,6 +81,9 @@ export function pick(
         if (i.set && !usedSets.has(i.set)) bySet.set(i.set, [...(bySet.get(i.set) ?? []), i]);
       const sets = [...bySet.values()].filter((g) => g.length >= 2);
       const set = freshest(sets, (g) => (seen.some((s) => s.topic === g[0]?.topic) ? 1 : 0), rng);
+      // Many short recordings have one question: at the wanted level, one beats a pair elsewhere.
+      const single = set ? undefined : freshest([...bySet.values()].flat(), fresh, rng);
+      if (single) return [single];
       if (!set) continue;
       const first = freshest(set, fresh, rng) as PoolItem;
       const second = freshest(

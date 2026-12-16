@@ -24,7 +24,7 @@ export function ImportResults({ outcomes }: { outcomes: ImportOutcome[] }) {
 
   function downloadCsv() {
     const lines = [
-      "school_code,class,full_name,username,pin",
+      "school_code,class,full_name,username,password",
       ...credentials.map((c) =>
         [
           c.schoolCode,

@@ -59,6 +59,11 @@ describe("student identity", () => {
     expect(
       studentLoginSchema.parse({ schoolCode: "", username: "AS24517", pin: "Kite4729" }),
     ).toEqual({ schoolCode: undefined, username: "as24517", pin: "kite4729" });
+    // A form without the school code field sends nothing at all for it.
+    expect(
+      studentLoginSchema.parse({ schoolCode: null, username: "as24517", pin: "kite4729" })
+        .schoolCode,
+    ).toBeUndefined();
     const email = studentEmail(undefined, "as24517");
     expect(email).toBe("as24517@id.students.local");
     expect(isStudentEmail(email) && isAppStudentEmail(email)).toBe(true);

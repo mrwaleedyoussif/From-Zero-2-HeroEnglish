@@ -27,15 +27,15 @@ async function choose(page: Page) {
   }).toPass({ timeout: 30_000 });
 }
 
-async function pinSignIn(page: Page, username: string, pin: string) {
+/** New accounts: an app-made username and password, no school code. */
+async function passwordSignIn(page: Page, [username, password]: [string, string]) {
   await page.goto("/en/student-login");
-  await page.getByLabel("School code").fill("jed77");
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("PIN (6 digits)").fill(pin);
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-test("a five-column users file makes the school, classes, usernames and PINs; staff sign in with theirs", async ({
+test("a five-column users file makes the school, classes, usernames and passwords; staff sign in with theirs", async ({
   page,
   browser,
 }) => {
@@ -52,9 +52,10 @@ test("a five-column users file makes the school, classes, usernames and PINs; st
     ).toBeVisible();
     await expect(page.getByText("will create the school Jeddah New School").first()).toBeVisible();
     await expect(page.getByText(/cannot tell the grade from the class/)).toBeVisible();
-    // Two people who would get the same username get different ones.
-    await expect(page.getByRole("cell", { name: "JED77 · student · sara.k" })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "JED77 · student · sami.k" })).toBeVisible();
+    // The app makes each username when the account is created.
+    await expect(
+      page.getByRole("cell", { name: "JED77 · student · username made by the app" }),
+    ).toHaveCount(2);
     await expect(page.getByText(/will start the current school year/)).toBeVisible();
     await expect(page.getByText(/school code corrected \(the file said JED78\)/)).toBeVisible();
     await page.getByRole("button", { name: "Create 5 accounts" }).click();
@@ -73,20 +74,23 @@ test("a five-column users file makes the school, classes, usernames and PINs; st
         "select count(*) from classes c join schools s on s.id = c.school_id where s.code = 'JED77'",
       ),
     ).toBe("1");
-    // PINs are shown once; here a fresh one is set through the same path a teacher would use.
-    const cards = await page.locator("body").innerText();
-    const pinOf = (username: string) =>
-      new RegExp(`${username.replace(".", "\\.")}[\\s\\S]{0,80}?(\\d{6})`).exec(cards)?.[1] ?? "";
+    // Passwords are shown once, on the cards (no school code on them: "je" + 5 digits).
+    await expect(page.locator("[data-login-card='code']")).toHaveCount(0);
+    const loginOf = async (name: string): Promise<[string, string]> => {
+      const card = await page.locator("[data-login-card]", { hasText: name }).innerText();
+      const m = /(je\d{5})[\s\S]*?([a-z]{4}\d{4})/.exec(card);
+      return [m?.[1] ?? "", m?.[2] ?? ""];
+    };
 
     const teacher = await (await browser.newContext()).newPage();
-    await pinSignIn(teacher, "mona.a", pinOf("mona.a"));
+    await passwordSignIn(teacher, await loginOf("Mona Ali"));
     await expect(teacher).toHaveURL(/\/en\/teacher$/, { timeout: 15_000 });
     const vp = await (await browser.newContext()).newPage();
-    await pinSignIn(vp, "huda.s", pinOf("huda.s"));
+    await passwordSignIn(vp, await loginOf("Huda Saleh"));
     await expect(vp).toHaveURL(/\/en\/leadership$/, { timeout: 15_000 });
     const student = await (await browser.newContext()).newPage();
-    await pinSignIn(student, "sara.k", pinOf("sara.k"));
-    await expect(student).toHaveURL(/\/en\/student/, { timeout: 15_000 });
+    await passwordSignIn(student, await loginOf("Sara Khalid"));
+    await expect(student).toHaveURL(/\/en\/(student|placement)(\/|$)/, { timeout: 15_000 });
 
     // The same file again: everyone is already there.
     await page.goto("/en/owner/users/import");

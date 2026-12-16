@@ -30,7 +30,7 @@ export const studentPasswordSchema = z
 /** No school code = an account with an app-made username (the newer style). */
 export const studentLoginSchema = z.object({
   schoolCode: z.preprocess(
-    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    (v) => (v == null || (typeof v === "string" && v.trim() === "") ? undefined : v),
     schoolCodeSchema.optional(),
   ),
   username: usernameSchema,

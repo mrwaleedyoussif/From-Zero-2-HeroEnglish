@@ -62,7 +62,7 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
           <div className="flex flex-col items-start gap-3" data-free-signup>
             <p className="font-semibold">{t("signUpFirst")}</p>
             <Link
-              href="/learner"
+              href={{ pathname: "/", query: { join: "1" } }}
               className="inline-flex min-h-12 items-center rounded-full bg-[#fcd34d] px-6 font-bold text-[#0e223d]"
             >
               {t("signUp")}

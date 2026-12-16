@@ -2,33 +2,23 @@
 export const HOME_KEYS = [
   "brand",
   "tagline",
-  "start",
-  "choose",
-  "chooseSchool",
-  "chooseBranch",
-  "chooseRole",
-  "general",
-  "generalHint",
-  "school",
-  "schoolHint",
-  "soon",
+  "signIn",
+  "signUp",
+  "howSignIn",
   "student",
   "studentHint",
+  "general",
+  "learnerHint",
   "staff",
   "staffHint",
-  "back",
-  "continueAs",
-  "soundOn",
-  "soundOff",
-  "replay",
+  "signUpTitle",
+  "signUpHint",
+  "signUpSchool",
+  "signUpClosed",
   "schoolLine",
   "schoolLine2",
   "designedBy",
   "designer",
-  "seeDepartments",
-  "freeTest",
-  "skip",
-  "tapSound",
 ] as const;
 
 export type HomeKey = (typeof HOME_KEYS)[number];
@@ -40,12 +30,3 @@ export interface HomeTexts {
   /** The other language, shown smaller beside it (bilingual labels). */
   other: { lang: "en" | "ar"; copy: HomeCopy };
 }
-
-/** The steps of the choice, and the heading each one shows. */
-export type Step = "who" | "school" | "branch" | "role";
-export const STEP_HEADING: Record<Step, HomeKey> = {
-  who: "choose",
-  school: "chooseSchool",
-  branch: "chooseBranch",
-  role: "chooseRole",
-};

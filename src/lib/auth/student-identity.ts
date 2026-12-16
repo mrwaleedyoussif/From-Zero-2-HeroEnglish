@@ -20,12 +20,11 @@ export const pinSchema = z
   .trim()
   .regex(/^\d{6}$/);
 
-/** A generated password (letters + digits) or an older 6-digit PIN. */
+/** A generated password (case matters) or an older 6-digit PIN. */
 export const studentPasswordSchema = z
   .string()
   .trim()
-  .toLowerCase()
-  .regex(/^[a-z0-9]{6,32}$/);
+  .regex(/^[\x21-\x7e]{6,64}$/);
 
 /** No school code = an account with an app-made username (the newer style). */
 export const studentLoginSchema = z.object({
@@ -64,14 +63,23 @@ export function generateUsername(schoolCode?: string): string {
   return `${prefix}${randomInt(10_000, 100_000)}`;
 }
 
-const CONSONANTS = "bcdfghjkmnprstvz";
-const VOWELS = "aeiou";
+// Look-alikes (O/0, I/l/1) are left out, so a password can be read off a card.
+const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const LOWER = "abcdefghijkmnpqrstuvwxyz";
+const DIGITS = "23456789";
+const SYMBOLS = "!@#$%&*?";
 
-/** Easy to read aloud and type: a short word and four digits, "kite4729". */
+/** 8 characters with at least one capital, small letter, number and symbol: "Kp7#mQ2x". */
 export function generatePassword(): string {
   const pick = (from: string) => from.charAt(randomInt(0, from.length));
-  const word = pick(CONSONANTS) + pick(VOWELS) + pick(CONSONANTS) + pick(VOWELS);
-  return `${word}${randomInt(0, 10_000).toString().padStart(4, "0")}`;
+  const all = UPPER + LOWER + DIGITS + SYMBOLS;
+  const chars = [pick(UPPER), pick(LOWER), pick(DIGITS), pick(SYMBOLS)];
+  while (chars.length < 8) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const k = randomInt(0, i + 1);
+    [chars[i], chars[k]] = [chars[k] ?? "", chars[i] ?? ""];
+  }
+  return chars.join("");
 }
 
 const weakPins = new Set(["000000", "111111", "123456", "654321", "123123", "121212"]);

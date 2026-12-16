@@ -71,7 +71,8 @@ export async function roleIdByKey(db: Db, key: string): Promise<string> {
 }
 
 export interface NewStudent {
-  schoolId: string;
+  /** null: platform staff without a school. */
+  schoolId: string | null;
   schoolCode: string;
   classId?: string;
   fullName: string;
@@ -130,7 +131,7 @@ export async function provisionStudent(
           consent_at: s.consent ? new Date().toISOString() : null,
         }),
       );
-      if (s.classId) {
+      if (s.classId && s.schoolId) {
         const { data: cls } = await db
           .from("classes")
           .select("year_id")

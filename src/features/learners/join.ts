@@ -1,6 +1,8 @@
 "use server";
 
+import { switchToUsername } from "@/features/users/switch-login";
 import { redirect } from "@/i18n/navigation";
+import { pinPassword } from "@/lib/auth/pin-password";
 import { isStudentEmail } from "@/lib/auth/student-identity";
 import { serverEnv } from "@/lib/env";
 import { getMailer } from "@/lib/mail";
@@ -10,6 +12,7 @@ import { isVisibleTo } from "@/lib/visibility/server";
 import { requestEmail } from "./code-email";
 import { generalSchoolId, learnersOpen, randomUsername, signupsToday } from "./general";
 import { welcomeSchema } from "./schema";
+import type { WelcomeState } from "./welcome-state";
 import { trialEnd } from "./trial";
 
 /**
@@ -18,10 +21,7 @@ import { trialEnd } from "./trial";
  * the account at once; without one it stays switched off until the Owner approves the request
  * (or, with the free-trial switch on, it is open for the trial days first).
  */
-export async function completeProfile(
-  _p: { error?: string },
-  form: FormData,
-): Promise<{ error?: string }> {
+export async function completeProfile(_p: WelcomeState, form: FormData): Promise<WelcomeState> {
   const input = welcomeSchema.safeParse(Object.fromEntries(form.entries()));
   if (!input.success)
     return { error: input.error.issues.some((i) => i.path[0] === "invite") ? "invite" : "welcome" };
@@ -116,8 +116,25 @@ export async function completeProfile(
         )
         .catch(() => undefined);
   }
-  if (!open) await supabase.auth.signOut();
+  if (existing) {
+    if (!open) await supabase.auth.signOut();
+    redirect({ href: open ? "/placement" : "/learner/pending", locale: input.data.locale });
+    return {};
+  }
+  // From now on a username and a strong password, not the email (kept to contact them).
+  const login = await switchToUsername(user.id, "GE").catch(() => null);
+  if (!login) return { error: "failed" };
+  await supabase.auth.signOut();
+  if (open) {
+    // A fresh session for the new sign-in, so the old email session doesn't linger.
+    await supabase.auth.signInWithPassword({
+      email: login.email,
+      password: pinPassword(login.email, login.password),
+    });
+  }
   // In at once: the free placement test comes first (it can be skipped).
-  redirect({ href: open ? "/placement" : "/learner/pending", locale: input.data.locale });
-  return {};
+  return {
+    login: { username: login.username, password: login.password },
+    next: open ? "/placement" : "/learner/pending",
+  };
 }

@@ -50,15 +50,16 @@ describe("student identity", () => {
       expect(generateUsername("ASTAIF")).toMatch(/^as\d{5}$/);
       expect(generateUsername("12345")).toMatch(/^st\d{5}$/);
       const password = generatePassword();
-      expect(password).toMatch(/^[a-z]{4}\d{4}$/);
+      expect(password).toHaveLength(8);
+      for (const kind of [/[A-Z]/, /[a-z]/, /\d/, /[!@#$%&*?]/]) expect(password).toMatch(kind);
       expect(studentLoginSchema.shape.pin.safeParse(password).success).toBe(true);
     }
   });
 
   it("signs newer accounts in without a school code", () => {
     expect(
-      studentLoginSchema.parse({ schoolCode: "", username: "AS24517", pin: "Kite4729" }),
-    ).toEqual({ schoolCode: undefined, username: "as24517", pin: "kite4729" });
+      studentLoginSchema.parse({ schoolCode: "", username: "AS24517", pin: " Kp7#mQ2x " }),
+    ).toEqual({ schoolCode: undefined, username: "as24517", pin: "Kp7#mQ2x" });
     // A form without the school code field sends nothing at all for it.
     expect(
       studentLoginSchema.parse({ schoolCode: null, username: "as24517", pin: "kite4729" })

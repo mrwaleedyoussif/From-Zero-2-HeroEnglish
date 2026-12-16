@@ -1,6 +1,6 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { staffEmailFits } from "../school-email";
+import { staffDomainFor, staffEmailFits } from "../school-email";
 import { gradeOfClass, repairFilledCodes } from "./names";
 import { type ImportRow, parseImportCsv } from "./parse";
 
@@ -21,9 +21,6 @@ export interface PlannedRow {
   isStudent?: boolean;
   /** Signs in without an email (students, and staff without one). */
   byCode?: boolean;
-  /** Given in the file: the older sign-in (school code + username + PIN). Left out: the app
-   *  makes a unique username and password when the account is created. */
-  username?: string;
   grade?: string;
 }
 
@@ -116,17 +113,18 @@ function planRow(ctx: ImportContext, line: number, d: ImportRow, was?: string): 
   // Andalus staff need their school address (@as.edu.sa); a new school is judged by its name.
   const rule = school ?? { code: d.school_code, name_en: d.school_name ?? "" };
   if (!isStudent && role && !staffEmailFits(rule, d.email ?? null)) errors.push("schoolEmail");
-  const byCode = isStudent || !d.email;
+  // Only Andalus staff sign in by email; everyone else gets a username (the email is ignored).
+  const byCode = isStudent || !d.email || !staffDomainFor(rule);
   const named = `${schoolId}/${d.full_name.toLowerCase()}`;
   const exists = d.username
     ? ctx.usernames.has(`${schoolId}/${d.username}`)
-    : d.email && !isStudent
+    : d.email && !byCode
       ? ctx.emails.has(d.email)
       : ctx.names.has(named);
-  const username = byCode ? d.username : undefined;
-  if (username) ctx.usernames.add(`${schoolId}/${username}`);
-  const login = byCode ? (username ?? "") : (d.email ?? "");
-  const row = { ...base, login, errors, notes, isStudent, byCode, username, grade };
+  // New accounts always get an app-made username and a strong password (a username in the
+  // file only helps find people who are already there).
+  const login = byCode ? "" : (d.email ?? "");
+  const row = { ...base, login, errors, notes, isStudent, byCode, grade };
   if (errors.length) return { ...row, status: "error" };
   return { ...row, status: exists ? "exists" : "create" };
 }

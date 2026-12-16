@@ -38,6 +38,7 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
   const open = learnersOpen();
   const closed = <p className="font-semibold">{texts.main.copy.signUpClosed}</p>;
   const { join } = await searchParams;
+  const tAuth = await getTranslations({ locale, namespace: "Auth" });
 
   return (
     <HomeExperience
@@ -56,8 +57,18 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
         startOn={join === "1" && open ? "signUp" : "signIn"}
         forms={{
           student: <StudentLoginForm />,
-          learner: open ? <LearnerForm /> : closed,
-          staff: <StaffLoginForm />,
+          // Learners sign in with the username and password they got at sign-up.
+          learner: <StudentLoginForm />,
+          // Andalus staff (and the Owner) by email; everyone else by username.
+          staff: (
+            <div className="flex flex-col gap-6">
+              <StaffLoginForm />
+              <div className="flex flex-col gap-3 border-t pt-4" data-staff-username>
+                <p className="text-sm font-semibold">{tAuth("staffUsername")}</p>
+                <StudentLoginForm />
+              </div>
+            </div>
+          ),
           signUp: open ? <LearnerForm /> : closed,
         }}
       />

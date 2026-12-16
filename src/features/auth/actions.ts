@@ -6,6 +6,7 @@ import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { type Locale, locales } from "@/i18n/routing";
 import { authEmail, ownAuthMail, sendAuthMail } from "@/lib/auth/auth-mail";
+import { emailSignInAllowed } from "@/lib/auth/email-rule";
 import { pinPassword } from "@/lib/auth/pin-password";
 import { VIEW_AS_COOKIE, getActor } from "@/lib/auth/session";
 import { studentEmail, studentLoginSchema } from "@/lib/auth/student-identity";
@@ -55,7 +56,7 @@ export async function sendMagicLink(_prev: FormState, form: FormData): Promise<F
         .eq("kind", "staff")
         .eq("status", "active")
         .maybeSingle();
-      if (staff) {
+      if (staff && (await emailSignInAllowed(staff.id, parsed.data.email))) {
         const { data: made } = await admin.auth.admin.generateLink({
           type: "magiclink",
           email: parsed.data.email,

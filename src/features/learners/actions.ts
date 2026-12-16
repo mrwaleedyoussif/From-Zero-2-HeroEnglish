@@ -43,7 +43,9 @@ export async function requestCode(_p: LearnerState, form: FormData): Promise<Lea
     return { step: "email", error: "tooMany" };
 
   const admin = createAdminClient();
-  if (!(await hasProfile(admin, email.data))) {
+  // Learners sign in with a username and password; the email only proves who signs up.
+  if (await hasProfile(admin, email.data)) return { step: "email", error: "useUsername" };
+  {
     if ((await signupsToday(admin)) >= env.GENERAL_DAILY_SIGNUPS)
       return { step: "email", error: "full" };
     // Fails when the address already has an account, which is fine: the code is sent either way.
@@ -92,19 +94,14 @@ export async function verifyCode(_p: LearnerState, form: FormData): Promise<Lear
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from("profiles")
-    .select("status")
+    .select("id")
     .eq("id", data.user.id)
     .maybeSingle();
-  if (profile && profile.status !== "active") {
-    // Not approved yet, or switched off by the Owner: either way, no session.
-    const { data: request } = await admin
-      .from("learner_requests")
-      .select("status")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
+  if (profile) {
+    // An account already made: it signs in with its username and password, not by email.
     await supabase.auth.signOut();
-    return { step: "email", error: request?.status === "pending" ? "pending" : "disabled" };
+    return { step: "email", error: "useUsername" };
   }
-  redirect({ href: profile ? "/home" : "/learner/welcome", locale });
+  redirect({ href: "/learner/welcome", locale });
   return back;
 }

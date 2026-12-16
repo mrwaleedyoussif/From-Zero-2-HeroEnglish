@@ -14,7 +14,7 @@ import { listSchools } from "@/features/schools/queries";
 import { CreateStudentCard, InviteStaffCard } from "@/features/users/components/add-people";
 import { SchoolEmailFixCard } from "@/features/users/components/school-email-fix";
 import { UserFiltersBar } from "@/features/users/components/user-filters";
-import { staffToMove } from "@/features/users/school-email-queries";
+import { emailBlocked } from "@/features/users/school-email-queries";
 import { classesOf, listRoles, listUsers, schoolStructure } from "@/features/users/queries";
 import { Link } from "@/i18n/navigation";
 import { can } from "@/lib/auth/can";
@@ -54,7 +54,7 @@ export default async function UsersPage({
     listSchools(),
     listRoles(),
     school ? schoolStructure(school) : Promise.resolve(null),
-    staffToMove(),
+    emailBlocked(),
   ]);
   const writable = !actor.viewAs;
   const target = school ? schoolTarget(school) : platformTarget;

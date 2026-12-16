@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
+import { emailSignInAllowed } from "@/lib/auth/email-rule";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,6 +36,11 @@ export async function GET(request: NextRequest) {
     // a later invitation of the same email fail as "already exists".
     if (!profile) await createAdminClient().auth.admin.deleteUser(data.user.id);
     return fail("no_account");
+  }
+  // Gmail and other addresses: only the Owner and Andalus staff (@as.edu.sa) sign in by email.
+  if (!(await emailSignInAllowed(data.user.id, data.user.email))) {
+    await supabase.auth.signOut();
+    return fail("use_username");
   }
   return NextResponse.redirect(new URL(`/${locale}/home`, origin));
 }

@@ -6,6 +6,8 @@ test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Supabase not configured");
 
 test("student signs in with school code, username and PIN", async ({ page }) => {
   await page.goto("/en/student-login");
+  // Older cards: the school code field opens behind a link (newer cards have none).
+  await page.getByRole("button", { name: "My card has a school code and a PIN" }).click();
   await page.getByLabel("School code").fill("riy01");
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("111111");
@@ -35,6 +37,7 @@ test("student signs in with school code, username and PIN", async ({ page }) => 
 
 test("an Arabic reader gets the portal in Arabic after signing in", async ({ page }) => {
   await page.goto("/ar/student-login");
+  await page.locator("[data-code-toggle]").click();
   await page.locator("#schoolCode").fill("riy01");
   await page.locator("#username").fill("omar.s");
   await page.locator('input[name="pin"]').fill("246810");

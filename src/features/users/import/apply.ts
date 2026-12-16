@@ -86,7 +86,7 @@ async function newSchool(db: Db, ctx: ImportContext, code: string, name: string)
     await db
       .from("schools")
       .insert({ code, name_en: name, name_ar: name })
-      .select("id, code")
+      .select("id, code, name_en")
       .single(),
   );
   if (!school) throw new ActionError("failed");
@@ -118,8 +118,8 @@ export async function applyPlan(
       if (role.default_scope_type === "class" && classId) scope = { type: "class", id: classId };
       if (role.default_scope_type === "grade" && row.grade)
         scope = { type: "grade", id: await structure.grade(school.id, row.grade) };
-      if (row.username) {
-        const { pin } = await provisionStudent(db, {
+      if (row.byCode) {
+        const { username, pin } = await provisionStudent(db, {
           schoolId: school.id,
           schoolCode: school.code,
           classId: row.isStudent ? classId : undefined,
@@ -134,8 +134,9 @@ export async function applyPlan(
           line: row.line,
           fullName: d.full_name,
           ok: true,
-          schoolCode: school.code,
-          username: row.username,
+          // App-made usernames sign in without a school code (see LoginCard).
+          schoolCode: row.username ? school.code : "",
+          username,
           pin,
           classCode: d.class,
         });

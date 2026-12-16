@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/table";
 import { listSchools } from "@/features/schools/queries";
 import { CreateStudentCard, InviteStaffCard } from "@/features/users/components/add-people";
+import { SchoolEmailFixCard } from "@/features/users/components/school-email-fix";
 import { UserFiltersBar } from "@/features/users/components/user-filters";
+import { staffToMove } from "@/features/users/school-email-queries";
 import { classesOf, listRoles, listUsers, schoolStructure } from "@/features/users/queries";
 import { Link } from "@/i18n/navigation";
 import { can } from "@/lib/auth/can";
@@ -47,11 +49,12 @@ export default async function UsersPage({
     q: str(sp.q),
   };
 
-  const [users, schools, roles, structure] = await Promise.all([
+  const [users, schools, roles, structure, toMove] = await Promise.all([
     listUsers(filters),
     listSchools(),
     listRoles(),
     school ? schoolStructure(school) : Promise.resolve(null),
+    staffToMove(),
   ]);
   const writable = !actor.viewAs;
   const target = school ? schoolTarget(school) : platformTarget;
@@ -69,6 +72,7 @@ export default async function UsersPage({
           </Button>
         }
       />
+      <SchoolEmailFixCard people={toMove} />
       <UserFiltersBar
         filters={filters}
         locale={locale}

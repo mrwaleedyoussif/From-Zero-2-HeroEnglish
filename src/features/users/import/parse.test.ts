@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gradeOfClass, schoolYear, usernameFor } from "./names";
+import { gradeOfClass, schoolYear } from "./names";
 import { parseImportCsv } from "./parse";
 
 const header = "school_code,role,username,full_name,email,grade,class,language,consent";
@@ -88,10 +88,6 @@ describe("parseImportCsv", () => {
       "vp",
       "student",
     ]);
-    expect(usernameFor("Sara Khalid", () => false)).toBe("sara.k");
-    expect(usernameFor("Sara Khalid", (u) => u === "sara.k")).toBe("sara.k2");
-    expect(usernameFor("أحمد سالم", () => false)).toBe("ahmd.s");
-    expect(usernameFor("؟", () => false)).toBe("user");
     expect([
       gradeOfClass("4B"),
       gradeOfClass("10-A"),

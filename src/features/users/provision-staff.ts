@@ -5,6 +5,7 @@ import { publicEnv } from "@/lib/env.public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { createClient } from "@/lib/supabase/server";
 import { authError, withAuthUser } from "./provision";
+import { assertSchoolEmail } from "./school-email-check";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -26,6 +27,7 @@ export async function provisionStaff(
   s: NewStaff,
   grant?: (id: string) => Promise<void>,
 ): Promise<string> {
+  await assertSchoolEmail(db, s.schoolId, s.email);
   const admin = createAdminClient();
   const redirectTo = `${publicEnv().NEXT_PUBLIC_APP_URL}/auth/callback?locale=${s.locale}`;
   const data = { full_name: s.fullName };

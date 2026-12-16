@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 export interface LoginCard {
   fullName: string;
+  /** Empty for accounts with an app-made username: they sign in with username + password. */
   schoolCode: string;
   username: string;
   pin: string;
@@ -23,6 +24,7 @@ export function LoginCardsGrid({ cards }: { cards: LoginCard[] }) {
     >
       {cards.map((c) => (
         <section
+          data-login-card={c.schoolCode ? "code" : "password"}
           key={`${c.schoolCode}/${c.username}`}
           className="flex break-inside-avoid flex-col gap-2 rounded-lg border-2 border-dashed border-border bg-card p-4 print:rounded-none"
         >
@@ -32,11 +34,15 @@ export function LoginCardsGrid({ cards }: { cards: LoginCard[] }) {
           </div>
           <p className="text-sm text-muted-foreground">{t("goTo")}</p>
           <dl dir="ltr" className="grid grid-cols-[auto_1fr] gap-x-3 font-mono text-base">
-            <dt className="text-muted-foreground">{t("school")}</dt>
-            <dd className="font-bold">{c.schoolCode}</dd>
+            {c.schoolCode && (
+              <>
+                <dt className="text-muted-foreground">{t("school")}</dt>
+                <dd className="font-bold">{c.schoolCode}</dd>
+              </>
+            )}
             <dt className="text-muted-foreground">{t("username")}</dt>
             <dd className="font-bold">{c.username}</dd>
-            <dt className="text-muted-foreground">{t("pin")}</dt>
+            <dt className="text-muted-foreground">{t(c.schoolCode ? "pin" : "password")}</dt>
             <dd className="font-bold tracking-widest">{c.pin}</dd>
           </dl>
         </section>

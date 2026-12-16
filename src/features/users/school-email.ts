@@ -1,0 +1,18 @@
+import { audienceFor } from "@/features/departments/catalog";
+
+/** Andalus International Schools' staff sign in with their school address only. */
+export const ANDALUS_STAFF_DOMAIN = "as.edu.sa";
+
+type School = { code: string; name_en: string };
+
+/** The email domain a school's staff must use, or null when any address will do. */
+export function staffDomainFor(school: School | null | undefined): string | null {
+  return school && audienceFor(school) === "andalus-international" ? ANDALUS_STAFF_DOMAIN : null;
+}
+
+/** True when the address fits the school's rule (always true for schools without one). */
+export function staffEmailFits(school: School | null | undefined, email: string | null): boolean {
+  const domain = staffDomainFor(school);
+  if (!domain) return true;
+  return !!email && email.trim().toLowerCase().endsWith(`@${domain}`);
+}

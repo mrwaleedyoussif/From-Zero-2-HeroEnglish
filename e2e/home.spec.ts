@@ -35,7 +35,7 @@ for (const c of [
       "aria-selected",
       "true",
     );
-    // School student first: the school code, username and PIN form.
+    // School student first: the username and password form.
     await expect(page.getByRole("radio", { name: c.student })).toHaveAttribute(
       "aria-checked",
       "true",

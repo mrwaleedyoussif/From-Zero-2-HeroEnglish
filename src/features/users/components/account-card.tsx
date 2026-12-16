@@ -3,6 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isAppStudentEmail } from "@/lib/auth/student-identity";
 import { resetPin, setUserStatus } from "../actions";
 import type { UserDetail } from "../queries";
 import { startViewAs } from "../view-as-actions";
@@ -41,7 +42,9 @@ export async function AccountCard({
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t("login")}</dt>
           <dd dir="ltr" className="text-start font-mono">
-            {p.kind === "student" ? `${p.schools?.code ?? ""} / ${p.username}` : p.email}
+            {!p.username || (p.email && isAppStudentEmail(p.email))
+              ? (p.username ?? p.email)
+              : `${p.schools?.code ?? ""} / ${p.username}`}
           </dd>
           <dt className="text-muted-foreground">{t("classes")}</dt>
           <dd dir="ltr" className="text-start">

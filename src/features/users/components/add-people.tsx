@@ -102,13 +102,6 @@ export async function CreateStudentCard({ structure }: { structure: SchoolStruct
           <input type="hidden" name="school_id" value={structure.school?.id ?? ""} />
           <FormRow>
             <TextField idPrefix="student" label={t("fullName")} name="full_name" required />
-            <TextField
-              idPrefix="student"
-              label={t("usernameOptional")}
-              name="username"
-              dir="ltr"
-              placeholder="sara.k"
-            />
             <SelectField
               idPrefix="student"
               label={t("class")}

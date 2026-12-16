@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { scopeTypes } from "@/lib/auth/engine";
-import { usernameSchema } from "@/lib/auth/student-identity";
 
 /** Scope pickers submit "type:id" (e.g. "class:<uuid>", "platform:"). */
 export const scopeValueSchema = z.string().transform((v, ctx) => {
@@ -34,7 +33,6 @@ export const createStudentSchema = z.object({
   school_id: z.guid(),
   class_id: optionalUuid,
   full_name: fullNameSchema,
-  username: z.preprocess((v) => (v === "" ? undefined : v), usernameSchema.optional()),
   consent: z.preprocess((v) => v === "on" || v === true, z.boolean()),
 });
 

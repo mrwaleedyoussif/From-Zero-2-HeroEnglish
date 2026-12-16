@@ -12,7 +12,8 @@ test.describe.configure({ mode: "serial" });
 
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
-const SWITCHES = "('feature.learnerOpenSignup', 'feature.placementFirst')";
+const SWITCHES =
+  "('feature.learnerOpenSignup', 'feature.placementFirst', 'feature.placementApproval')";
 let since = "";
 
 async function freshCode(email: string): Promise<string> {
@@ -68,15 +69,18 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => {
   sql(`delete from free_placement_attempts where created_at >= '${since}'`);
   sql("delete from rate_limits where key like 'free:%' or key like 'task:%'");
+  sql(`insert into learning_approvals (user_id) select id from profiles on conflict do nothing`);
   sql(`insert into visibility_rules (target_key, subject_type, subject_id, effect, note)
        select k, 'plan', p.id, 'hide', 'e2e: off'
-       from unnest(array['feature.learnerOpenSignup', 'feature.placementFirst']) k, plans p
+       from unnest(array['feature.learnerOpenSignup', 'feature.placementFirst',
+                          'feature.placementApproval']) k, plans p
        where p.key = 'free'
        and not exists (select 1 from visibility_rules v where v.target_key = k)`);
 });
 
-test("anyone can sign up, gets in at once and takes the placement test before the courses", async ({
+test("anyone can sign up, takes the placement test, then waits for the Owner to open the lessons", async ({
   page,
+  browser,
 }) => {
   test.setTimeout(120_000);
   const email = `open.${Date.now()}@example.test`;
@@ -98,25 +102,42 @@ test("anyone can sign up, gets in at once and takes the placement test before th
   await page.goto("/en/student/lessons");
   await expect(page).toHaveURL(/\/en\/placement$/);
 
-  const latest = await quickTest(page);
-  const card = page.locator("[data-start-level]");
-  const suggested = (await card.getAttribute("data-start-level")) ?? "";
-  await expect(card).toContainText(`We suggest you start at ${suggested}`);
-  await card.locator("[data-start-suggested]").click();
-  await expect(page).toHaveURL(/\/en\/student$/);
-  // The courses are open now, at the suggested level.
+  await quickTest(page);
+  // The result tells the levels; nothing opens until the Owner approves.
+  const card = page.locator("[data-your-level]");
+  await expect(card).toHaveAttribute("data-waiting", "yes");
+  const start = (await card.getAttribute("data-your-level")) ?? "";
+  await expect(card.locator("[data-current-level]")).toContainText("Your current level");
+  await expect(card.locator("[data-start-level]")).toContainText(start);
+  await page.goto("/en/student/lessons");
+  await expect(page).toHaveURL(/\/en\/placement\/waiting$/);
+  await expect(page.locator("[data-your-level]")).toHaveAttribute("data-your-level", start);
+
+  // The Owner approves: the lessons open at the level the test gave.
+  const owner = await (await browser.newContext()).newPage();
+  await signInByEmail(owner, "owner@demo.linguapath.test");
+  await owner.goto("/en/owner/approvals");
+  const row = owner.locator(`[data-approval='waiting'][data-approval-email='${email}']`);
+  await expect(row).toContainText(`Starts at: ${start}`);
+  await row.locator("[data-approval-open]").click();
+  await expect(
+    owner.locator(`[data-approval='approved'][data-approval-email='${email}']`),
+  ).toBeVisible();
+  expect(
+    sql(`select count(*) from audit_log a join profiles p on p.id = a.target_id
+         where a.action = 'learning.approved' and p.email = '${email}'`),
+  ).toBe("1");
   await page.goto("/en/student/lessons");
   await expect(page).toHaveURL(/\/en\/student\/lessons$/);
-  expect(
-    sql(`select coalesce(chosen_level, 'none') from free_placement_attempts where id = ${latest}`),
-  ).toBe("none");
 });
 
-test("a school student without a level takes the test first and may start at another level", async ({
+test("a school student without a level takes the test first, then waits for the Owner", async ({
   page,
 }) => {
   test.setTimeout(120_000);
   sql(`delete from free_placement_attempts a using profiles p
+       where p.id = a.user_id and p.username = 'omar.s'`);
+  sql(`delete from learning_approvals a using profiles p
        where p.id = a.user_id and p.username = 'omar.s'`);
   await page.goto("/en/student-login");
   await page.getByLabel("School code").fill("riy01");
@@ -126,26 +147,16 @@ test("a school student without a level takes the test first and may start at ano
   await expect(page).toHaveURL(/\/en\/placement$/, { timeout: 15_000 });
   await expect(page.locator("[data-free-skip]")).toHaveCount(0);
 
-  const latest = await quickTest(page);
-  const result = page.url();
-  const card = page.locator("[data-start-level]");
-  const suggested = (await card.getAttribute("data-start-level")) ?? "";
-  const other = suggested === "B1" ? "A1+" : "B1";
-  await card.locator("summary").click();
-  await card.locator("[data-pick-level]").selectOption(other);
-  await card.locator("[data-start-other]").click();
+  await quickTest(page);
+  await expect(page.locator("[data-your-level]")).toHaveAttribute("data-waiting", "yes");
+  // Nothing opens, and there is no level to pick by hand.
+  await expect(page.locator("[data-pick-level]")).toHaveCount(0);
+  await page.goto("/en/student");
+  await expect(page).toHaveURL(/\/en\/placement\/waiting$/);
+  await expect(page.locator("[data-waiting-result]")).toBeVisible();
+  sql(`insert into learning_approvals (user_id) select id from profiles where username = 'omar.s'`);
+  await page.locator("[data-waiting-check]").click();
   await expect(page).toHaveURL(/\/en\/student$/);
-  expect(sql(`select chosen_level from free_placement_attempts where id = ${latest}`)).toBe(other);
-  expect(
-    sql(`select count(*) from audit_log where action = 'placement.start_level'
-         and created_at >= '${since}'`),
-  ).not.toBe("0");
-
-  // Back on the result, the choice is shown; the courses stay open.
-  await page.goto(result);
-  await expect(page.locator("[data-chosen-level]")).toContainText(`You chose to start at ${other}`);
-  await page.goto("/en/student/lessons");
-  await expect(page).toHaveURL(/\/en\/student\/lessons$/);
 });
 
 test("after the result: a writing task waits for the Owner's approval, a speaking task to say", async ({

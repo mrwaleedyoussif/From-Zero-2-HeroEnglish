@@ -58,6 +58,7 @@ test("a unit recommended with a date shows on the student's and the teacher's ca
     // The student's calendar: the unit on its day, opening the unit.
     const page = await (await browser.newContext()).newPage();
     await page.goto("/en/student-login");
+    await page.locator("[data-code-toggle]").click();
     await page.getByLabel("School code").fill("riy01");
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");

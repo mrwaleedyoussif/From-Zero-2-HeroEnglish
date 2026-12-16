@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { ActionError, type ActionResult, runAction } from "@/lib/action-result";
 import { assertCanWrite } from "@/lib/auth/can";
 import { getActor } from "@/lib/auth/session";
@@ -34,7 +33,7 @@ export async function switchLogin(
       p_school: profile.school_id ?? undefined,
       p_details: { username: login.username },
     });
-    revalidatePath("/[locale]/owner/users", "page");
+    // No page refresh here: the row (with the new password shown once) stays until reload.
     return { username: login.username, pin: login.password };
   });
 }

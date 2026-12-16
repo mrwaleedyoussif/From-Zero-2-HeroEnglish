@@ -91,7 +91,8 @@
       "passwordMismatch": "The two passwords are not the same.",
       "passwordNotSaved": "The password could not be saved. Please try again.",
       "notAllowed": "Only staff accounts can set a password.",
-      "use_username": "This email can't be used to sign in. Use the username and password you were given. Only Andalus staff (@as.edu.sa) sign in by email."
+      "use_username": "This email can't be used to sign in. Use the username and password you were given. Only Andalus staff (@as.edu.sa) sign in by email.",
+      "pending": "Your account is still waiting for approval. You will get in once it is approved."
     },
     "password": "Password",
     "passwordInstead": "Sign in with a password instead",

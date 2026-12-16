@@ -23,6 +23,8 @@ export default function globalSetup() {
       "feature.learnerOpenSignup",
       "feature.placementFirst",
       "feature.placementApproval",
+      // The demo staff sign in by email; email-rule.spec.ts switches the rule on for itself.
+      "feature.emailRule",
     ])
       execFileSync("psql", [
         db,

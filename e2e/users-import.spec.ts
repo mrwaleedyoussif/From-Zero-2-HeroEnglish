@@ -78,7 +78,7 @@ test("a five-column users file makes the school, classes, usernames and password
     await expect(page.locator("[data-login-card='code']")).toHaveCount(0);
     const loginOf = async (name: string): Promise<[string, string]> => {
       const card = await page.locator("[data-login-card]", { hasText: name }).innerText();
-      const m = /(je\d{5})[\s\S]*?([a-z]{4}\d{4})/.exec(card);
+      const m = /(je\d{5})\s+Password\s+(\S{8})/.exec(card);
       return [m?.[1] ?? "", m?.[2] ?? ""];
     };
 

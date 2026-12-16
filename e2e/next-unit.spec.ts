@@ -31,6 +31,7 @@ test("a shadowing unit has a way on: finish it, go to the next unit, and come ba
          values ('SH-A1-U0${n}', 'SH', 'A1', ${n}, 'Shadow unit ${n}', '${unit(n)}'::jsonb, 'n${n}')`);
   try {
     await page.goto("/en/student-login");
+    await page.locator("[data-code-toggle]").click();
     await page.getByLabel("School code").fill("riy01");
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");

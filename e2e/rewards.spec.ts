@@ -8,6 +8,7 @@ test.describe.configure({ mode: "serial" });
 
 async function student(page: Page, username: string) {
   await page.goto("/en/student-login");
+  await page.locator("[data-code-toggle]").click();
   await page.getByLabel("School code").fill("riy01");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("PIN (6 digits)").fill("246810");

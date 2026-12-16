@@ -107,7 +107,7 @@ export default async function UserPage({
         signInEmail={signInEmail}
       />
       {canEditEmail && (
-        <StaffEmailCard userId={id} email={detail.profile.email} school={detail.profile.schools} />
+        <StaffEmailCard userId={id} email={signInEmail} school={detail.profile.schools} />
       )}
       <RolesCard
         detail={detail}

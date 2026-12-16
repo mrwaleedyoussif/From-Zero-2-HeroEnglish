@@ -139,10 +139,21 @@ export async function studentSignIn(_prev: FormState, form: FormData): Promise<F
   }
   const actor = await getActor();
   if (!actor) {
+    // A general learner may still be waiting for the Owner's approval: say so.
+    const { data: who } = await supabase.auth.getUser();
+    const { data: request } = who.user
+      ? await createAdminClient()
+          .from("learner_requests")
+          .select("status")
+          .eq("user_id", who.user.id)
+          .maybeSingle()
+      : { data: null };
     await supabase.auth.signOut();
-    return { status: "error", message: "accountDisabled", values };
+    const message = request?.status === "pending" ? "pending" : "accountDisabled";
+    return { status: "error", message, values };
   }
-  redirect({ href: "/home", locale });
+  // Right after sign-up a learner may be sent on to the placement test.
+  redirect({ href: form.get("next") === "/placement" ? "/placement" : "/home", locale });
   return { status: "idle" };
 }
 

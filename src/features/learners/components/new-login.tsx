@@ -1,11 +1,18 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useActionState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { type FormState, studentSignIn } from "@/features/auth/actions";
 import { Link } from "@/i18n/navigation";
 
-/** After sign-up: the username and password, shown once, then on to the next page. */
+const idle: FormState = { status: "idle" };
+
+/**
+ * After sign-up: the username and password, shown once. "Continue" signs in with them (the
+ * sign-up's email session ends there); someone still waiting for approval goes to that page.
+ */
 export function NewLogin({
   login,
   next,
@@ -14,6 +21,9 @@ export function NewLogin({
   next: string;
 }) {
   const t = useTranslations("Learner");
+  const tAuth = useTranslations("Auth");
+  const locale = useLocale();
+  const [state, action, pending] = useActionState(studentSignIn, idle);
   return (
     <div className="flex flex-col gap-4" data-new-login>
       <Alert role="status">
@@ -32,9 +42,26 @@ export function NewLogin({
           </dl>
         </AlertDescription>
       </Alert>
-      <Button asChild size="lg">
-        <Link href={next}>{t("loginContinue")}</Link>
-      </Button>
+      {next === "/learner/pending" ? (
+        <Button asChild size="lg">
+          <Link href={next}>{t("loginContinue")}</Link>
+        </Button>
+      ) : (
+        <form action={action}>
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="username" value={login.username} />
+          <input type="hidden" name="pin" value={login.password} />
+          <input type="hidden" name="next" value={next} />
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {t("loginContinue")}
+          </Button>
+        </form>
+      )}
+      {state.status === "error" && state.message && (
+        <p role="alert" className="text-sm text-destructive">
+          {tAuth(`errors.${state.message}`)}
+        </p>
+      )}
     </div>
   );
 }

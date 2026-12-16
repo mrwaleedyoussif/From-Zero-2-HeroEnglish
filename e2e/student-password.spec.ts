@@ -7,6 +7,9 @@ test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Supabase not configured");
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 
+const swapCase = (s: string) =>
+  [...s].map((c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase())).join("");
+
 async function importCsv(page: Page, csv: string) {
   await page.goto("/en/owner/users/import");
   await expect(async () => {
@@ -31,8 +34,7 @@ test("a new student gets an app-made username and password and signs in without 
     await page.getByRole("button", { name: "Add student" }).click();
     const shown = page.getByRole("status").filter({ hasText: "Write this down" });
     await expect(shown).toBeVisible({ timeout: 15_000 });
-    const [, username, password] =
-      /(ri\d{5}) · ([a-z]{4}\d{4})/.exec(await shown.innerText()) ?? [];
+    const [, username, password] = /(ri\d{5}) · (\S{8})/.exec(await shown.innerText()) ?? [];
     expect(username).toBeTruthy();
 
     const student = await (await browser.newContext()).newPage();
@@ -40,7 +42,11 @@ test("a new student gets an app-made username and password and signs in without 
     // No school code field until the student says their card has one.
     await expect(student.locator("#schoolCode")).toHaveCount(0);
     await student.getByLabel("Username").fill(username ?? "");
-    await student.getByLabel("Password").fill((password ?? "").toUpperCase());
+    // Capital and small letters count: the wrong case is refused.
+    await student.getByLabel("Password").fill(swapCase(password ?? ""));
+    await student.getByRole("button", { name: "Sign in" }).click();
+    await expect(student.getByText("Username or password is not right")).toBeVisible();
+    await student.getByLabel("Password").fill(password ?? "");
     await student.getByRole("button", { name: "Sign in" }).click();
     await expect(student).toHaveURL(/\/en\/(student|placement)(\/|$)/, { timeout: 15_000 });
 
@@ -83,7 +89,9 @@ test("Andalus staff need an @as.edu.sa email; older ones are listed for the Owne
     await expect(page.getByText("Done: 1 created, 0 failed.")).toBeVisible();
 
     // An older account with another address (made before the rule): it keeps working, and is listed.
-    sql("update profiles set email = 'good.t@gmail.com' where full_name = 'Good Teacher'");
+    sql(
+      "update auth.users set email = 'good.t@gmail.com' where id = (select id from profiles where full_name = 'Good Teacher')",
+    );
     await page.goto("/en/owner/users");
     const fix = page.locator("[data-school-email-fix]");
     await expect(fix).toContainText("Good Teacher");

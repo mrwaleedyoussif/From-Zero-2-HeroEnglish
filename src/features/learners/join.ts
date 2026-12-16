@@ -2,7 +2,6 @@
 
 import { switchToUsername } from "@/features/users/switch-login";
 import { redirect } from "@/i18n/navigation";
-import { pinPassword } from "@/lib/auth/pin-password";
 import { isStudentEmail } from "@/lib/auth/student-identity";
 import { serverEnv } from "@/lib/env";
 import { getMailer } from "@/lib/mail";
@@ -121,17 +120,11 @@ export async function completeProfile(_p: WelcomeState, form: FormData): Promise
     redirect({ href: open ? "/placement" : "/learner/pending", locale: input.data.locale });
     return {};
   }
-  // From now on a username and a strong password, not the email (kept to contact them).
+  // From now on a username and a strong password, not the email (kept to contact them). The
+  // session is left alone here, so this page stays put while they write it down; "Continue"
+  // signs them in with the new username (see new-login.tsx).
   const login = await switchToUsername(user.id, "GE").catch(() => null);
   if (!login) return { error: "failed" };
-  await supabase.auth.signOut();
-  if (open) {
-    // A fresh session for the new sign-in, so the old email session doesn't linger.
-    await supabase.auth.signInWithPassword({
-      email: login.email,
-      password: pinPassword(login.email, login.password),
-    });
-  }
   // In at once: the free placement test comes first (it can be skipped).
   return {
     login: { username: login.username, password: login.password },

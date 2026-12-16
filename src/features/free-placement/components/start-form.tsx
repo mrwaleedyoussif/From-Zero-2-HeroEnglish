@@ -5,24 +5,47 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { leaveFree, startFree } from "../actions";
-import { type Age, AGES, LENGTH_STEP, MAX_LENGTH, MIN_LENGTH, timeAllowed } from "../levels";
+import {
+  ageGroup,
+  LENGTH_STEP,
+  MAX_AGE,
+  MAX_LENGTH,
+  MIN_AGE,
+  MIN_LENGTH,
+  timeAllowed,
+} from "../levels";
 
-/** Choose how long the test is (60 to 150 questions) and start it. No account is asked for. */
-export function StartForm({ underWay }: { underWay?: { n: number; total: number } }) {
+/**
+ * Give your age (it picks the question set: children, teenagers or adults) and how long the
+ * test is (60 to 150 questions), then start. Every test covers all four skills.
+ */
+export function StartForm({
+  underWay,
+  lastAge,
+}: {
+  underWay?: { n: number; total: number };
+  /** The age given in this learner's last test, to start from. */
+  lastAge?: number | null;
+}) {
   const t = useTranslations("FreeTest");
   const te = useTranslations("Errors");
   const router = useRouter();
   const [length, setLength] = useState(MIN_LENGTH);
-  const [listening, setListening] = useState(true);
-  const [age, setAge] = useState<Age | null>(null);
+  const [years, setYears] = useState(lastAge ? String(lastAge) : "");
   const [busy, setBusy] = useState(false);
+  const given = Number(years);
+  const group =
+    years && Number.isInteger(given) && given >= MIN_AGE && given <= MAX_AGE
+      ? ageGroup(given)
+      : null;
   const [error, setError] = useState<string | null>(null);
 
   const start = async () => {
-    if (!age) return setError(t("age.first"));
+    const age = Number(years);
+    if (!Number.isInteger(age) || age < MIN_AGE || age > MAX_AGE) return setError(t("age.first"));
     setBusy(true);
     setError(null);
-    const r = await startFree({ length, listening, age });
+    const r = await startFree({ length, years: age });
     if (r.ok) return router.push("/placement/test");
     setError(te(r.error));
     setBusy(false);
@@ -61,30 +84,33 @@ export function StartForm({ underWay }: { underWay?: { n: number; total: number 
         void start();
       }}
     >
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-semibold">{t("age.title")}</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {AGES.map((a) => (
-            <label
-              key={a}
-              data-on={age === a}
-              className="fp-option flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5"
-            >
-              <input
-                type="radio"
-                name="fp-age"
-                value={a}
-                checked={age === a}
-                onChange={() => setAge(a)}
-                className="size-5 accent-[#e2bd72]"
-                data-free-age={a}
-              />
-              <span>{t(`age.${a}`)}</span>
-            </label>
-          ))}
+      <div className="flex flex-col gap-2">
+        <label htmlFor="fp-age" className="font-semibold">
+          {t("age.title")}
+        </label>
+        <div className="flex items-center gap-3">
+          <input
+            id="fp-age"
+            type="number"
+            inputMode="numeric"
+            min={MIN_AGE}
+            max={MAX_AGE}
+            value={years}
+            onChange={(e) => setYears(e.target.value)}
+            className="h-12 w-24 rounded-xl border border-white/30 bg-white px-3 text-lg font-bold text-[#10203d] outline-none focus-visible:ring-2 focus-visible:ring-[#e2bd72]"
+            dir="ltr"
+            required
+            data-free-years
+          />
+          <span>{t("age.years")}</span>
         </div>
+        {group && (
+          <p className="font-semibold text-[#f6dc9c]" aria-live="polite" data-free-group={group}>
+            {t("age.set", { group: t(`age.${group}`) })}
+          </p>
+        )}
         <p className="text-sm text-[var(--z-soft)]">{t("age.hint")}</p>
-      </fieldset>
+      </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="fp-length" className="font-semibold">
           {t("howMany")}
@@ -113,16 +139,7 @@ export function StartForm({ underWay }: { underWay?: { n: number; total: number 
         </output>
         <p className="text-sm text-[var(--z-soft)]">{t("lengthHint")}</p>
       </div>
-      <label className="flex min-h-11 items-center gap-3">
-        <input
-          type="checkbox"
-          className="size-5 accent-[#e2bd72]"
-          checked={listening}
-          onChange={(e) => setListening(e.target.checked)}
-          data-free-listening
-        />
-        <span>{t("listening")}</span>
-      </label>
+      <p className="text-sm text-[var(--z-soft)]">{t("allSkills")}</p>
       {error && (
         <p role="alert" className="font-semibold text-[#ffb4b4]">
           {error}

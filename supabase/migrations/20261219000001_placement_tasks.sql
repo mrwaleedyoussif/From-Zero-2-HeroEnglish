@@ -1,6 +1,10 @@
--- Writing and speaking tasks after the free placement test (optional, one of each per sitting).
+-- The taker's age; writing and speaking tasks after the free placement test (optional, one of each per sitting).
 -- Speaking is marked by the AI reader at once; writing is marked only after the Owner approves
 -- a paid correction request (paid outside the app). Rows are written by the server only.
+
+-- The taker's age in years (the question set follows from it: under 12, 12–17, 18+).
+alter table public.free_placement_attempts
+  add column age_years smallint check (age_years between 5 and 99);
 
 alter table public.free_placement_settings
   add column writing_price numeric(6, 2) not null default 5 check (writing_price >= 0);

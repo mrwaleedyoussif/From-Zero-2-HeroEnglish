@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { stepRng } from "@/features/placement/engine/rng";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
-import { type Age, timeAllowed } from "./levels";
+import { type Age, LEVELS, levelLabel, timeAllowed } from "./levels";
 import { arrange, nextPlace } from "./order";
 import type { PoolItem } from "./pick";
 import { itemContents, setContent } from "./pool";
@@ -137,6 +137,7 @@ export async function publicQuestion(s: Sitting): Promise<PublicQuestion | null>
     total: s.length,
     left: Math.max(0, secondsLeft(s)),
     skill: now.skill,
+    level: levelLabel(LEVELS[now.level] ?? "A1"),
     stem: content.stem,
     options: now.order.map((oid) => ({ oid, text: text.get(oid) ?? "" })),
     part: s.queue.length > 1 ? 1 : now.set && s.items.at(-1)?.set === now.set ? 2 : 0,

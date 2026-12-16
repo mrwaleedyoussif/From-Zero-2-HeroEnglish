@@ -32,7 +32,7 @@ async function freshCode(email: string): Promise<string> {
 
 /** Start the shortest test, answer one question, then let the clock run out: a result at once. */
 async function quickTest(page: Page): Promise<string> {
-  await page.locator("[data-free-age='A']").check();
+  await page.locator("[data-free-years]").fill("20");
   await page.locator("[data-free-start]").click();
   let id = "";
   for (let n = 1; n <= 2; n++) {

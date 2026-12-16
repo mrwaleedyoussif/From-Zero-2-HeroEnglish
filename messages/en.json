@@ -2576,12 +2576,14 @@
     "signUp": "Sign up free",
     "signIn": "I already have an account: sign in",
     "age": {
-      "title": "Who is taking the test?",
-      "Y": "A child (6–11)",
-      "T": "A teenager (12–17)",
-      "A": "An adult (18+)",
+      "title": "How old are you?",
+      "Y": "children (6–11)",
+      "T": "teenagers (12–17)",
+      "A": "adults (18+)",
       "hint": "The questions are written for this age: the same levels, with topics that suit you.",
-      "first": "Choose who is taking the test first."
+      "first": "Write your age (5 to 99) first.",
+      "years": "years old",
+      "set": "Your questions are written for: {group}"
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",
@@ -2637,7 +2639,15 @@
         "marked": "Your speaking marks",
         "sending": "Sending…"
       }
-    }
+    },
+    "allSkills": "Every test covers all the skills: Language Usage (grammar and vocabulary), reading and listening. Writing and speaking tasks come after your result.",
+    "skillFull": {
+      "GR": "Language Usage: Grammar",
+      "VO": "Language Usage: Vocabulary",
+      "RD": "Reading",
+      "LS": "Listening"
+    },
+    "levelTag": "Level {level}"
   },
   "Roster": {
     "title": "Classes and students",

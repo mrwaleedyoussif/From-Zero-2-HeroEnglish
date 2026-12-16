@@ -42,8 +42,10 @@ test("a signed-up person takes the free placement test: live questions, every le
     // The age picks the question set: 9 → children, 20 → adults.
     await page.locator("[data-free-years]").fill("9");
     await expect(page.locator("[data-free-group]")).toHaveAttribute("data-free-group", "Y");
+    await expect(page.locator("[data-free-child-top]")).toContainText("up to level A2+");
     await page.locator("[data-free-years]").fill("20");
     await expect(page.locator("[data-free-group]")).toContainText("adults (18+)");
+    await expect(page.locator("[data-free-child-top]")).toHaveCount(0);
     await expect(page.locator("[data-free-start]")).toHaveText("Start the test");
     await page.locator("[data-free-start]").click();
     await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });

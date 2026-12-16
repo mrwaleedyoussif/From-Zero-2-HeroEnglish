@@ -2583,7 +2583,8 @@
       "hint": "The questions are written for this age: the same levels, with topics that suit you.",
       "first": "Write your age (5 to 99) first.",
       "years": "years old",
-      "set": "Your questions are written for: {group}"
+      "set": "Your questions are written for: {group}",
+      "childTop": "For ages 5 to 10 the questions go up to level A2+."
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",

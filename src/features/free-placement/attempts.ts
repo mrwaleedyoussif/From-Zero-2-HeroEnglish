@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { stepRng } from "@/features/placement/engine/rng";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/db";
-import { type Age, LEVELS, levelLabel, timeAllowed } from "./levels";
+import { type Age, LEVELS, levelLabel, timeAllowed, topLevelFor } from "./levels";
 import { arrange, nextPlace } from "./order";
 import type { PoolItem } from "./pick";
 import { itemContents, setContent } from "./pool";
@@ -22,6 +22,8 @@ export interface Sitting {
   listening: boolean;
   /** Whose questions: young learners, teens or adults. */
   age: Age;
+  /** The highest level asked and placed at (index), from the taker's age. */
+  top: number;
   seed: number;
   step: number;
   items: AskedItem[];
@@ -33,7 +35,7 @@ export interface Sitting {
 }
 
 const COLUMNS =
-  "id, secret, device, length, listening, age, seed, step, items, queue, avoid, created_at, finished_at, result";
+  "id, secret, device, length, listening, age, age_years, seed, step, items, queue, avoid, created_at, finished_at, result";
 
 /**
  * Sittings from before the 4,000-item bank count levels from A1 (0) without Pre-A1: move them
@@ -60,6 +62,7 @@ function toSitting(row: Record<string, unknown>): Sitting {
     length: row.length as number,
     listening: row.listening as boolean,
     age: (row.age as Age | null) ?? "A",
+    top: topLevelFor(row.age_years as number | null),
     seed: row.seed as number,
     step: row.step as number,
     items: lift(row.items as AskedItem[]),
@@ -101,7 +104,7 @@ export async function finishedSitting(id: string): Promise<Sitting | null> {
 
 /** The next question(s), with the options put in their order and the key kept beside them. */
 export async function fillQueue(
-  s: Pick<Sitting, "length" | "seed" | "listening" | "items" | "avoid" | "age">,
+  s: Pick<Sitting, "length" | "seed" | "listening" | "items" | "avoid" | "age" | "top">,
   pool: readonly PoolItem[],
 ): Promise<Queued[]> {
   const next = chooseNext(pool, { ...s, asked: s.items, avoid: new Set(s.avoid) });

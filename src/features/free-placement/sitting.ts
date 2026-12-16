@@ -1,6 +1,6 @@
 import { stepRng } from "../placement/engine/rng.ts";
 import { estimate, type Mark } from "./estimate.ts";
-import { difficulty, nearestLevel, type Skill } from "./levels.ts";
+import { difficulty, LEVELS, nearestLevel, type Skill } from "./levels.ts";
 import { pick, type PoolItem, type Seen } from "./pick.ts";
 import { plan } from "./plan.ts";
 
@@ -26,6 +26,8 @@ export interface SittingState {
   listening: boolean;
   asked: readonly AskedItem[];
   avoid: ReadonlySet<string>;
+  /** The highest level that may be asked (index); none = every level. */
+  top?: number;
 }
 
 export const marksOf = (asked: readonly AskedItem[]): Mark[] =>
@@ -39,15 +41,17 @@ export const marksOf = (asked: readonly AskedItem[]): Mark[] =>
 export function chooseNext(pool: readonly PoolItem[], state: SittingState): PoolItem[] {
   const at = state.asked.length;
   if (at >= state.length) return [];
-  const slots = plan(state.length, state.seed, state.listening);
+  const top = state.top ?? LEVELS.length - 1;
+  const slots = plan(state.length, state.seed, state.listening, top);
   const slot = slots[at];
   if (!slot) return [];
   const rng = stepRng(state.seed, at);
-  const level = slot.level ?? nearestLevel(estimate(marksOf(state.asked)).theta);
+  const level = slot.level ?? Math.min(top, nearestLevel(estimate(marksOf(state.asked)).theta));
   // A place planned as the second of a pair whose first is already answered: ask one more.
   const size = slot.pair === 1 && at + 1 < state.length ? 2 : 1;
   const want = { skill: slot.skill, level, size } as const;
-  const found = pick(pool, state.asked, want, state.avoid, rng);
+  const allowed = top < LEVELS.length - 1 ? pool.filter((i) => i.level <= top) : pool;
+  const found = pick(allowed, state.asked, want, state.avoid, rng);
   if (found.length > 0 || size === 1) return found;
-  return pick(pool, state.asked, { ...want, size: 1 }, state.avoid, rng);
+  return pick(allowed, state.asked, { ...want, size: 1 }, state.avoid, rng);
 }

@@ -30,6 +30,13 @@ export const MAX_AGE = 99;
 /** The question set for an age: children under 12, teenagers 12–17, adults 18 and over. */
 export const ageGroup = (years: number): Age => (years < 12 ? "Y" : years < 18 ? "T" : "A");
 
+/** Takers aged up to CHILD_MAX_AGE are asked nothing above CHILD_TOP, and placed no higher. */
+export const CHILD_MAX_AGE = 10;
+export const CHILD_TOP = "A2P";
+/** The highest level (index) a taker of this age is asked and placed at; no age = no limit. */
+export const topLevelFor = (years: number | null | undefined): number =>
+  years != null && years <= CHILD_MAX_AGE ? LEVELS.indexOf(CHILD_TOP) : LEVELS.length - 1;
+
 /** The taker chooses how long the test is. */
 export const MIN_LENGTH = 60;
 export const MAX_LENGTH = 150;

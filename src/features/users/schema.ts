@@ -21,7 +21,8 @@ export const fullNameSchema = z.string().trim().min(2).max(120);
 const optionalUuid = z.preprocess((v) => (v === "" ? undefined : v), z.guid().optional());
 
 export const inviteStaffSchema = z.object({
-  email: z.email().trim().toLowerCase(),
+  /** Only Andalus staff sign in by email; everyone else gets a username and password. */
+  email: z.preprocess((v) => (v === "" ? undefined : v), z.email().trim().toLowerCase().optional()),
   full_name: fullNameSchema,
   school_id: optionalUuid,
   role_id: z.guid(),

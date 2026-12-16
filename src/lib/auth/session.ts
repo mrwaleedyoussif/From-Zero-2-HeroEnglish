@@ -4,6 +4,7 @@ import { cache } from "react";
 import { serverEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { loadAuthority } from "./authority";
+import { emailSignInAllowed } from "./email-rule";
 import { evaluateAny } from "./engine";
 import { userContexts } from "./scope";
 import { verifyViewAs } from "./view-as-token";
@@ -56,6 +57,10 @@ export const getActor = cache(async (): Promise<Actor | null> => {
 
   const real = await loadProfile(userId);
   if (!real || real.status !== "active") return null;
+  // Email sign-in is only for the Owner and Andalus staff (see email-rule.ts); an older session
+  // of anyone else ends here, and they sign in with a username instead.
+  const email = typeof data.claims.email === "string" ? data.claims.email : null;
+  if (!(await emailSignInAllowed(userId, email))) return null;
 
   const token = (await cookies()).get(VIEW_AS_COOKIE)?.value;
   const targetId = verifyViewAs(serverEnv().ENCRYPTION_KEY, token, real.id);

@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { isAppStudentEmail } from "@/lib/auth/student-identity";
+import { isAppStudentEmail, isStudentEmail } from "@/lib/auth/student-identity";
 import { resetPin, setUserStatus } from "../actions";
 import type { UserDetail } from "../queries";
 import { startViewAs } from "../view-as-actions";
@@ -14,8 +14,11 @@ export async function AccountCard({
   canViewAs,
   canDisable,
   canResetPin,
+  signInEmail,
 }: {
   detail: UserDetail;
+  /** The account's sign-in address: an email, or a username account's own address. */
+  signInEmail: string | null;
   canViewAs: boolean;
   canDisable: boolean;
   canResetPin: boolean;
@@ -42,9 +45,11 @@ export async function AccountCard({
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t("login")}</dt>
           <dd dir="ltr" className="text-start font-mono">
-            {!p.username || (p.email && isAppStudentEmail(p.email))
-              ? (p.username ?? p.email)
-              : `${p.schools?.code ?? ""} / ${p.username}`}
+            {signInEmail && isAppStudentEmail(signInEmail)
+              ? p.username
+              : signInEmail && isStudentEmail(signInEmail)
+                ? `${p.schools?.code ?? ""} / ${p.username}`
+                : signInEmail}
           </dd>
           <dt className="text-muted-foreground">{t("classes")}</dt>
           <dd dir="ltr" className="text-start">
@@ -76,7 +81,7 @@ export async function AccountCard({
               </Button>
             </ActionForm>
           )}
-          {canResetPin && p.kind === "student" && (
+          {canResetPin && !!signInEmail && isStudentEmail(signInEmail) && (
             <SecretResultForm action={resetPin}>
               <input type="hidden" name="user_id" value={p.id} />
               <Button type="submit" variant="outline">

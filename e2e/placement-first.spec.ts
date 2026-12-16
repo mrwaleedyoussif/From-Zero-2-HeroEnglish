@@ -95,6 +95,9 @@ test("anyone can sign up, takes the placement test, then waits for the Owner to 
   await page.getByLabel("I am 18 or older.").check();
   await page.getByLabel(/I agree that/).check();
   await page.getByRole("button", { name: "Start learning" }).click();
+  // The username and password are shown once, then on.
+  await expect(page.locator("[data-new-login]")).toBeVisible({ timeout: 15_000 });
+  await page.getByText("I wrote it down — continue").click();
 
   // No approval needed, no invitation code: in at once, and the test comes first (no skipping).
   await expect(page).toHaveURL(/\/en\/placement$/);
@@ -140,6 +143,7 @@ test("a school student without a level takes the test first, then waits for the 
   sql(`delete from learning_approvals a using profiles p
        where p.id = a.user_id and p.username = 'omar.s'`);
   await page.goto("/en/student-login");
+  await page.locator("[data-code-toggle]").click();
   await page.getByLabel("School code").fill("riy01");
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");
@@ -165,6 +169,7 @@ test("after the result: a writing task waits for the Owner's approval, a speakin
 }) => {
   test.setTimeout(180_000);
   await page.goto("/en/student-login");
+  await page.locator("[data-code-toggle]").click();
   await page.getByLabel("School code").fill("riy01");
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");

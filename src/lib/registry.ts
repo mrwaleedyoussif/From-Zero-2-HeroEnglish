@@ -153,6 +153,7 @@ export const registry = [
   ...group("feature", 15, ["learnerTrial"], false),
   ...group("feature", 16, ["learnerOpenSignup", "placementFirst", "placementApproval"]),
   ...group("feature", 17, ["freeWriting", "freeSpeaking"]),
+  ...group("feature", 18, ["emailRule"]),
   ...group("feature", 99, ["webPush", "parentGate"], false),
 
   ...group("limit", 2, ["students", "staff", "aiScoringPerMonth"]),

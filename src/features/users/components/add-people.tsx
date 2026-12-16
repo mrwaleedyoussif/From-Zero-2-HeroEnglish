@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { localName } from "@/lib/i18n-names";
 import { createStudent, inviteStaff } from "../actions";
 import type { SchoolStructure, listRoles } from "../queries";
+import { staffDomainFor } from "../school-email";
 import { scopeOptions } from "../scope-options";
 import { SecretResultForm } from "./secret-result-form";
 
@@ -36,54 +37,60 @@ export async function InviteStaffCard({
     locale,
     { platform, self: false },
   );
+  // Andalus staff are invited by their school email; everyone else gets a username + password.
+  const domain = staffDomainFor(structure?.school);
+  const fields = (
+    <FormRow>
+      <input type="hidden" name="school_id" value={structure?.school?.id ?? ""} />
+      <TextField idPrefix="invite" label={t("fullName")} name="full_name" required />
+      {domain && (
+        <TextField
+          idPrefix="invite"
+          label={t("email")}
+          name="email"
+          type="email"
+          dir="ltr"
+          placeholder={`name@${domain}`}
+          required
+        />
+      )}
+      <SelectField
+        idPrefix="invite"
+        label={t("role")}
+        name="role_id"
+        required
+        options={roles
+          .filter((r) => r.status === "active" && r.default_scope_type !== "self")
+          .map((r) => ({ value: r.id, label: localName(r, locale) }))}
+      />
+      <SelectField idPrefix="invite" label={t("scope")} name="scope" required options={scopes} />
+      <SelectField
+        idPrefix="invite"
+        label={t("language")}
+        name="locale"
+        defaultValue={locale}
+        options={[
+          { value: "en", label: "English" },
+          { value: "ar", label: "العربية" },
+        ]}
+      />
+      <Button type="submit">{t(domain ? "sendInvite" : "createLogin")}</Button>
+    </FormRow>
+  );
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("inviteStaff")}</CardTitle>
-        <CardDescription>{t("inviteHelp")}</CardDescription>
+        <CardTitle>{t(domain ? "inviteStaff" : "addStaff")}</CardTitle>
+        <CardDescription>{t(domain ? "inviteHelp" : "addStaffHelp")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ActionForm action={inviteStaff} successMessage="invited">
-          <input type="hidden" name="school_id" value={structure?.school?.id ?? ""} />
-          <FormRow>
-            <TextField idPrefix="invite" label={t("fullName")} name="full_name" required />
-            <TextField
-              idPrefix="invite"
-              label={t("email")}
-              name="email"
-              type="email"
-              dir="ltr"
-              required
-            />
-            <SelectField
-              idPrefix="invite"
-              label={t("role")}
-              name="role_id"
-              required
-              options={roles
-                .filter((r) => r.status === "active" && r.default_scope_type !== "self")
-                .map((r) => ({ value: r.id, label: localName(r, locale) }))}
-            />
-            <SelectField
-              idPrefix="invite"
-              label={t("scope")}
-              name="scope"
-              required
-              options={scopes}
-            />
-            <SelectField
-              idPrefix="invite"
-              label={t("language")}
-              name="locale"
-              defaultValue={locale}
-              options={[
-                { value: "en", label: "English" },
-                { value: "ar", label: "العربية" },
-              ]}
-            />
-            <Button type="submit">{t("sendInvite")}</Button>
-          </FormRow>
-        </ActionForm>
+        {domain ? (
+          <ActionForm action={inviteStaff} successMessage="invited">
+            {fields}
+          </ActionForm>
+        ) : (
+          <SecretResultForm action={inviteStaff}>{fields}</SecretResultForm>
+        )}
       </CardContent>
     </Card>
   );

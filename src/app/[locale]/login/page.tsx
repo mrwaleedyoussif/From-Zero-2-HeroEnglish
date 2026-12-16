@@ -5,7 +5,7 @@ import { LinkSession } from "@/features/auth/components/link-session";
 import { StaffLoginForm } from "@/features/auth/components/staff-login-form";
 import { Link } from "@/i18n/navigation";
 
-const knownErrors = ["link_invalid", "no_account", "google_unavailable"] as const;
+const knownErrors = ["link_invalid", "no_account", "use_username", "google_unavailable"] as const;
 
 export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {
   const { locale } = await params;

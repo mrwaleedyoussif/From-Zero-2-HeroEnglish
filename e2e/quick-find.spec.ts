@@ -59,6 +59,7 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     // A student finds their pages, but no people, and no unit of a course closed to them.
     const page = await (await browser.newContext()).newPage();
     await page.goto("/en/student-login");
+    await page.locator("[data-code-toggle]").click();
     await page.getByLabel("School code").fill("riy01");
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");

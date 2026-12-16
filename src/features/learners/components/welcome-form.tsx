@@ -6,13 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { completeProfile } from "../join";
+import type { WelcomeState } from "../welcome-state";
+import { NewLogin } from "./new-login";
 
 /** Asked once: name, an optional invitation code, and agreement to how their data is used. */
 export function WelcomeForm() {
   const t = useTranslations("Learner");
   const locale = useLocale();
-  const [state, action, pending] = useActionState(completeProfile, {});
+  const [state, action, pending] = useActionState(completeProfile, {} as WelcomeState);
 
+  if (state.login) return <NewLogin login={state.login} next={state.next ?? "/home"} />;
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />

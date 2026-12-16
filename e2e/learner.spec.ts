@@ -45,14 +45,24 @@ async function reachWelcome(page: Page, email: string) {
   await page.getByLabel("I am 18 or older.").check();
   await page.getByLabel(/I agree that/).check();
 }
-const tryCode = async (page: Page, email: string) => {
-  await page.goto("/en/learner");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a code" }).click();
-  // Wait for the app's own code first: the fresh one below must be the newest.
-  await expect(page.getByText(`We sent a code to ${email}`)).toBeVisible();
-  await page.getByLabel("Code from the email").fill(await freshCode(email));
-  await page.getByRole("button", { name: "Continue" }).click();
+/** After "Start learning": the username and password are shown once; note them, go on. */
+async function takeLogin(page: Page): Promise<[string, string]> {
+  const shown = page.locator("[data-new-login]");
+  await expect(shown).toBeVisible({ timeout: 15_000 });
+  const username = (await shown.locator("[data-login-username]").innerText()).trim();
+  const password = (await shown.locator("[data-login-password]").innerText()).trim();
+  expect(username).toMatch(/^ge\d{5}$/);
+  expect(password).toHaveLength(8);
+  await shown.getByText("I wrote it down — continue").click();
+  return [username, password];
+}
+/** Learners sign in with their username and password (their email no longer signs them in). */
+const signInWith = async (page: Page, [username, password]: [string, string]) => {
+  await page.context().clearCookies();
+  await page.goto("/en/student-login");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
 };
 
 test("without a code a learner waits until the Owner approves", async ({ page, browser }) => {
@@ -60,12 +70,18 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   const email = `wait.${Date.now()}@example.test`;
   await reachWelcome(page, email);
   await page.getByRole("button", { name: "Start learning" }).click();
+  const login = await takeLogin(page);
   await expect(page).toHaveURL(/\/en\/learner\/pending$/);
   // While waiting, the free placement test is offered.
   await expect(page.locator("[data-pending-test]")).toHaveAttribute("href", "/en/placement");
-  // Still waiting: a correct code does not let them in, and no portal opens.
-  await tryCode(page, email);
+  // Still waiting: the right password does not let them in, and no portal opens.
+  await signInWith(page, login);
   await expect(page.getByText("still waiting for approval")).toBeVisible();
+  // Their email no longer signs them in: it already has an account.
+  await page.goto("/en/learner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByText("This email already has an account")).toBeVisible();
   await page.goto("/en/student");
   await expect(page).not.toHaveURL(/\/en\/student$/);
 
@@ -76,7 +92,7 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(row).toHaveCount(0);
 
-  await tryCode(page, email);
+  await signInWith(page, login);
   await expect(page).toHaveURL(/\/en\/student$/);
   await expect(page.getByText("Signed in as Layla Learner")).toBeVisible();
 
@@ -105,6 +121,7 @@ test("the Owner gives a free trial: the learner is in for 3 days, then waits aga
   const email = `trial.${Date.now()}@example.test`;
   await reachWelcome(page, email);
   await page.getByRole("button", { name: "Start learning" }).click();
+  const login = await takeLogin(page);
   await expect(page).toHaveURL(/\/en\/learner\/pending$/);
 
   const owner = await (await browser.newContext()).newPage();
@@ -118,7 +135,7 @@ test("the Owner gives a free trial: the learner is in for 3 days, then waits aga
   );
   expect(days).toBe("3");
 
-  await tryCode(page, email);
+  await signInWith(page, login);
   await expect(page).toHaveURL(/\/en\/student$/);
   // The three days pass: the next page says the trial is over, and the account waits again.
   sql(`update learner_requests r set trial_ends_at = now() - interval '1 minute'
@@ -132,7 +149,7 @@ test("the Owner gives a free trial: the learner is in for 3 days, then waits aga
   // Approving lets them stay for good.
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(row).toHaveCount(0);
-  await tryCode(page, email);
+  await signInWith(page, login);
   await expect(page).toHaveURL(/\/en\/student$/);
 });
 
@@ -160,6 +177,7 @@ test("an invitation code lets a learner in at once, until its places run out", a
   await page.getByLabel(/I agree that/).check();
   await page.getByLabel("Invitation code (optional)").fill(code.toLowerCase());
   await page.getByRole("button", { name: "Start learning" }).click();
+  await takeLogin(page);
   // In at once: the free placement test comes first, and may be skipped.
   await expect(page).toHaveURL(/\/en\/placement$/);
   await page.locator("[data-free-skip]").click();

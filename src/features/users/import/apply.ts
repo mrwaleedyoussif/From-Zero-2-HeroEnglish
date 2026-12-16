@@ -124,7 +124,6 @@ export async function applyPlan(
           schoolCode: school.code,
           classId: row.isStudent ? classId : undefined,
           fullName: d.full_name,
-          username: row.username,
           consent: d.consent,
           studentRoleId: role.id,
           locale: d.language,
@@ -135,7 +134,7 @@ export async function applyPlan(
           fullName: d.full_name,
           ok: true,
           // App-made usernames sign in without a school code (see LoginCard).
-          schoolCode: row.username ? school.code : "",
+          schoolCode: "",
           username,
           pin,
           classCode: d.class,

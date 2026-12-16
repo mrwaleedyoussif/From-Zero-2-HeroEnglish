@@ -69,10 +69,10 @@
     "sent": "Check your inbox. If this email belongs to a Zero-2-Hero English account, a sign-in link is on its way.",
     "or": "or",
     "google": "Continue with Google",
-    "studentLink": "Have a username and password from your teacher? Sign in here",
+    "studentLink": "Have a username and password? Sign in here",
     "staffLink": "Staff? Sign in with email",
-    "studentTitle": "Student sign in",
-    "studentIntro": "Use the username and password on your login card.",
+    "studentTitle": "Sign in with a username",
+    "studentIntro": "Use the username and password you were given (login card, your school or the Owner).",
     "schoolCode": "School code",
     "username": "Username",
     "pin": "PIN (6 digits)",
@@ -81,7 +81,7 @@
     "errors": {
       "invalidEmail": "Please enter a valid email address.",
       "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
-      "wrongCredentials": "Username or password is not right. Check your card and try again.",
+      "wrongCredentials": "Username or password is not right. Capital and small letters count. Try again.",
       "accountDisabled": "This account is switched off. Please ask your teacher.",
       "link_invalid": "That sign-in link has expired or was already used. Request a new one.",
       "no_account": "There is no Zero-2-Hero English account for this email. Ask your school to invite you.",
@@ -90,7 +90,9 @@
       "passwordShort": "The password needs at least 10 characters.",
       "passwordMismatch": "The two passwords are not the same.",
       "passwordNotSaved": "The password could not be saved. Please try again.",
-      "notAllowed": "Only staff accounts can set a password."
+      "notAllowed": "Only staff accounts can set a password.",
+      "use_username": "This email can't be used to sign in. Use the username and password you were given. Only Andalus staff (@as.edu.sa) sign in by email.",
+      "pending": "Your account is still waiting for approval. You will get in once it is approved."
     },
     "password": "Password",
     "passwordInstead": "Sign in with a password instead",
@@ -108,7 +110,8 @@
     "hideSecret": "Hide what I typed",
     "studentPassword": "Password",
     "haveSchoolCode": "My card has a school code and a PIN",
-    "noSchoolCode": "My card has only a username and a password"
+    "noSchoolCode": "My card has only a username and a password",
+    "staffUsername": "No Andalus school email? Sign in with the username and password you were given."
   },
   "Landing": {
     "welcome": "Welcome, {name}",
@@ -280,7 +283,10 @@
     "anyStatus": "Any status",
     "clearFilters": "Clear filters",
     "found": "{n, plural, one {# person} other {# people}} shown.",
-    "gradeHint": "Pick a school to filter by grade and class."
+    "gradeHint": "Pick a school to filter by grade and class.",
+    "addStaff": "Add staff",
+    "addStaffHelp": "The app makes a username and a strong password and shows them once. Staff sign in with them (only Andalus staff use email).",
+    "createLogin": "Create username & password"
   },
   "UserDetail": {
     "staff": "Staff member",
@@ -702,7 +708,8 @@
       "placementFirst": "Placement test first for learners without a level",
       "freeWriting": "Writing task after the free placement test (paid correction)",
       "freeSpeaking": "Speaking task after the free placement test (marked at once)",
-      "placementApproval": "Owner approves lessons after the placement test"
+      "placementApproval": "Owner approves lessons after the placement test",
+      "emailRule": "Only the Owner and Andalus staff (@as.edu.sa) sign in by email"
     },
     "limit": {
       "students": "Max students",
@@ -1649,7 +1656,8 @@
       "signedOut": "Your sign-in has ended. Please start again.",
       "failed": "Something went wrong. Please try again.",
       "invite": "That invitation code is not valid, has expired or is used up. Check it, or leave the box empty to ask for approval.",
-      "pending": "Your request is still waiting for approval. We will email you when it is approved."
+      "pending": "Your request is still waiting for approval. We will email you when it is approved.",
+      "useUsername": "This email already has an account. Sign in with your username and password (Sign in → Learner)."
     },
     "invite": "Invitation code (optional)",
     "inviteHelp": "Have a code? You can start right away. Without one, your request is sent for approval.",
@@ -1660,7 +1668,12 @@
     "trialOverTitle": "Your free trial has ended",
     "trialOverIntro": "Thank you for trying Zero-2-Hero English. Your account is waiting for approval to continue.",
     "pendingTest": "While you wait, find your English level. The placement test is free.",
-    "pendingTestButton": "Take the free placement test"
+    "pendingTestButton": "Take the free placement test",
+    "loginTitle": "Your sign-in — write it down now",
+    "loginHelp": "From now on you sign in with this username and password (not your email). It is shown only once. Capital and small letters count.",
+    "loginUsername": "Username",
+    "loginPassword": "Password",
+    "loginContinue": "I wrote it down — continue"
   },
   "OwnerLearners": {
     "title": "General learners",
@@ -2780,11 +2793,13 @@
     "notYet": "Has not taken the test yet"
   },
   "SchoolEmail": {
-    "fixTitle": "Andalus staff to move to @as.edu.sa",
-    "fixIntro": "These people still sign in with another email. They keep working; open each one and enter their school email.",
+    "fixTitle": "Can no longer sign in by email",
+    "fixIntro": "Only you and Andalus staff (@as.edu.sa) sign in by email. Give each person below a username and password (shown once — pass it on), or, for Andalus staff, their school email.",
     "title": "Sign-in email",
     "needs": "needs @{domain}",
     "email": "Email",
-    "save": "Change email"
+    "save": "Change email",
+    "andalusFix": "Andalus staff: open their page and enter their @as.edu.sa email.",
+    "makeLogin": "Make username & password"
   }
 }

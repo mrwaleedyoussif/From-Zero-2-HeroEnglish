@@ -7,7 +7,6 @@ import { useRouter } from "@/i18n/navigation";
 import { leaveFree, startFree } from "../actions";
 import {
   ageGroup,
-  CHILD_MAX_AGE,
   LENGTH_STEP,
   MAX_AGE,
   MAX_LENGTH,
@@ -110,9 +109,9 @@ export function StartForm({
             {t("age.set", { group: t(`age.${group}`) })}
           </p>
         )}
-        {group && given <= CHILD_MAX_AGE && (
-          <p className="text-sm font-semibold" data-free-child-top>
-            {t("age.childTop")}
+        {group && group !== "A" && (
+          <p className="text-sm font-semibold" data-free-child-top={group}>
+            {t(group === "Y" ? "age.childTop" : "age.teenTop")}
           </p>
         )}
         <p className="text-sm text-[var(--z-soft)]">{t("age.hint")}</p>

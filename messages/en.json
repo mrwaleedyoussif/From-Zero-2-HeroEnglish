@@ -2560,14 +2560,15 @@
     "signIn": "I already have an account: sign in",
     "age": {
       "title": "How old are you?",
-      "Y": "children (6–11)",
-      "T": "teenagers (12–17)",
+      "Y": "young learners (up to 12)",
+      "T": "teens (13–17)",
       "A": "adults (18+)",
       "hint": "The questions are written for this age: the same levels, with topics that suit you.",
       "first": "Write your age (5 to 99) first.",
       "years": "years old",
       "set": "Your questions are written for: {group}",
-      "childTop": "For ages 5 to 10 the questions go up to level A2+. Children who get more than 75% right are then given 5 to 10 B1 questions."
+      "childTop": "Young learners (up to 12) are asked questions up to level A2+. Those who get more than 75% right are then given 5 to 10 B1 questions.",
+      "teenTop": "Teens (13 to 17) are asked questions up to level B2."
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",

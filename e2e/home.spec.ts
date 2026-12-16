@@ -43,7 +43,9 @@ for (const c of [
     await expect(page.locator("[data-door-form='student'] input[name='pin']")).toBeVisible();
     await audit(page);
     await page.getByRole("radio", { name: c.staff }).click();
-    await expect(page.locator("[data-door-form='staff'] input[name='email']").first()).toBeVisible();
+    await expect(
+      page.locator("[data-door-form='staff'] input[name='email']").first(),
+    ).toBeVisible();
     await page.getByRole("radio", { name: c.learner }).click();
     await expect(page.locator("[data-door-form='learner']")).toBeVisible();
     // The last way in is remembered.

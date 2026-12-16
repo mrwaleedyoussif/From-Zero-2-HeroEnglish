@@ -516,7 +516,8 @@
         "online": "Online now",
         "calendar": "Calendar",
         "roster": "Classes & students",
-        "corrections": "Writing corrections"
+        "corrections": "Writing corrections",
+        "approvals": "Lesson approvals"
       },
       "leadership": {
         "home": "Overview",
@@ -591,7 +592,8 @@
         "online": "Online now",
         "calendar": "Calendar",
         "roster": "Classes & students",
-        "corrections": "Writing corrections"
+        "corrections": "Writing corrections",
+        "approvals": "Lesson approvals"
       },
       "leadership": {
         "home": "Overview",
@@ -703,7 +705,8 @@
       "learnerOpenSignup": "Open sign-up: new learners get in at once",
       "placementFirst": "Placement test first for learners without a level",
       "freeWriting": "Writing task after the free placement test (paid correction)",
-      "freeSpeaking": "Speaking task after the free placement test (marked at once)"
+      "freeSpeaking": "Speaking task after the free placement test (marked at once)",
+      "placementApproval": "Owner approves lessons after the placement test"
     },
     "limit": {
       "students": "Max students",
@@ -2457,16 +2460,6 @@
     "lengthValue": "{n} questions · {minutes} minutes",
     "lengthHint": "More questions give a more exact result. You get one minute for each question. The clock starts with the test and does not stop, even if you leave the page.",
     "listening": "Include listening (I can hear sound on this device)",
-    "start": {
-      "title": "We suggest you start at <level></level>",
-      "lead": "Your courses will open at this level. If it feels too easy or too hard, you can choose another level.",
-      "go": "Start at <level></level>",
-      "other": "Choose another level",
-      "pick": "Level",
-      "goOther": "Start at this level",
-      "chosen": "You chose to start at <level></level>.",
-      "failed": "That did not save. Please try again."
-    },
     "starting": "Starting…",
     "resume": "You have a test under way: question {n} of {total}.",
     "continue": "Continue",
@@ -2649,7 +2642,18 @@
       "LS": "Listening"
     },
     "levelTag": "Level {level}",
-    "begin": "Start the test"
+    "begin": "Start the test",
+    "approval": {
+      "title": "Your level",
+      "current": "Your current level",
+      "start": "The level you will start studying",
+      "waiting": "Your lessons will open once the Owner approves them. Please check again later.",
+      "open": "Your lessons are open at this level.",
+      "noTest": "Your lessons will open once the Owner approves them. You can take the placement test while you wait.",
+      "result": "See my result",
+      "test": "Placement test",
+      "check": "Check again"
+    }
   },
   "Roster": {
     "title": "Classes and students",
@@ -2738,5 +2742,23 @@
     },
     "level": "Task level {level}",
     "learner": "Learner"
+  },
+  "Approvals": {
+    "title": "Lesson approvals",
+    "intro": "New learners see their placement result and wait here. Approve a learner to open their lessons at the level the test gave. Choose which departments they see on their page (Departments).",
+    "waiting": "Waiting ({count})",
+    "recent": "Approved recently",
+    "empty": "No one is waiting.",
+    "learner": "Learner",
+    "current": "Current level",
+    "start": "Starts at",
+    "noTest": "No placement test yet",
+    "approve": "Approve and open lessons",
+    "close": "Close lessons again",
+    "result": "Test result",
+    "departments": "Departments",
+    "testedAt": "Tested {date}",
+    "approvedAt": "Approved {date}",
+    "notYet": "Has not taken the test yet"
   }
 }

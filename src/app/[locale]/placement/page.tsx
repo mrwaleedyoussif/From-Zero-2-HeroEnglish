@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { currentSitting } from "@/features/free-placement/attempts";
 import { FreeShell } from "@/features/free-placement/components/free-shell";
-import { lastAge } from "@/features/free-placement/start-level";
+import { lastAge } from "@/features/free-placement/placed";
 import { StartForm } from "@/features/free-placement/components/start-form";
 import { bankPool, freeSettings } from "@/features/free-placement/pool";
 import { needsPlacement } from "@/features/free-placement/required";

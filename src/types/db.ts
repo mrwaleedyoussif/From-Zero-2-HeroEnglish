@@ -975,6 +975,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"learning_approvals": {
+                  Row: {
+                    "approved_at": string,"approved_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string,"approved_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "approved_at"?: string,"approved_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "learning_approvals_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "learning_approvals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lesson_items": {
                   Row: {
                     "created_at": string,"id": string,"item_id": string,"lesson_id": string,"sort_order": number,"updated_at": string
@@ -2718,6 +2744,9 @@ isOneToOne: false
                            },
 "send_message":
 { Args: { "p_audience": string,"p_body": string,"p_targets": Json }; Returns: string
+                           },
+"set_learning_approval":
+{ Args: { "p_open": boolean,"p_user": string }; Returns: undefined
                            },
 "set_student_content":
 { Args: { "p_items": Json,"p_student": string }; Returns: number

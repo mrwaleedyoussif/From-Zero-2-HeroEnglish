@@ -19,7 +19,11 @@ export default function globalSetup() {
        from public.plans p where p.key = 'free'
        and not exists (select 1 from public.visibility_rules where target_key = 'module.placement')`,
     ]);
-    for (const key of ["feature.learnerOpenSignup", "feature.placementFirst"])
+    for (const key of [
+      "feature.learnerOpenSignup",
+      "feature.placementFirst",
+      "feature.placementApproval",
+    ])
       execFileSync("psql", [
         db,
         "-qc",

@@ -94,6 +94,12 @@ export const ownerGate = defineGate({
     },
     { key: "nav.owner.plans", href: "/owner/plans", permission: "billing:manage", group: "system" },
     {
+      key: "nav.owner.corrections",
+      href: "/owner/corrections",
+      permission: "billing:manage",
+      group: "system",
+    },
+    {
       key: "nav.owner.integrations",
       href: "/owner/integrations",
       permission: "integrations:manage",

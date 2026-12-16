@@ -39,9 +39,15 @@ test("a signed-up person takes the free placement test: live questions, every le
     await page.goto("/en/placement");
     await expect(page.locator("[data-free-chosen]")).toHaveAttribute("data-free-chosen", "60");
     await expect(page.locator("[data-free-chosen]")).toContainText("60 questions · 60 minutes");
-    await page.locator("[data-free-age='A']").check();
+    // The age picks the question set: 9 → children, 20 → adults.
+    await page.locator("[data-free-years]").fill("9");
+    await expect(page.locator("[data-free-group]")).toHaveAttribute("data-free-group", "Y");
+    await page.locator("[data-free-years]").fill("20");
+    await expect(page.locator("[data-free-group]")).toContainText("adults (18+)");
+    await expect(page.locator("[data-free-start]")).toHaveText("Start the test");
     await page.locator("[data-free-start]").click();
     await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });
+    expect(sql(`select age || ' ' || age_years from ${sitting}`)).toBe("A 20");
 
     // Right answers for the first 36 questions, then "I don't know": the key is read from the
     // database, because the page never holds it.
@@ -49,6 +55,11 @@ test("a signed-up person takes the free placement test: live questions, every le
       const q = page.locator(`[data-free-question='${n}']`);
       await expect(q).toBeVisible({ timeout: 20_000 });
       if (n === 1) expect(await page.content()).not.toContain('"answer"');
+      // The skill and the level of the question, in its top corner.
+      const tag = q.locator("[data-free-tag]");
+      await expect(tag).toContainText(
+        /(Language Usage: (Grammar|Vocabulary)|Reading|Listening)Level (Pre-A1|A1\+?|A2\+?|B1\+?|B2\+?|C1|C2)/,
+      );
       // One minute for each question, counting down.
       if (n === 1) await expect(q.locator("[data-free-clock]")).toContainText(/^.*5\d:\d\d/);
       if (n === 5) {
@@ -113,7 +124,7 @@ test("the clock ends the free placement test with the answers given so far", asy
   const page = await (await browser.newContext()).newPage();
   await signInByEmail(page, "teacher@demo.linguapath.test");
   await page.goto("/en/placement");
-  await page.locator("[data-free-age='A']").check();
+  await page.locator("[data-free-years]").fill("20");
   await page.locator("[data-free-start]").click();
   for (let n = 1; n <= 4; n++) {
     const q = page.locator(`[data-free-question='${n}']`);
@@ -133,7 +144,7 @@ test("the clock ends the free placement test with the answers given so far", asy
 
   // With the clock at its last seconds the page ends the test by itself.
   await page.goto("/en/placement");
-  await page.locator("[data-free-age='A']").check();
+  await page.locator("[data-free-years]").fill("20");
   await page.locator("[data-free-start]").click();
   const first = page.locator("[data-free-question='1']");
   await expect(first).toBeVisible({ timeout: 20_000 });

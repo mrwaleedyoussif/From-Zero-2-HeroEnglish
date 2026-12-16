@@ -8,6 +8,7 @@ export const CLIENT_NAMESPACES = [
   "Auth",
   "Cards",
   "ContentErrors",
+  "Corrections",
   "ContentSync",
   "Done",
   "ErrorPages",

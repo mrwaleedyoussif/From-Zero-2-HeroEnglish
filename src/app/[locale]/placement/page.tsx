@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { currentSitting } from "@/features/free-placement/attempts";
 import { FreeShell } from "@/features/free-placement/components/free-shell";
+import { lastAge } from "@/features/free-placement/start-level";
 import { StartForm } from "@/features/free-placement/components/start-form";
 import { bankPool, freeSettings } from "@/features/free-placement/pool";
 import { needsPlacement } from "@/features/free-placement/required";
@@ -77,7 +78,7 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
                 <li key={k}>{t(`points.${k}`)}</li>
               ))}
             </ul>
-            <StartForm underWay={underWay} />
+            <StartForm underWay={underWay} lastAge={actor ? await lastAge(actor.real.id) : null} />
             {sitting?.finishedAt && (
               <p className="mt-4 text-sm">
                 <Link

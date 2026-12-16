@@ -24,6 +24,12 @@ export const MCQ_SKILLS = ["GR", "VO", "RD", "LS"] as const satisfies readonly S
 export const AGES = ["Y", "T", "A"] as const;
 export type Age = (typeof AGES)[number];
 
+/** Ages a taker may give, in years. */
+export const MIN_AGE = 5;
+export const MAX_AGE = 99;
+/** The question set for an age: children under 12, teenagers 12–17, adults 18 and over. */
+export const ageGroup = (years: number): Age => (years < 12 ? "Y" : years < 18 ? "T" : "A");
+
 /** The taker chooses how long the test is. */
 export const MIN_LENGTH = 60;
 export const MAX_LENGTH = 150;

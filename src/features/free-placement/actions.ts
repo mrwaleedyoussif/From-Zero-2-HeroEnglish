@@ -15,6 +15,7 @@ import {
   secondsLeft,
   SITTING_COOKIE,
 } from "./attempts";
+import { ageGroup } from "./levels";
 import { type Ended, finished, timeUp } from "./finish";
 import { bankPool, freeSettings } from "./pool";
 import { type PublicQuestion, startSchema } from "./schema";
@@ -30,11 +31,13 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Start a free placement test: free, for people who signed up. One sitting per browser at a time. */
 export async function startFree(input: {
   length: number;
-  listening: boolean;
-  age: string;
+  listening?: boolean;
+  /** The taker's age in years: it decides the question set (children, teenagers, adults). */
+  years: number;
 }): Promise<ActionResult> {
   return runAction(async () => {
-    const { length, listening, age } = startSchema.parse(input);
+    const { length, listening, years } = startSchema.parse(input);
+    const age = ageGroup(years);
     const settings = await freeSettings();
     if (!settings.open) throw new ActionError("freeClosed");
     if (!(await signedUp())) throw new ActionError("freeSignUp");
@@ -77,6 +80,7 @@ export async function startFree(input: {
           length,
           listening,
           age,
+          age_years: years,
           seed: sitting.seed,
           queue: asJson(queue),
           avoid: asJson(avoid),

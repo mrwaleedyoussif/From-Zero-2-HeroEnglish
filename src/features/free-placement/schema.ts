@@ -3,7 +3,9 @@ import {
   AGES,
   LENGTH_STEP,
   LEVELS,
+  MAX_AGE,
   MAX_LENGTH,
+  MIN_AGE,
   MIN_LENGTH,
   MCQ_SKILLS,
   type Skill,
@@ -69,8 +71,8 @@ export const startSchema = z.object({
     .min(MIN_LENGTH)
     .max(MAX_LENGTH)
     .refine((n) => n % LENGTH_STEP === 0),
-  listening: z.boolean(),
-  age: z.enum(AGES),
+  listening: z.boolean().default(true),
+  years: z.number().int().min(MIN_AGE).max(MAX_AGE),
 });
 
 /** A question as the browser gets it: no key, options already in their order. */
@@ -80,6 +82,8 @@ export interface PublicQuestion {
   /** Seconds left on the clock, as the server counts them. */
   left: number;
   skill: Skill;
+  /** The question's level as shown ("B1+"). */
+  level: string;
   stem: string;
   options: { oid: string; text: string }[];
   /** Second question on the same text: the text stays, only the question changes. */

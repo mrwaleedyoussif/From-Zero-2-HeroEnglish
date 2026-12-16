@@ -67,18 +67,21 @@ export function Runner({ first }: { first: PublicQuestion }) {
       data-free-skill={q.skill}
     >
       <div className="mb-4 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 ref={top} tabIndex={-1} className="text-lg font-extrabold outline-none">
-            {t("question", { n: q.n, total: q.total })}
-          </h1>
+        <div className="flex items-start justify-between gap-2">
           <span className="flex flex-wrap items-center gap-2">
+            <h1 ref={top} tabIndex={-1} className="text-lg font-extrabold outline-none">
+              {t("question", { n: q.n, total: q.total })}
+            </h1>
             <Clock key={q.n} left={q.left} onEnd={() => send(true)} />
-            <span
-              data-skill={q.skill}
-              className="fp-chip rounded-full px-3 py-0.5 text-sm font-bold"
-            >
-              {t(`skills.${q.skill}`)}
-            </span>
+          </span>
+          <span
+            data-skill={q.skill}
+            data-free-tag={q.level}
+            className="fp-chip shrink-0 rounded-2xl px-3 py-1 text-end text-sm leading-tight font-bold"
+          >
+            {t(`skillFull.${q.skill}`)}
+            <br />
+            {t("levelTag", { level: q.level })}
           </span>
         </div>
         <div

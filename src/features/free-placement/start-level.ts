@@ -33,3 +33,16 @@ export async function startChoice(attempt: string): Promise<StartChoice | null> 
   if (!data?.level) return null;
   return { attempt, suggested: startLabel(data.level), chosen: data.chosen_level ?? null };
 }
+
+/** The age (years) this learner gave in their last test, to fill in the next one. */
+export async function lastAge(userId: string): Promise<number | null> {
+  const { data, error } = await createAdminClient()
+    .from("free_placement_attempts")
+    .select("age_years")
+    .eq("user_id", userId)
+    .not("age_years", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return error ? null : (data?.age_years ?? null);
+}

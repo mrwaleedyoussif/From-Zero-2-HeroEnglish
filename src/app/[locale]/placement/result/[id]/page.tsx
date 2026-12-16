@@ -6,8 +6,9 @@ import { Feedback } from "@/features/free-placement/components/feedback";
 import { FreeShell } from "@/features/free-placement/components/free-shell";
 import { PrintButton } from "@/features/free-placement/components/print-button";
 import { ResultView } from "@/features/free-placement/components/result-view";
-import { StartLevel } from "@/features/free-placement/components/start-level";
-import { startChoice } from "@/features/free-placement/start-level";
+import { YourLevel } from "@/features/free-placement/components/your-level";
+import { awaitsApproval } from "@/features/free-placement/approval";
+import { freePlaced } from "@/features/free-placement/placed";
 import { Review } from "@/features/free-placement/components/review";
 import { TasksPanel } from "@/features/free-placement/components/tasks-panel";
 import { itemContents } from "@/features/free-placement/pool";
@@ -30,14 +31,21 @@ export default async function FreePlacementResultPage({
   const t = await getTranslations("FreeTest");
   const contents = await itemContents(sitting.items.map((i) => i.id));
   const canDo = new Map([...contents].map(([key, c]) => [key, c.can_do]));
-  const member = !!(await getActor());
-  const choice = await startChoice(sitting.id);
+  const actor = await getActor();
+  const member = !!actor;
+  // The taker (signed in) sees their levels and whether their lessons are open yet.
+  const mine =
+    actor && !actor.viewAs && (await freePlaced(actor.real.id))?.id === sitting.id
+      ? await freePlaced(actor.real.id)
+      : null;
   const pill =
     "inline-flex min-h-11 items-center rounded-full border border-white/25 bg-[#1b3157] px-5 font-semibold text-white outline-none hover:bg-[#274472] focus-visible:ring-2 focus-visible:ring-white";
   return (
     <FreeShell wide>
       <ResultView result={sitting.result} listening={sitting.listening} length={sitting.length} />
-      {choice && <StartLevel choice={choice} />}
+      {mine && actor && (
+        <YourLevel current={mine.level} start={mine.start} waiting={await awaitsApproval(actor)} />
+      )}
       <Feedback result={sitting.result} canDo={canDo} />
       <TasksPanel attempt={sitting.id} />
       <Review asked={sitting.items} contents={contents} locale={locale} />

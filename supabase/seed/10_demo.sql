@@ -102,3 +102,8 @@ begin
   perform public.apply_supervision_defaults(school);
 end $$;
 
+
+-- Demo people already have their lessons open (the Owner approves new learners).
+insert into public.learning_approvals (user_id)
+select p.id from public.profiles p
+on conflict (user_id) do nothing;

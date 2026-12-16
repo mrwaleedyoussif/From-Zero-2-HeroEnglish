@@ -9,6 +9,7 @@ import type { WritingFeedback } from "./writing-feedback";
 import { isVisible } from "@/lib/visibility/server";
 import { type LessonOf, lessonOf, type Part, PART_COLUMNS, partsOf, type UnitRow } from "./lessons";
 import { openUnits } from "./order";
+import { awaitsApproval } from "@/features/free-placement/approval";
 import { placedLevel } from "./placed-level";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
 
@@ -90,6 +91,8 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
       chosen: picksUnit(limit, dept, u),
     }))
     .sort((a, b) => order(a.level) - order(b.level) || a.unit - b.unit);
+  // Nothing opens until the Owner approves a new learner after their placement test.
+  if (await awaitsApproval(actor)) return cards.map((c) => ({ ...c, locked: true }));
   // MAP practice is chosen by grade and RIT band, not walked through in order.
   if (isMapStrand(strand) || !(await stepByStep(actor))) return cards;
   const open = openUnits(cards, await placedLevel(actor.effective.id));

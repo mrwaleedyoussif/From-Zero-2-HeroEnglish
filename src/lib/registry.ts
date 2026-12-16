@@ -97,7 +97,7 @@ export const registry = [
     "student.handwriting",
   ]),
   ...pages(16, ["teacher.departments"]),
-  ...pages(17, ["owner.corrections"]),
+  ...pages(17, ["owner.corrections", "owner.approvals"]),
   ...pages(17, ["student.map"]),
   ...pages(18, [
     "student.calendar",
@@ -151,7 +151,7 @@ export const registry = [
   ...group("feature", 6, ["leaderboards", "coins", "streaks", "kaganTeams"]),
   ...group("feature", 13, ["unitOrder"]),
   ...group("feature", 15, ["learnerTrial"], false),
-  ...group("feature", 16, ["learnerOpenSignup", "placementFirst"]),
+  ...group("feature", 16, ["learnerOpenSignup", "placementFirst", "placementApproval"]),
   ...group("feature", 17, ["freeWriting", "freeSpeaking"]),
   ...group("feature", 99, ["webPush", "parentGate"], false),
 

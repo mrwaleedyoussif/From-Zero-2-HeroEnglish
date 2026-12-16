@@ -6,6 +6,7 @@ import { SignedInHeader } from "@/features/auth/components/signed-in-header";
 import { QuickFind } from "@/features/find/components/quick-find";
 import { findablePages } from "@/features/find/pages";
 import { canSomewhere } from "@/lib/auth/can";
+import { awaitsApproval } from "@/features/free-placement/approval";
 import { needsPlacement } from "@/features/free-placement/required";
 import { trialIsOver } from "@/features/learners/trial";
 import { OnlineBadge } from "@/features/presence/components/online-badge";
@@ -40,6 +41,9 @@ export async function GateLayout({
   // A learner without a level finds it first: the placement test suggests where to start.
   if (gate.placementFirst && (await needsPlacement(actor)))
     redirect({ href: "/placement", locale });
+  // After the test a learner waits until the Owner opens their lessons.
+  if (gate.placementFirst && (await awaitsApproval(actor)))
+    redirect({ href: "/placement/waiting", locale });
   const others = await enterableGates(actor);
   // A teacher in the learners' pages keeps the teacher menu and look (see staffShell).
   const shell =

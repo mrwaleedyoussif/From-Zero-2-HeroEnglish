@@ -2647,7 +2647,8 @@
       "RD": "Reading",
       "LS": "Listening"
     },
-    "levelTag": "Level {level}"
+    "levelTag": "Level {level}",
+    "begin": "Start the test"
   },
   "Roster": {
     "title": "Classes and students",

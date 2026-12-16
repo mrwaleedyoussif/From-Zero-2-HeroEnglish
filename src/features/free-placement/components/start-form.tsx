@@ -97,7 +97,7 @@ export function StartForm({
             max={MAX_AGE}
             value={years}
             onChange={(e) => setYears(e.target.value)}
-            className="h-12 w-24 rounded-xl border border-white/30 bg-white px-3 text-lg font-bold text-[#10203d] outline-none focus-visible:ring-2 focus-visible:ring-[#e2bd72]"
+            className="h-12 w-24 rounded-xl border border-white/30 px-3 text-lg font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-[#e2bd72]"
             dir="ltr"
             required
             data-free-years
@@ -146,7 +146,7 @@ export function StartForm({
         </p>
       )}
       <Button type="submit" disabled={busy} className="min-h-12 text-base" data-free-start>
-        {busy ? t("starting") : t("start")}
+        {busy ? t("starting") : t("begin")}
       </Button>
     </form>
   );

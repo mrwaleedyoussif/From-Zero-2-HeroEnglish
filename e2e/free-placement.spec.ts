@@ -44,6 +44,7 @@ test("a signed-up person takes the free placement test: live questions, every le
     await expect(page.locator("[data-free-group]")).toHaveAttribute("data-free-group", "Y");
     await page.locator("[data-free-years]").fill("20");
     await expect(page.locator("[data-free-group]")).toContainText("adults (18+)");
+    await expect(page.locator("[data-free-start]")).toHaveText("Start the test");
     await page.locator("[data-free-start]").click();
     await expect(page).toHaveURL(/\/en\/placement\/test$/, { timeout: 30_000 });
     expect(sql(`select age || ' ' || age_years from ${sitting}`)).toBe("A 20");

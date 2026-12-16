@@ -92,7 +92,7 @@ export function ImportWizard() {
                   </TableCell>
                   <TableCell>{r.fullName}</TableCell>
                   <TableCell dir="ltr" className="text-start font-mono text-xs">
-                    {r.schoolCode} · {r.roleKey} · {r.login}
+                    {r.schoolCode} · {r.roleKey} · {r.login || t("autoLogin")}
                   </TableCell>
                   <TableCell className="text-sm">
                     {[...r.errors.map((e) => t(`rowErrors.${e}`)), ...r.notes.map(noteText)].join(

@@ -5,7 +5,6 @@ import { ActionError, type ActionResult, check, runAction } from "@/lib/action-r
 import { assertCanWrite } from "@/lib/auth/can";
 import { platformTarget, schoolTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
-import { suggestUsername } from "@/lib/auth/student-identity";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { STUDENT_ROLE_KEY } from "./config";
@@ -58,14 +57,11 @@ export async function createStudent(
       .eq("id", input.school_id)
       .single();
     if (!school) throw new ActionError("forbidden");
-    const username = input.username ?? suggestUsername(input.full_name);
-    if (!username) throw new ActionError("usernameNeeded");
-    const { pin } = await provisionStudent(db, {
+    const { username, pin } = await provisionStudent(db, {
       schoolId: input.school_id,
       schoolCode: school.code,
       classId: input.class_id,
       fullName: input.full_name,
-      username,
       consent: input.consent,
       studentRoleId: await roleIdByKey(db, STUDENT_ROLE_KEY),
     });
@@ -89,7 +85,7 @@ export async function resetPin(
       .eq("id", user_id)
       .single();
     if (p?.kind !== "student") throw new ActionError("studentsOnly");
-    const pin = await setPin(user_id);
+    const { pin } = await setPin(user_id);
     await db.rpc("log_audit", {
       p_action: "pin.reset",
       p_target_table: "profiles",

@@ -10,7 +10,7 @@ import type { LoginCard } from "./import/login-cards-grid";
 import { setPin } from "./provision";
 
 /**
- * New PINs for every active student in a class, returned once for printing.
+ * New PINs (or passwords, for app-made usernames) for every active student in a class, returned once for printing.
  * PINs are stored hashed by Supabase Auth, so cards can only be printed when PINs are (re)set.
  */
 export async function generateClassCards(
@@ -41,11 +41,13 @@ export async function generateClassCards(
     for (const row of students ?? []) {
       const p = row.profiles;
       if (!p?.username) continue;
+      const { pin, withCode } = await setPin(p.id);
       cards.push({
         fullName: p.full_name,
-        schoolCode: cls.schools?.code ?? "",
+        // Accounts with an app-made username sign in without a school code.
+        schoolCode: withCode ? (cls.schools?.code ?? "") : "",
         username: p.username,
-        pin: await setPin(p.id),
+        pin,
         classCode: cls.code,
       });
     }

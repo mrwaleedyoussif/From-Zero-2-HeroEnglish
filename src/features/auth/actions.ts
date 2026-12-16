@@ -108,7 +108,7 @@ export async function studentSignIn(_prev: FormState, form: FormData): Promise<F
   };
   if (!parsed.success) return { status: "error", message: "wrongCredentials", values };
   const ip = await clientIp();
-  const who = `${parsed.data.schoolCode}/${parsed.data.username}`.toLowerCase();
+  const who = `${parsed.data.schoolCode ?? "id"}/${parsed.data.username}`.toLowerCase();
   if (
     !(await allow([
       { key: `pin:ip:${ip}`, ...LIMITS.pinIp },
@@ -121,7 +121,7 @@ export async function studentSignIn(_prev: FormState, form: FormData): Promise<F
   const email = studentEmail(parsed.data.schoolCode, parsed.data.username);
   const password = pinPassword(email, parsed.data.pin);
   let { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error && error.status !== 429) {
+  if (error && error.status !== 429 && parsed.data.schoolCode) {
     // Accounts made before PINs were keyed still hold the PIN itself: accept it this once,
     // re-key the account, and sign in again so the session belongs to the new password.
     const old = await supabase.auth.signInWithPassword({ email, password: parsed.data.pin });

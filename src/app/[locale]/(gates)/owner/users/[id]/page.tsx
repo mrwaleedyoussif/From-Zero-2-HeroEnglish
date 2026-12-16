@@ -7,6 +7,7 @@ import { AccountCard } from "@/features/users/components/account-card";
 import { EffectiveCard } from "@/features/users/components/effective-card";
 import { OverridesCard } from "@/features/users/components/overrides-card";
 import { RolesCard } from "@/features/users/components/roles-card";
+import { StaffEmailCard } from "@/features/users/components/staff-email-card";
 import { UserDepartments } from "@/features/departments/components/user-departments";
 import { GroupForm } from "@/features/age-groups/components/group-form";
 import {
@@ -84,6 +85,13 @@ export default async function UserPage({
     can(actor, "users:reset_pin", { userId: id }),
   ]);
 
+  // Staff signed in by email (not by username) can be moved to another address.
+  const canEditEmail =
+    writable &&
+    detail.profile.kind === "staff" &&
+    !detail.profile.username &&
+    (await can(actor, "users:edit", { userId: id }));
+
   return (
     <>
       <PageHeader title={detail.profile.full_name} description={t(detail.profile.kind)} />
@@ -93,6 +101,9 @@ export default async function UserPage({
         canDisable={writable && canDisable && !self}
         canResetPin={writable && canResetPin}
       />
+      {canEditEmail && (
+        <StaffEmailCard userId={id} email={detail.profile.email} school={detail.profile.schools} />
+      )}
       <RolesCard
         detail={detail}
         roles={roles}

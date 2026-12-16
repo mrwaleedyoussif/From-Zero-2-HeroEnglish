@@ -2,8 +2,16 @@ import "server-only";
 import { ActionError, check } from "@/lib/action-result";
 import type { Scope } from "@/lib/auth/engine";
 import { pinPassword } from "@/lib/auth/pin-password";
-import { generatePin, isStudentEmail, studentEmail } from "@/lib/auth/student-identity";
+import {
+  generatePassword,
+  generatePin,
+  generateUsername,
+  isAppStudentEmail,
+  isStudentEmail,
+  studentEmail,
+} from "@/lib/auth/student-identity";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { assertSchoolEmail } from "./school-email-check";
 import type { createClient } from "@/lib/supabase/server";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -67,7 +75,9 @@ export interface NewStudent {
   schoolCode: string;
   classId?: string;
   fullName: string;
-  username: string;
+  /** Given = the older style (school code + username + PIN). Left out = the app makes a
+   *  unique username and password, and the student signs in without a school code. */
+  username?: string;
   consent: boolean;
   studentRoleId: string;
   locale?: "en" | "ar";
@@ -78,20 +88,32 @@ export interface NewStudent {
 export async function provisionStudent(
   db: Db,
   s: NewStudent,
-): Promise<{ id: string; pin: string }> {
-  const pin = generatePin();
+): Promise<{ id: string; username: string; pin: string }> {
+  // Staff without an email can't belong to a school that asks for its own address.
+  if (s.staffScope) await assertSchoolEmail(db, s.schoolId, null);
+  const made = !s.username;
+  const pin = made ? generatePassword() : generatePin();
   const admin = createAdminClient();
+  let username = s.username ?? generateUsername(s.schoolCode);
+  let signIn = "";
   const id = await withAuthUser(
     async () => {
-      const email = studentEmail(s.schoolCode, s.username);
-      const { data, error } = await admin.auth.admin.createUser({
-        email,
-        password: pinPassword(email, pin),
-        email_confirm: true,
-        user_metadata: { full_name: s.fullName },
-      });
-      if (error || !data.user) authError(error);
-      return { id: data.user.id };
+      // A made-up username may already be taken: try a few more before giving up.
+      for (let tries = 0; ; tries++) {
+        const email = studentEmail(made ? undefined : s.schoolCode, username);
+        const { data, error } = await admin.auth.admin.createUser({
+          email,
+          password: pinPassword(email, pin),
+          email_confirm: true,
+          user_metadata: { full_name: s.fullName },
+        });
+        if (data.user && !error) {
+          signIn = email;
+          return { id: data.user.id };
+        }
+        if (!made || tries >= 5 || error?.code !== "email_exists") authError(error);
+        username = generateUsername(s.schoolCode);
+      }
     },
     async (uid) => {
       check(
@@ -99,7 +121,9 @@ export async function provisionStudent(
           id: uid,
           school_id: s.schoolId,
           kind: s.staffScope ? "staff" : "student",
-          username: s.username,
+          username,
+          // App-made accounts keep their sign-in email, so pages can tell the two styles apart.
+          email: made ? signIn : null,
           full_name: s.fullName,
           locale: s.locale ?? "ar",
           consent: s.consent,
@@ -132,24 +156,26 @@ export async function provisionStudent(
       return uid;
     },
   );
-  return { id, pin };
+  return { id, username, pin };
 }
 
 /**
- * New PIN, for student sign-in identities only. The check is on the auth account itself (not
+ * New PIN (older accounts) or password (accounts with an app-made username), for student
+ * sign-in identities only. The check is on the auth account itself (not
  * the editable profile row), so a PIN can never become the password of a staff email.
  */
-export async function setPin(userId: string): Promise<string> {
-  const pin = generatePin();
+export async function setPin(userId: string): Promise<{ pin: string; withCode: boolean }> {
   const admin = createAdminClient();
   const { data: existing } = await admin.auth.admin.getUserById(userId);
   const email = existing.user?.email ?? "";
   if (!isStudentEmail(email)) throw new ActionError("studentsOnly");
+  const withCode = !isAppStudentEmail(email);
+  const pin = withCode ? generatePin() : generatePassword();
   const { error } = await admin.auth.admin.updateUserById(userId, {
     password: pinPassword(email, pin),
   });
   if (error) throw new ActionError("failed");
-  return pin;
+  return { pin, withCode };
 }
 
 export { type NewStaff, provisionStaff } from "./provision-staff";

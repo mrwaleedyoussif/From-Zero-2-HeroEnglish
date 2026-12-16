@@ -1,6 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { gradeOfClass, repairFilledCodes, usernameFor } from "./names";
+import { staffEmailFits } from "../school-email";
+import { gradeOfClass, repairFilledCodes } from "./names";
 import { type ImportRow, parseImportCsv } from "./parse";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -18,7 +19,10 @@ export interface PlannedRow {
   classCode?: string;
   data?: ImportRow;
   isStudent?: boolean;
-  /** Signs in with school code + username + PIN (students, and staff without an email). */
+  /** Signs in without an email (students, and staff without one). */
+  byCode?: boolean;
+  /** Given in the file: the older sign-in (school code + username + PIN). Left out: the app
+   *  makes a unique username and password when the account is created. */
   username?: string;
   grade?: string;
 }
@@ -35,7 +39,7 @@ async function loadContext(db: Db, rows: ImportRow[]) {
   const roleKeys = [...new Set(rows.map((r) => r.role))];
   const { data: schools } = await db
     .from("schools")
-    .select("id, code")
+    .select("id, code, name_en")
     .in("code", codes.length ? codes : ["-"]);
   const schoolIds = (schools ?? []).map((s) => s.id);
   const ids = schoolIds.length ? schoolIds : ["00000000-0000-0000-0000-000000000000"];
@@ -109,6 +113,9 @@ function planRow(ctx: ImportContext, line: number, d: ImportRow, was?: string): 
     if (school && !ctx.year.has(schoolId)) notes.push("newYear");
     if (school) notes.push(`newClass:${d.class}`);
   }
+  // Andalus staff need their school address (@as.edu.sa); a new school is judged by its name.
+  const rule = school ?? { code: d.school_code, name_en: d.school_name ?? "" };
+  if (!isStudent && role && !staffEmailFits(rule, d.email ?? null)) errors.push("schoolEmail");
   const byCode = isStudent || !d.email;
   const named = `${schoolId}/${d.full_name.toLowerCase()}`;
   const exists = d.username
@@ -116,13 +123,10 @@ function planRow(ctx: ImportContext, line: number, d: ImportRow, was?: string): 
     : d.email && !isStudent
       ? ctx.emails.has(d.email)
       : ctx.names.has(named);
-  let username = byCode ? d.username : undefined;
-  if (byCode && !username && !exists && errors.length === 0) {
-    username = usernameFor(d.full_name, (u) => ctx.usernames.has(`${schoolId}/${u}`));
-    ctx.usernames.add(`${schoolId}/${username}`);
-  }
+  const username = byCode ? d.username : undefined;
+  if (username) ctx.usernames.add(`${schoolId}/${username}`);
   const login = byCode ? (username ?? "") : (d.email ?? "");
-  const row = { ...base, login, errors, notes, isStudent, username, grade };
+  const row = { ...base, login, errors, notes, isStudent, byCode, username, grade };
   if (errors.length) return { ...row, status: "error" };
   return { ...row, status: exists ? "exists" : "create" };
 }

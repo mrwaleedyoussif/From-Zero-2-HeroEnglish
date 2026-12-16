@@ -69,10 +69,10 @@
     "sent": "Check your inbox. If this email belongs to a Zero-2-Hero English account, a sign-in link is on its way.",
     "or": "or",
     "google": "Continue with Google",
-    "studentLink": "Have a school code, a username and a PIN? Sign in here",
+    "studentLink": "Have a username and password from your teacher? Sign in here",
     "staffLink": "Staff? Sign in with email",
     "studentTitle": "Student sign in",
-    "studentIntro": "Use the login card from your teacher.",
+    "studentIntro": "Use the username and password on your login card.",
     "schoolCode": "School code",
     "username": "Username",
     "pin": "PIN (6 digits)",
@@ -81,7 +81,7 @@
     "errors": {
       "invalidEmail": "Please enter a valid email address.",
       "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
-      "wrongCredentials": "School code, username or PIN is not right. Check your card and try again.",
+      "wrongCredentials": "Username or password is not right. Check your card and try again.",
       "accountDisabled": "This account is switched off. Please ask your teacher.",
       "link_invalid": "That sign-in link has expired or was already used. Request a new one.",
       "no_account": "There is no Zero-2-Hero English account for this email. Ask your school to invite you.",
@@ -105,7 +105,10 @@
     "accountBack": "Back to the app",
     "passwordEmail": "Your email",
     "showSecret": "Show what I typed",
-    "hideSecret": "Hide what I typed"
+    "hideSecret": "Hide what I typed",
+    "studentPassword": "Password",
+    "haveSchoolCode": "My card has a school code and a PIN",
+    "noSchoolCode": "My card has only a username and a password"
   },
   "Landing": {
     "welcome": "Welcome, {name}",
@@ -124,7 +127,6 @@
     "signedOut": "Your session ended. Please sign in again.",
     "unknownRole": "That role doesn't exist or is switched off.",
     "unknownClass": "That class doesn't exist.",
-    "usernameNeeded": "Please type a username (Latin letters) for this name.",
     "studentsOnly": "PINs are only for student accounts.",
     "notYourself": "You can't do this to your own account.",
     "roleLocked": "The Owner role is locked so you can't lock yourself out.",
@@ -172,7 +174,9 @@
     "rateLimited": "Too many tests were started from here. Please wait a while and try again.",
     "freeSignUp": "Sign up first: the placement test is free for everyone with an account.",
     "unitNone": "Tick at least one lesson to give.",
-    "openNothing": "Tick at least one student and one department."
+    "openNothing": "Tick at least one student and one department.",
+    "schoolEmail": "Andalus International Schools staff must use their school email (name@as.edu.sa).",
+    "staffOnly": "Only staff accounts that sign in by email can change it."
   },
   "Done": {
     "saved": "Saved",
@@ -265,8 +269,7 @@
     "language": "Language",
     "sendInvite": "Send invite",
     "addStudent": "Add student",
-    "addStudentHelp": "A 6-digit PIN is created and shown once.",
-    "usernameOptional": "Username (optional)",
+    "addStudentHelp": "The app makes a username and a password and shows them once.",
     "class": "Class",
     "consent": "Parental consent received",
     "pinOnce": "Write this down now — it won't be shown again:",
@@ -375,14 +378,16 @@
       "duplicateInFile": "appears twice in this file",
       "roleNotImportable": "platform roles can't be imported",
       "noCurrentYear": "school has no current year",
-      "school_name": "school name too short"
+      "school_name": "school name too short",
+      "schoolEmail": "Andalus staff need a school email (name@as.edu.sa)"
     },
     "apply": "Create {count} accounts",
     "applying": "Creating accounts…",
     "done": "Done: {created} created, {failed} failed.",
     "pinsOnce": "PINs are shown only now. Print the cards or download the list before leaving this page.",
     "printCards": "Print login cards",
-    "downloadCsv": "Download list (CSV)"
+    "downloadCsv": "Download list (CSV)",
+    "autoLogin": "username made by the app"
   },
   "Cards": {
     "goTo": "Go to the Zero-2-Hero English student sign-in page",
@@ -390,13 +395,14 @@
     "username": "User",
     "pin": "PIN",
     "title": "Login cards · {class}",
-    "intro": "Print a card for each student. PINs are stored securely, so printing creates new ones.",
+    "intro": "Print a card for each student. Passwords are stored securely, so printing creates new ones.",
     "readOnly": "Exit “view as” to print cards.",
     "print": "Print",
     "printHint": "Tip: choose “Save as PDF” in the print dialog to keep a copy.",
-    "confirm": "Replace the PINs of {count} students? Their old PINs stop working.",
-    "warning": "Generating cards gives every student in this class a new PIN.",
-    "generate": "New PINs & cards for {count} students"
+    "confirm": "Replace the passwords of {count} students? Their old ones stop working.",
+    "warning": "Generating cards gives every student in this class a new password.",
+    "generate": "New passwords & cards for {count} students",
+    "password": "Password"
   },
   "Roles": {
     "title": "Roles & permissions",
@@ -2772,5 +2778,13 @@
     "testedAt": "Tested {date}",
     "approvedAt": "Approved {date}",
     "notYet": "Has not taken the test yet"
+  },
+  "SchoolEmail": {
+    "fixTitle": "Andalus staff to move to @as.edu.sa",
+    "fixIntro": "These people still sign in with another email. They keep working; open each one and enter their school email.",
+    "title": "Sign-in email",
+    "needs": "needs @{domain}",
+    "email": "Email",
+    "save": "Change email"
   }
 }

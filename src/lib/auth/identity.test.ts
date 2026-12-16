@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  generatePassword,
   generatePin,
+  generateUsername,
+  isAppStudentEmail,
   isStudentEmail,
   pinSchema,
   studentEmail,
   studentLoginSchema,
-  suggestUsername,
 } from "./student-identity";
 import { signViewAs, verifyViewAs } from "./view-as-token";
 
@@ -43,10 +45,24 @@ describe("student identity", () => {
     }
   });
 
-  it("suggests usernames from names", () => {
-    expect(suggestUsername("Sara Khalid")).toBe("sara.k");
-    expect(suggestUsername("Omar")).toBe("omar");
-    expect(suggestUsername("سارة خالد")).toBeNull();
+  it("makes usernames and passwords for the newer accounts", () => {
+    for (let i = 0; i < 200; i++) {
+      expect(generateUsername("ASTAIF")).toMatch(/^as\d{5}$/);
+      expect(generateUsername("12345")).toMatch(/^st\d{5}$/);
+      const password = generatePassword();
+      expect(password).toMatch(/^[a-z]{4}\d{4}$/);
+      expect(studentLoginSchema.shape.pin.safeParse(password).success).toBe(true);
+    }
+  });
+
+  it("signs newer accounts in without a school code", () => {
+    expect(
+      studentLoginSchema.parse({ schoolCode: "", username: "AS24517", pin: "Kite4729" }),
+    ).toEqual({ schoolCode: undefined, username: "as24517", pin: "kite4729" });
+    const email = studentEmail(undefined, "as24517");
+    expect(email).toBe("as24517@id.students.local");
+    expect(isStudentEmail(email) && isAppStudentEmail(email)).toBe(true);
+    expect(isAppStudentEmail("sara.k@riy01.students.local")).toBe(false);
   });
 });
 

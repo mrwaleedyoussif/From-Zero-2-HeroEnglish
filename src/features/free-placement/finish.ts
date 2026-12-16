@@ -4,11 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { asJson, type Sitting } from "./attempts";
 import { LEVELS } from "./levels";
 import { summarise } from "./result";
+import { placeLimit } from "./stretch";
 import type { AskedItem } from "./sitting";
 
 /** What to write when a test ends: the time, the level, the score and the full result. */
 export function finished(items: readonly AskedItem[], top?: number) {
-  const result = summarise(items, top);
+  const result = summarise(items, top === undefined ? top : placeLimit(items, top));
   return {
     finished_at: new Date().toISOString(),
     level: LEVELS[result.level],

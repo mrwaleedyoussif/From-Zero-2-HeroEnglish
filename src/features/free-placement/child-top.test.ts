@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { forAge } from "./ages";
-import { type Age, LEVELS, type Skill, topLevelFor } from "./levels";
+import { type Age, CHILD_STRETCH, LEVELS, type Skill, topLevelFor } from "./levels";
 import type { PoolItem } from "./pick";
 import { plan } from "./plan";
 import { summarise } from "./result";
 import { type AskedItem, chooseNext } from "./sitting";
+import { placeLimit, stretching } from "./stretch";
 
 interface BankFile {
   items: {
@@ -33,9 +34,13 @@ const BANK = LEVELS.flatMap((level, index) =>
   ),
 );
 const A2P = LEVELS.indexOf("A2P");
+const B1 = LEVELS.indexOf("B1");
 
-/** A taker who gets every question right: the test climbs as high as it may. */
-function strongSitting(pool: PoolItem[], top: number, length = 60) {
+type Rule = (item: { level: number }, asked: readonly AskedItem[]) => boolean;
+const always: Rule = () => true;
+
+/** A taker who answers by `rule` (by default every question right). */
+function sitting(pool: PoolItem[], top: number, rule: Rule = always, length = 60) {
   const asked: AskedItem[] = [];
   while (asked.length < length) {
     const next = chooseNext(pool, {
@@ -48,7 +53,13 @@ function strongSitting(pool: PoolItem[], top: number, length = 60) {
     });
     expect(next.length).toBeGreaterThan(0);
     for (const item of next)
-      asked.push({ ...item, order: ["o1", "o2", "o3", "o4"], place: 0, choice: "o1", right: true });
+      asked.push({
+        ...item,
+        order: ["o1", "o2", "o3", "o4"],
+        place: 0,
+        choice: "o1",
+        right: rule(item, asked),
+      });
   }
   return asked;
 }
@@ -68,13 +79,35 @@ describe("young children (5–10)", () => {
     );
   });
 
-  it("are never asked above A2+ and are placed at A2+ at most, even with every answer right", () => {
-    const asked = strongSitting(forAge(BANK, "Y"), A2P);
+  it("are asked up to A2+ and placed at A2+ at most while B1 is not reached", () => {
+    // 70% right: not enough for the B1 questions.
+    const asked = sitting(forAge(BANK, "Y"), A2P, (_, done) => done.length % 10 < 7);
     expect(Math.max(...asked.map((a) => a.level))).toBe(A2P);
-    const result = summarise(asked, A2P);
-    expect(result.level).toBe(A2P);
+    const result = summarise(asked, placeLimit(asked, A2P));
+    expect(result.level).toBeLessThanOrEqual(A2P);
     for (const s of result.skills) expect(s.level).toBeLessThanOrEqual(A2P);
-    // Without the limit the same answers would place higher.
-    expect(summarise(asked).level).toBeGreaterThan(A2P);
+  });
+
+  it("with more than 75% right get 10 B1 questions at the end while they keep answering well", () => {
+    const asked = sitting(forAge(BANK, "Y"), A2P);
+    const b1 = asked.filter((a) => a.level === B1);
+    expect(b1.length).toBe(10);
+    expect(asked.slice(0, -11).every((a) => a.level <= A2P)).toBe(true);
+    expect(Math.max(...asked.map((a) => a.level))).toBe(B1);
+    expect(summarise(asked, placeLimit(asked, A2P)).level).toBeLessThanOrEqual(B1);
+    expect(summarise(asked, placeLimit(asked, A2P)).level).toBeGreaterThanOrEqual(A2P);
+  });
+
+  it("stop after 5 B1 questions when most of those are wrong", () => {
+    const asked = sitting(forAge(BANK, "Y"), A2P, (item) => item.level < B1);
+    const b1 = asked.filter((a) => a.level === B1);
+    expect(b1.length).toBeGreaterThanOrEqual(CHILD_STRETCH.first);
+    expect(b1.length).toBeLessThanOrEqual(CHILD_STRETCH.first + 1);
+    expect(summarise(asked, placeLimit(asked, A2P)).level).toBeLessThanOrEqual(A2P);
+  });
+
+  it("older takers never get the B1 part (their test is not limited)", () => {
+    expect(stretching([], 60, LEVELS.length - 1)).toBe(false);
+    expect(placeLimit([], A2P)).toBe(A2P);
   });
 });

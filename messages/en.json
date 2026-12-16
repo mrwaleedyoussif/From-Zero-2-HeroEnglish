@@ -2584,7 +2584,7 @@
       "first": "Write your age (5 to 99) first.",
       "years": "years old",
       "set": "Your questions are written for: {group}",
-      "childTop": "For ages 5 to 10 the questions go up to level A2+."
+      "childTop": "For ages 5 to 10 the questions go up to level A2+. Children who get more than 75% right are then given 5 to 10 B1 questions."
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",

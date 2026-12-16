@@ -33,6 +33,11 @@ export const ageGroup = (years: number): Age => (years < 12 ? "Y" : years < 18 ?
 /** Takers aged up to CHILD_MAX_AGE are asked nothing above CHILD_TOP, and placed no higher. */
 export const CHILD_MAX_AGE = 10;
 export const CHILD_TOP = "A2P";
+/**
+ * A child who gets more than `above` of the questions right is given B1 questions in the last
+ * `most` places of the test: `first` of them, then more while at least `keep` are right.
+ */
+export const CHILD_STRETCH = { level: "B1", above: 0.75, first: 5, most: 10, keep: 0.6 } as const;
 /** The highest level (index) a taker of this age is asked and placed at; no age = no limit. */
 export const topLevelFor = (years: number | null | undefined): number =>
   years != null && years <= CHILD_MAX_AGE ? LEVELS.indexOf(CHILD_TOP) : LEVELS.length - 1;

@@ -15,7 +15,8 @@ create policy learner_groups_select on public.learner_groups
   for select to authenticated
   using (user_id = auth.uid() or public.auth_can('visibility:manage', null));
 
--- Set a learner's group by hand (p_group Y, T or A), or null to follow their age again. Audited.
+-- Set a learner's group by hand (p_group Y, T or A), or '' (or null) to follow their age again.
+-- Audited.
 create or replace function public.set_learner_group(p_user uuid, p_group text)
 returns void
 language plpgsql security definer set search_path = '' as $$
@@ -25,6 +26,7 @@ begin
   if not public.auth_can('visibility:manage', null) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  p_group := nullif(p_group, '');
   if p_group is not null and p_group not in ('Y', 'T', 'A') then
     raise exception 'bad group' using errcode = '23514';
   end if;

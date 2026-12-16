@@ -22,8 +22,13 @@ export const HUES = [
 ] as const;
 export type Hue = (typeof HUES)[number];
 
+/** The student's page has two divisions, and a third for a school's own departments. */
+export const DIVISIONS = ["exam", "general", "school"] as const;
+export type Division = (typeof DIVISIONS)[number];
+
 export interface Department {
   key: string;
+  division: Division;
   hue: Hue;
   inside?: readonly string[];
   soon: boolean;
@@ -38,8 +43,14 @@ export interface Department {
 export const departmentHref = (d: Department) =>
   d.home ?? (d.strand ? `/student/units/${d.strand}` : undefined);
 
-const dept = (key: string, hue: Hue, inside?: readonly string[]): Department => ({
+const dept = (
+  key: string,
+  hue: Hue,
+  division: Division,
+  inside?: readonly string[],
+): Department => ({
   key,
+  division,
   hue,
   inside,
   soon: true,
@@ -47,30 +58,39 @@ const dept = (key: string, hue: Hue, inside?: readonly string[]): Department => 
 
 const PREP = ["units", "mockExams"] as const;
 const SKILLS = [
-  dept("phonics", "rose"),
-  dept("listeningSpeaking", "blue"),
-  dept("shadowing", "violet"),
-  dept("readingWriting", "green"),
-  dept("languageUsage", "amber", ["grammar", "vocabulary"]),
+  dept("phonics", "rose", "general"),
+  dept("listeningSpeaking", "blue", "general"),
+  dept("shadowing", "violet", "general"),
+  dept("readingWriting", "green", "general"),
+  dept("languageUsage", "amber", "general", ["grammar", "vocabulary"]),
 ];
-const EXAMS = [
+// MAP Growth practice: Reading and Language Usage units by grade and RIT band, and tests.
+const MAP: Department = {
+  ...dept("mapTest", "indigo", "exam", PREP),
+  soon: false,
+  strands: ["MR", "ML"],
+  home: "/student/map",
+};
+/** Exam Preparation, in the Owner's order: STEP, IELTS, MAP, GAT, SAT. */
+const examsWith = (map: Department): Department[] => [
   // STEP Foundation: four booklets (Grammar, Reading, Listening, Composition) and mock exams.
   {
-    ...dept("step", "teal", PREP),
+    ...dept("step", "teal", "exam", PREP),
     soon: false,
     strands: ["SG", "SR", "SL", "SC"],
     home: "/student/step",
   },
-  dept("ielts", "pink", PREP),
-  dept("sat", "orange", PREP),
-  dept("gat", "fuchsia", PREP),
+  dept("ielts", "pink", "exam", PREP),
+  map,
+  dept("gat", "fuchsia", "exam", PREP),
+  dept("sat", "orange", "exam", PREP),
 ];
 
 // One handwriting department holding both hands, regular (print) letters and joined (cursive):
 // each goes from letters to paragraphs with watching, tracing and writing that are marked
 // (see features/handwriting).
 const HANDWRITING: Department[] = [
-  { ...dept("handwriting", "cyan"), soon: false, home: "/student/handwriting" },
+  { ...dept("handwriting", "cyan", "general"), soon: false, home: "/student/handwriting" },
 ];
 
 /** The course-unit strand behind a department, where general learners have one. */
@@ -90,24 +110,18 @@ export const CATALOG: Record<Audience, readonly Department[]> = {
   general: [
     ...SKILLS.map((d) => (STRANDS[d.key] ? { ...d, soon: false, strand: STRANDS[d.key] } : d)),
     ...HANDWRITING,
-    ...EXAMS,
+    // MAP practice is graded for schools: listed for general learners, "Soon" until the Owner opens it.
+    ...examsWith({ ...MAP, soon: true }),
   ],
   // School students get the same units as general learners, open unless the Owner closes them.
   "andalus-international": [
     ...SKILLS.map((d) => (STRANDS[d.key] ? { ...d, soon: false, strand: STRANDS[d.key] } : d)),
     ...HANDWRITING,
-    dept("ghars", "lime", ["wordLine", "performingArts"]),
-    dept("mcgrawHill", "brown", ["grades3to12"]),
-    // MAP Growth practice: Reading and Language Usage units by grade and RIT band, and tests.
-    {
-      ...dept("mapTest", "indigo", PREP),
-      soon: false,
-      strands: ["MR", "ML"],
-      home: "/student/map",
-    },
+    dept("ghars", "lime", "school", ["wordLine", "performingArts"]),
+    dept("mcgrawHill", "brown", "school", ["grades3to12"]),
     // NAFS (نافس), the national assessment: listed for the school; no material is loaded yet.
-    dept("nafs", "slate", PREP),
-    ...EXAMS,
+    dept("nafs", "slate", "school", PREP),
+    ...examsWith(MAP),
   ],
 };
 

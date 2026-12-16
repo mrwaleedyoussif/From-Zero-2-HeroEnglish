@@ -865,6 +865,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"learner_groups": {
+                  Row: {
+                    "grp": string,"set_at": string,"set_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "grp": string,"set_at"?: string,"set_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "grp"?: string,"set_at"?: string,"set_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "learner_groups_set_by_fkey"
+      columns: ["set_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "learner_groups_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"learner_invites": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"expires_at": string | null,"id": string,"label": string,"max_uses": number,"status": string,"updated_at": string,"used": number
@@ -2744,6 +2770,9 @@ isOneToOne: false
                            },
 "send_message":
 { Args: { "p_audience": string,"p_body": string,"p_targets": Json }; Returns: string
+                           },
+"set_learner_group":
+{ Args: { "p_group": string,"p_user": string }; Returns: undefined
                            },
 "set_learning_approval":
 { Args: { "p_open": boolean,"p_user": string }; Returns: undefined

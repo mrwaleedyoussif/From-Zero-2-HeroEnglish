@@ -8,6 +8,7 @@ import { EffectiveCard } from "@/features/users/components/effective-card";
 import { OverridesCard } from "@/features/users/components/overrides-card";
 import { RolesCard } from "@/features/users/components/roles-card";
 import { UserDepartments } from "@/features/departments/components/user-departments";
+import { GroupForm } from "@/features/age-groups/components/group-form";
 import {
   getUserDetail,
   listPermissions,
@@ -115,7 +116,8 @@ export default async function UserPage({
         labels={labels}
       />
       {writable && (await can(actor, "visibility:manage", platformTarget)) && (
-        <div id="user-departments" className="scroll-mt-24">
+        <div id="user-departments" className="flex scroll-mt-24 flex-col gap-6">
+          {detail.profile.kind === "student" && <GroupForm userId={id} />}
           <UserDepartments userId={id} />
         </div>
       )}

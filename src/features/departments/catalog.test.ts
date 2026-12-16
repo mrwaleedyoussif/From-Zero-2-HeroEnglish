@@ -14,8 +14,9 @@ describe("department catalogue", () => {
       "handwriting",
       "step",
       "ielts",
-      "sat",
+      "mapTest",
       "gat",
+      "sat",
     ]);
     expect(CATALOG["andalus-international"].map((d) => d.key)).toEqual([
       "phonics",
@@ -26,13 +27,28 @@ describe("department catalogue", () => {
       "handwriting",
       "ghars",
       "mcgrawHill",
-      "mapTest",
       "nafs",
       "step",
       "ielts",
-      "sat",
+      "mapTest",
       "gat",
+      "sat",
     ]);
+  });
+
+  it("puts each department in Exam Preparation, General English or the school's own", () => {
+    const of = (division: string) =>
+      CATALOG["andalus-international"].filter((d) => d.division === division).map((d) => d.key);
+    expect(of("exam")).toEqual(["step", "ielts", "mapTest", "gat", "sat"]);
+    expect(of("general")).toEqual([
+      "phonics",
+      "listeningSpeaking",
+      "shadowing",
+      "readingWriting",
+      "languageUsage",
+      "handwriting",
+    ]);
+    expect(of("school")).toEqual(["ghars", "mcgrawHill", "nafs"]);
   });
 
   it("opens the unit departments, handwriting and STEP for everyone; the rest say Soon", () => {
@@ -53,8 +69,8 @@ describe("department catalogue", () => {
       "andalus-international:readingWriting:RW",
       "andalus-international:languageUsage:LU",
       "andalus-international:handwriting:/student/handwriting",
-      "andalus-international:mapTest:/student/map",
       "andalus-international:step:/student/step",
+      "andalus-international:mapTest:/student/map",
     ]);
   });
 

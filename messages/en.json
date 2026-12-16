@@ -1783,7 +1783,28 @@
     },
     "open": "Open now",
     "staffHint": "Open a department, then press \"Recommend\" to send a whole course, a level or one unit to a class, a group or a student, with a date if you like.",
-    "allForStaff": "All departments"
+    "allForStaff": "All departments",
+    "division": {
+      "exam": "Exam Preparation",
+      "general": "General English",
+      "school": "My school",
+      "examHint": "STEP, IELTS, MAP, GAT and SAT.",
+      "generalHint": "Young learners, teens and adults: the skills, at each group's levels.",
+      "schoolHint": "Your school's own departments.",
+      "group": "Your group: {group} · levels Pre-A1 to {top}"
+    },
+    "group": {
+      "Y": "Young learners (preschool to grade 6)",
+      "T": "Teens (grades 7 to 12)",
+      "A": "Adults (after school)"
+    },
+    "groupForm": {
+      "title": "General English group",
+      "help": "Which levels this learner's General English lessons show. It follows the age they gave in the placement test unless you choose a group here.",
+      "byAge": "By age: {group}",
+      "noAge": "By age (no test yet): Adults",
+      "save": "Save group"
+    }
   },
   "Units": {
     "listIntro": "{done} of {total} units finished. Work through them in order, or open any unit.",

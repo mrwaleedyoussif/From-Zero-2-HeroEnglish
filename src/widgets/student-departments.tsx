@@ -1,55 +1,83 @@
+import { GraduationCap, Languages, School } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { audienceFor } from "@/features/departments/catalog";
+import type { ReactNode } from "react";
+import { groupTop } from "@/features/age-groups/groups";
+import { learnerGroup } from "@/features/age-groups/queries";
+import { audienceFor, type Department, type Division } from "@/features/departments/catalog";
 import { DepartmentGrid } from "@/features/departments/components/department-grid";
 import { departmentsForLearner, departmentsForStaff } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import { createClient } from "@/lib/supabase/server";
 import type { WidgetProps } from ".";
 
-/** Student home: the departments their school (or the general learners' group) offers. */
-export async function StudentDepartmentsWidget({ actor }: WidgetProps) {
-  const t = await getTranslations("Departments");
-  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+const ICONS: Record<Division, ReactNode> = {
+  exam: <GraduationCap aria-hidden className="size-5" />,
+  general: <Languages aria-hidden className="size-5" />,
+  school: <School aria-hidden className="size-5" />,
+};
+
+/** What this learner (or a teacher looking at learners' content) may see, and whose list it is. */
+async function listFor({ actor }: WidgetProps): Promise<Department[] | null> {
   // Teachers and other staff who may see content: every department, each one open to them.
-  if (await canSomewhere(actor, "content:view"))
-    return (
-      <section
-        data-widget="widget.student.departments"
-        className="flex min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-3"
-      >
-        <h2 className="text-base font-semibold">{t("allForStaff")}</h2>
-        <DepartmentGrid
-          audience="all"
-          all={await departmentsForStaff(actor.effective.id)}
-          locale={locale}
-          linked
-        />
-      </section>
-    );
+  if (await canSomewhere(actor, "content:view")) return departmentsForStaff(actor.effective.id);
   const schoolId = actor.effective.school_id;
   if (!schoolId) return null;
-  const db = await createClient();
-  const { data: school } = await db
+  const { data: school } = await (
+    await createClient()
+  )
     .from("schools")
     .select("code, name_en")
     .eq("id", schoolId)
     .maybeSingle();
-  const audience = school && audienceFor(school);
   // A school without a list of its own: only what the Owner opened for this student.
-  const own = audience ? [] : await departmentsForLearner(null, actor.effective.id);
-  if (!audience && own.length === 0) return null;
+  return departmentsForLearner((school && audienceFor(school)) || null, actor.effective.id);
+}
 
+/**
+ * Student home: two divisions, Exam Preparation and General English (the learner's group, with
+ * its levels), then the school's own departments where it has some.
+ */
+export async function StudentDepartmentsWidget(props: WidgetProps) {
+  const { actor } = props;
+  const t = await getTranslations("Departments");
+  const locale = (await getLocale()) === "ar" ? "ar" : "en";
+  const list = await listFor(props);
+  if (!list?.length) return null;
+  const staff = await canSomewhere(actor, "content:view");
+  const { group } = await learnerGroup(actor.effective.id);
+  const note: Record<Division, string> = {
+    exam: t("division.examHint"),
+    general: staff
+      ? t("division.generalHint")
+      : t("division.group", { group: t(`group.${group}`), top: groupTop(group) }),
+    school: t("division.schoolHint"),
+  };
   return (
-    <section
+    <div
       data-widget="widget.student.departments"
-      className="flex min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-3"
+      className="flex min-w-0 flex-col gap-6 md:col-span-2 xl:col-span-3"
     >
-      <h2 className="text-base font-semibold">{t("mine")}</h2>
-      {audience ? (
-        <DepartmentGrid audience={audience} locale={locale} linked studentId={actor.effective.id} />
-      ) : (
-        <DepartmentGrid audience="all" all={own} locale={locale} linked />
-      )}
-    </section>
+      {(["exam", "general", "school"] as const).map((division) => {
+        const items = list.filter((d) => d.division === division);
+        if (!items.length) return null;
+        return (
+          <section
+            key={division}
+            className="flex flex-col gap-3"
+            data-division-section={division}
+            data-group={division === "general" && !staff ? group : undefined}
+          >
+            <div className="flex flex-col gap-0.5">
+              <h2 className="inline-flex items-center gap-2 text-lg font-bold">
+                {ICONS[division]}
+                {t(`division.${division}`)}
+              </h2>
+              <p className="text-sm text-muted-foreground">{note[division]}</p>
+            </div>
+            <DepartmentGrid audience="all" all={items} locale={locale} linked />
+          </section>
+        );
+      })}
+    </div>
   );
 }

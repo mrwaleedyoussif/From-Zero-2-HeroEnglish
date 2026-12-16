@@ -9,6 +9,7 @@ import type { WritingFeedback } from "./writing-feedback";
 import { isVisible } from "@/lib/visibility/server";
 import { type LessonOf, lessonOf, type Part, PART_COLUMNS, partsOf, type UnitRow } from "./lessons";
 import { openUnits } from "./order";
+import { unitsTop } from "@/features/age-groups/cap";
 import { awaitsApproval } from "@/features/free-placement/approval";
 import { placedLevel } from "./placed-level";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
@@ -73,6 +74,8 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
   const dept = departmentOfStrand(allDepartments(), strand)?.key ?? "";
   const mine = new Map((progress ?? []).map((p) => [p.unit_id, p]));
   const order = (l: string) => LEVELS.indexOf(l as Level);
+  // General English shows the learner's group's levels (see age-groups).
+  const top = await unitsTop(actor, strand);
   const cards = ((units ?? []) as unknown as UnitRow[])
     .filter((u) => showsUnit(limit, dept, u))
     .map((u) => ({
@@ -90,6 +93,8 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
       recommended: picked.has(u.id) || levels.has(u.level),
       chosen: picksUnit(limit, dept, u),
     }))
+    // Above the group's levels only what a teacher recommended or the Owner picked shows.
+    .filter((c) => !top || order(c.level) <= order(top) || c.recommended || c.chosen)
     .sort((a, b) => order(a.level) - order(b.level) || a.unit - b.unit);
   // Nothing opens until the Owner approves a new learner after their placement test.
   if (await awaitsApproval(actor)) return cards.map((c) => ({ ...c, locked: true }));

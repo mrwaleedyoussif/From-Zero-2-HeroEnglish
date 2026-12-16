@@ -8,7 +8,7 @@ const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const UNITS = [
   ["RW-A1-U71", "A1"],
-  ["RW-A2+-U71", "A2+"],
+  ["RW-A2P-U71", "A2+"],
   ["RW-B1-U71", "B1"],
   ["RW-C1-U71", "C1"],
 ] as const;
@@ -64,8 +64,8 @@ test("the student's page: Exam Preparation and General English at the group's le
     const owner = await (await browser.newContext()).newPage();
     await signInByEmail(owner, "owner@demo.linguapath.test");
     for (const [group, ids] of [
-      ["Y", ["RW-A1-U71", "RW-A2+-U71"]],
-      ["T", ["RW-A1-U71", "RW-A2+-U71", "RW-B1-U71"]],
+      ["Y", ["RW-A1-U71", "RW-A2P-U71"]],
+      ["T", ["RW-A1-U71", "RW-A2P-U71", "RW-B1-U71"]],
     ] as const) {
       await owner.goto(`/en/owner/users/${omar}`);
       const form = owner.locator("[data-learner-group]");

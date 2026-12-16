@@ -82,9 +82,10 @@ for (const c of [
     await page.goto(`${c.path}/departments/general`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(c.title);
     const cards = page.locator("[data-department]");
-    await expect(cards).toHaveCount(10);
-    // The unit departments (Phonics too), handwriting and STEP are open; the rest say Soon.
-    await expect(page.locator("[data-department][data-soon]")).toHaveCount(3);
+    await expect(cards).toHaveCount(11);
+    // The unit departments (Phonics too), handwriting and STEP are open; the rest say Soon
+    // (IELTS, MAP, GAT and SAT).
+    await expect(page.locator("[data-department][data-soon]")).toHaveCount(4);
     await expect(page.locator('[data-department="step"]')).toContainText(c.step);
     await expect(page.locator('[data-department="step"]')).not.toHaveAttribute("data-soon", /.*/);
     await expect(page.locator("[data-department] a, [data-department] button")).toHaveCount(0);

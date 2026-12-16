@@ -15,7 +15,7 @@ import {
   secondsLeft,
   SITTING_COOKIE,
 } from "./attempts";
-import { ageGroup } from "./levels";
+import { ageGroup, topLevelFor } from "./levels";
 import { type Ended, finished, timeUp } from "./finish";
 import { bankPool, freeSettings } from "./pool";
 import { type PublicQuestion, startSchema } from "./schema";
@@ -66,7 +66,16 @@ export async function startFree(input: {
       ),
     ];
     const actor = await getActor();
-    const sitting = { length, listening, age, seed: randomInt(1, 2 ** 31 - 1), items: [], avoid };
+    const top = topLevelFor(years);
+    const sitting = {
+      length,
+      listening,
+      age,
+      top,
+      seed: randomInt(1, 2 ** 31 - 1),
+      items: [],
+      avoid,
+    };
     const queue = await fillQueue(sitting, pool);
     if (queue.length === 0) throw new ActionError("freeClosed");
     const secret = randomBytes(24).toString("hex");
@@ -134,7 +143,7 @@ export async function answerFree(n: number, choice: string | null): Promise<Acti
           items: asJson(items),
           queue: asJson(queue),
           step: items.length,
-          ...(over && finished(items)),
+          ...(over && finished(items, s.top)),
         })
         .eq("id", s.id)
         .eq("step", s.step)

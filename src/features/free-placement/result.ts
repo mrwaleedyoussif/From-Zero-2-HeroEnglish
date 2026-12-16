@@ -1,5 +1,5 @@
 import { estimate } from "./estimate.ts";
-import { nearestLevel, scoreOf, SKILLS, type Skill } from "./levels.ts";
+import { LEVELS, nearestLevel, scoreOf, SKILLS, type Skill } from "./levels.ts";
 import { type AskedItem, marksOf } from "./sitting.ts";
 
 export interface SkillResult {
@@ -47,9 +47,13 @@ function distinct(items: readonly AskedItem[], max: number): string[] {
  * was asked (a skill's estimate leans on the overall one, since it rests on fewer answers),
  * and what to say in the feedback.
  */
-export function summarise(asked: readonly AskedItem[]): Summary {
+export function summarise(
+  asked: readonly AskedItem[],
+  /** The highest level this taker can be placed at (young children: A2+). */
+  highest: number = LEVELS.length - 1,
+): Summary {
   const overall = estimate(marksOf(asked));
-  const level = nearestLevel(overall.theta);
+  const level = Math.min(highest, nearestLevel(overall.theta));
   const skills = SKILLS.flatMap((skill) => {
     const mine = asked.filter((a) => a.skill === skill);
     if (mine.length === 0) return [];
@@ -59,7 +63,7 @@ export function summarise(asked: readonly AskedItem[]): Summary {
         skill,
         asked: mine.length,
         right: mine.filter((a) => a.right).length,
-        level: nearestLevel(est.theta),
+        level: Math.min(highest, nearestLevel(est.theta)),
         score: scoreOf(est.theta),
         theta: est.theta,
       },

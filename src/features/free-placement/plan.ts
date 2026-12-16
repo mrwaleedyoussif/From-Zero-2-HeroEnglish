@@ -30,7 +30,13 @@ function shuffled<T>(list: readonly T[], rng: Rng): T[] {
  * shuffled rounds (grammar and vocabulary one question each; reading and listening two each on
  * a shared text), so every skill is asked again and again and no skill order repeats. The tour gives every level the same number of questions, easiest first.
  */
-export function plan(length: number, seed: number, listening: boolean): Slot[] {
+export function plan(
+  length: number,
+  seed: number,
+  listening: boolean,
+  /** The highest level to visit in the tour (young children stop below the top). */
+  top: number = LEVELS.length - 1,
+): Slot[] {
   const rng = mulberry32(seed);
   const round: Skill[] = listening ? ["GR", "VO", "RD", "LS"] : ["GR", "VO", "RD"];
   const size = (s: Skill) => (s === "RD" || s === "LS" ? 2 : 1);
@@ -55,7 +61,8 @@ export function plan(length: number, seed: number, listening: boolean): Slot[] {
     }
   };
   const each = tourPerLevel(length);
-  for (let level = 0; level < LEVELS.length; level++) fill(each, "tour", level);
-  fill(length - each * LEVELS.length, "follow", null);
+  const levels = Math.min(top, LEVELS.length - 1) + 1;
+  for (let level = 0; level < levels; level++) fill(each, "tour", level);
+  fill(length - each * levels, "follow", null);
   return slots;
 }

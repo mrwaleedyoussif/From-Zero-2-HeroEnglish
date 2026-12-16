@@ -64,10 +64,11 @@ function sitting(pool: PoolItem[], top: number, rule: Rule = always, length = 60
   return asked;
 }
 
-describe("young children (5–10)", () => {
-  it("stop at A2+; from 11 on (and with no age) every level is open", () => {
-    expect([5, 8, 10].map(topLevelFor)).toEqual([A2P, A2P, A2P]);
-    expect([11, 17, 40, null].map(topLevelFor)).toEqual(Array(4).fill(LEVELS.length - 1));
+describe("young learners (5–12)", () => {
+  it("stop at A2+ up to 12, teens at B2, adults (and no age) go to C2", () => {
+    expect([5, 8, 12].map(topLevelFor)).toEqual([A2P, A2P, A2P]);
+    expect([13, 17].map(topLevelFor)).toEqual([LEVELS.indexOf("B2"), LEVELS.indexOf("B2")]);
+    expect([18, 40, null].map(topLevelFor)).toEqual(Array(3).fill(LEVELS.length - 1));
   });
 
   it("visit Pre-A1 to A2+ in the tour and get more questions after it", () => {

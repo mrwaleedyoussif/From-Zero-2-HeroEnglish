@@ -6,33 +6,23 @@
   "Home": {
     "brand": "Zero-2-Hero English",
     "tagline": "Your English journey, one confident step at a time.",
-    "start": "Start",
-    "choose": "How do you learn?",
-    "general": "General learner",
-    "generalHint": "Learn on your own, at your own pace.",
-    "school": "School user",
-    "schoolHint": "Students, teachers and school staff.",
-    "soon": "Soon",
-    "student": "Student",
-    "studentHint": "Sign in with your school code, username and PIN.",
-    "staff": "Teachers and staff",
-    "staffHint": "Sign in with your work email.",
-    "back": "Back",
-    "continueAs": "Continue as {who}",
-    "soundOn": "Sound is on. Turn sound off",
-    "soundOff": "Sound is off. Turn sound on",
-    "replay": "Play the intro again",
     "schoolLine": "Andalus International Schools · Taif Boys",
     "schoolLine2": "Alandalus Private Schools · Primary Taif Boys",
     "designedBy": "Designed by",
     "designer": "Waleed Youssef",
-    "chooseSchool": "Choose your school",
-    "chooseBranch": "Choose your branch",
-    "chooseRole": "Who are you?",
-    "seeDepartments": "See the departments",
-    "skip": "Skip",
-    "tapSound": "Tap for sound",
-    "freeTest": "Free placement test"
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "howSignIn": "How do you sign in?",
+    "student": "School student",
+    "studentHint": "School code, username and PIN from your school.",
+    "general": "Learner (not through a school)",
+    "learnerHint": "We email you a code.",
+    "staff": "Teachers and staff",
+    "staffHint": "Your work email or Google account.",
+    "signUpTitle": "Create your account",
+    "signUpHint": "For learners outside a school. Type your email, we send you a code, then you take the free placement test.",
+    "signUpSchool": "School students do not sign up: your school gives you your school code, username and PIN.",
+    "signUpClosed": "Sign-up is closed for now. Please try again later."
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -1793,7 +1783,28 @@
     },
     "open": "Open now",
     "staffHint": "Open a department, then press \"Recommend\" to send a whole course, a level or one unit to a class, a group or a student, with a date if you like.",
-    "allForStaff": "All departments"
+    "allForStaff": "All departments",
+    "division": {
+      "exam": "Exam Preparation",
+      "general": "General English",
+      "school": "My school",
+      "examHint": "STEP, IELTS, MAP, GAT and SAT.",
+      "generalHint": "Young learners, teens and adults: the skills, at each group's levels.",
+      "schoolHint": "Your school's own departments.",
+      "group": "Your group: {group} · levels Pre-A1 to {top}"
+    },
+    "group": {
+      "Y": "Young learners (preschool to grade 6)",
+      "T": "Teens (grades 7 to 12)",
+      "A": "Adults (after school)"
+    },
+    "groupForm": {
+      "title": "General English group",
+      "help": "Which levels this learner's General English lessons show. It follows the age they gave in the placement test unless you choose a group here.",
+      "byAge": "By age: {group}",
+      "noAge": "By age (no test yet): Adults",
+      "save": "Save group"
+    }
   },
   "Units": {
     "listIntro": "{done} of {total} units finished. Work through them in order, or open any unit.",
@@ -2570,14 +2581,15 @@
     "signIn": "I already have an account: sign in",
     "age": {
       "title": "How old are you?",
-      "Y": "children (6–11)",
-      "T": "teenagers (12–17)",
+      "Y": "young learners (up to 12)",
+      "T": "teens (13–17)",
       "A": "adults (18+)",
       "hint": "The questions are written for this age: the same levels, with topics that suit you.",
       "first": "Write your age (5 to 99) first.",
       "years": "years old",
       "set": "Your questions are written for: {group}",
-      "childTop": "For ages 5 to 10 the questions go up to level A2+. Children who get more than 75% right are then given 5 to 10 B1 questions."
+      "childTop": "Young learners (up to 12) are asked questions up to level A2+. Those who get more than 75% right are then given 5 to 10 B1 questions.",
+      "teenTop": "Teens (13 to 17) are asked questions up to level B2."
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",

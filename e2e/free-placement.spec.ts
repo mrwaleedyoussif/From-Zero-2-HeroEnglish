@@ -24,12 +24,10 @@ test("a signed-up person takes the free placement test: live questions, every le
     });
     expect(sql("select count(*) from placement_bank_items where status = 'active'")).toBe("3500");
 
-    // No account: the home page leads to the test, which asks to sign up first.
+    // No account: the test asks to sign up first, which leads to the home page's sign-up.
     const page = await (await browser.newContext()).newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/en");
-    await page.locator("[data-free-link]").click();
-    await expect(page).toHaveURL(/\/en\/placement$/);
+    await page.goto("/en/placement");
     await expect(page.locator("[data-free-signup]")).toContainText("Sign up free");
     await expect(page.locator("[data-free-start]")).toHaveCount(0);
     await page.goto("/en/placement/test");

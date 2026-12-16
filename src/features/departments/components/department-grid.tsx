@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { type Audience, type Department, departmentHref } from "../catalog";
+import { type Audience, type Department, type Division, departmentHref } from "../catalog";
 import { departmentIcon } from "../icons";
 import { departmentsFor, departmentsForLearner } from "../states";
 import "./department-grid.css";
@@ -15,7 +15,10 @@ export async function DepartmentGrid({
   linked = false,
   all,
   studentId,
+  division,
 }: {
+  /** Only this division's departments (Exam Preparation, General English, the school's own). */
+  division?: Division;
   /** A learner's own list: less whatever has been kept from this student. */
   studentId?: string;
   audience: Audience | "all";
@@ -28,16 +31,22 @@ export async function DepartmentGrid({
   const other = locale === "ar" ? "en" : "ar";
   const t = await getTranslations({ locale, namespace: "Departments" });
   const o = await getTranslations({ locale: other, namespace: "Departments" });
-  const departments =
+  const listed =
     all ??
     (audience === "all"
       ? []
       : studentId
         ? await departmentsForLearner(audience, studentId)
         : await departmentsFor(audience));
+  const departments = division ? listed.filter((d) => d.division === division) : listed;
+  if (!departments.length) return null;
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-departments={audience}>
+    <ul
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      data-departments={audience}
+      data-division={division}
+    >
       {departments.map((d, i) => {
         const Icon = departmentIcon(d.key);
         return (

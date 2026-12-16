@@ -1,19 +1,11 @@
-"use client";
-
 import Image from "next/image";
-import { RotateCcw, Volume2, VolumeX } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { InstallApp } from "@/components/install-app";
 import type { HomeTexts } from "../copy";
-import { remember, useStored } from "../storage";
-import type { SchoolChoice } from "../school-choices";
-import { Journey } from "./journey";
-import { Splash } from "./splash";
+import { SchoolStrip } from "./school-strip";
 import "../home.css";
 import "../home-cards.css";
 
-const WELCOMED = "z2h-welcomed";
-const MUTED = "z2h-muted";
 /** Letters and marks that drift up behind the page: [glyph, left %, delay s, colour]. */
 const FLOATERS = [
   ["A", 6, 0, "violet"],
@@ -25,56 +17,21 @@ const FLOATERS = [
   ["Z", 82, 4, "sky"],
   ["★", 93, 8, "violet"],
 ] as const;
-const round =
-  "inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white";
 
-/** The home page: the logo video plays by itself (once a visit), then the choice of how you learn. */
+/** The home page: the logo, the schools, then signing in or signing up (children). */
 export function HomeExperience({
   texts,
-  schools,
-  generalOpen,
   controls,
   sidebar,
+  children,
 }: {
   texts: HomeTexts;
-  schools: SchoolChoice[];
-  generalOpen: boolean;
   controls: ReactNode;
   /** The public menu, beside the page (a bar at the bottom on phones). */
   sidebar: ReactNode;
+  children: ReactNode;
 }) {
   const t = texts.main.copy;
-  const seen = useStored("session", WELCOMED) === "1";
-  const storedMuted = useStored("local", MUTED) === "1";
-  const [started, setStarted] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  /** "Play the intro again" was pressed: show it even though it was seen in this visit. */
-  const [again, setAgain] = useState(false);
-  const [mutedChoice, setMutedChoice] = useState<boolean | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const muted = mutedChoice ?? storedMuted;
-  const splash = (again || !seen) && !started;
-
-  /** The intro is over (or skipped): fade the opening screen away and show the choices. */
-  const enter = () => {
-    if (leaving) return;
-    remember("session", WELCOMED, "1");
-    setLeaving(true);
-    window.setTimeout(() => {
-      setStarted(true);
-      setAgain(false);
-      setLeaving(false);
-      heading.current?.focus();
-    }, 450);
-  };
-  const replay = () => {
-    setAgain(true);
-    setStarted(false);
-  };
-  const toggleSound = () => {
-    remember("local", MUTED, muted ? "0" : "1");
-    setMutedChoice(!muted);
-  };
   return (
     <div className="z2h dark flex min-h-dvh flex-1 flex-col md:flex-row">
       {sidebar}
@@ -98,47 +55,26 @@ export function HomeExperience({
         ))}
 
         <header className="relative z-30 flex flex-wrap items-center justify-end gap-2 p-4">
-          <button type="button" onClick={toggleSound} className={round} aria-pressed={!muted}>
-            {muted ? (
-              <VolumeX aria-hidden className="text-rose-300" />
-            ) : (
-              <Volume2 aria-hidden className="text-sky-300" />
-            )}
-            <span className="sr-only">{muted ? t.soundOff : t.soundOn}</span>
-          </button>
-          {!splash && (
-            <button type="button" onClick={replay} className={round}>
-              <RotateCcw aria-hidden className="text-emerald-300" />
-              <span className="sr-only">{t.replay}</span>
-            </button>
-          )}
           {controls}
         </header>
 
-        {splash && <Splash texts={texts} muted={muted} leaving={leaving} onDone={enter} />}
-        <noscript>
-          <style>{".z2h-splash{display:none}"}</style>
-        </noscript>
-
-        <main
-          inert={splash}
-          className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-8 px-4 pb-10"
-        >
+        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-6 px-4 pb-10">
           <h1 className="sr-only">{t.brand}</h1>
-          <div className="z2h-logo-wrap">
+          <div className="z2h-logo-wrap w-full max-w-64">
             <Image
               src="/brand/wordmark.webp"
               alt=""
               width={900}
               height={589}
               priority
-              className="z2h-logo h-auto w-full max-w-sm"
+              className="z2h-logo h-auto w-full"
             />
           </div>
-          <p className="z2h-rise max-w-xl text-center text-lg text-[var(--z-soft)]">{t.tagline}</p>
+          <p className="z2h-rise max-w-xl text-center text-[var(--z-soft)]">{t.tagline}</p>
 
-          <Journey texts={texts} schools={schools} generalOpen={generalOpen} heading={heading} />
+          {children}
 
+          <SchoolStrip texts={texts} />
           <footer className="mt-auto flex flex-col items-center gap-3 pt-6 text-center text-sm text-[var(--z-soft)]">
             <div className="w-full max-w-xs md:hidden">
               <InstallApp />

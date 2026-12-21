@@ -103,7 +103,8 @@ test("other staff get a username and a strong password instead of an email", asy
   await owner.getByRole("button", { name: "Create username & password" }).click();
   const shown = owner.getByRole("status").filter({ hasText: "Write this down" });
   await expect(shown).toBeVisible({ timeout: 15_000 });
-  const [, username, password] = /(st\d{5}) · (\S{8})/.exec(await shown.innerText()) ?? [];
+  const [, username, password] =
+    /(platform\.h(?:\d{3})?) · (\S{8})/.exec(await shown.innerText()) ?? [];
   const helper = await (await browser.newContext()).newPage();
   await helper.goto("/en/student-login");
   await helper.getByLabel("Username").fill(username ?? "");

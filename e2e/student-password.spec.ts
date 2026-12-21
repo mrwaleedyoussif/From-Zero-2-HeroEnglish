@@ -34,7 +34,8 @@ test("a new student gets an app-made username and password and signs in without 
     await page.getByRole("button", { name: "Add student" }).click();
     const shown = page.getByRole("status").filter({ hasText: "Write this down" });
     await expect(shown).toBeVisible({ timeout: 15_000 });
-    const [, username, password] = /(ri\d{5}) · (\S{8})/.exec(await shown.innerText()) ?? [];
+    const [, username, password] =
+      /(pass\.t(?:\d{3})?) · (\S{8})/.exec(await shown.innerText()) ?? [];
     expect(username).toBeTruthy();
 
     const student = await (await browser.newContext()).newPage();

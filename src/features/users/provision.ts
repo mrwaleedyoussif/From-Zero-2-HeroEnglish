@@ -5,12 +5,12 @@ import { pinPassword } from "@/lib/auth/pin-password";
 import {
   generatePassword,
   generatePin,
-  generateUsername,
   isAppStudentEmail,
   isStudentEmail,
   studentEmail,
 } from "@/lib/auth/student-identity";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { pickUsername } from "./pick-username";
 import { assertSchoolEmail } from "./school-email-check";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -95,7 +95,7 @@ export async function provisionStudent(
   const made = !s.username;
   const pin = made ? generatePassword() : generatePin();
   const admin = createAdminClient();
-  let username = s.username ?? generateUsername(s.schoolCode);
+  let username = s.username ?? (await pickUsername(s.fullName, s.schoolCode, 0));
   let signIn = "";
   const id = await withAuthUser(
     async () => {
@@ -112,8 +112,8 @@ export async function provisionStudent(
           signIn = email;
           return { id: data.user.id };
         }
-        if (!made || tries >= 5 || error?.code !== "email_exists") authError(error);
-        username = generateUsername(s.schoolCode);
+        if (!made || tries >= 8 || error?.code !== "email_exists") authError(error);
+        username = await pickUsername(s.fullName, s.schoolCode, tries + 1);
       }
     },
     async (uid) => {

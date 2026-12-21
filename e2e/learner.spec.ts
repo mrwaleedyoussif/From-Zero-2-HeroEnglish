@@ -51,7 +51,7 @@ async function takeLogin(page: Page): Promise<[string, string]> {
   await expect(shown).toBeVisible({ timeout: 15_000 });
   const username = (await shown.locator("[data-login-username]").innerText()).trim();
   const password = (await shown.locator("[data-login-password]").innerText()).trim();
-  expect(username).toMatch(/^ge\d{5}$/);
+  expect(username).toMatch(/^layla\.l(\d{3})?$/);
   expect(password).toHaveLength(8);
   await shown.getByText("I wrote it down — continue").click();
   return [username, password];

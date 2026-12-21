@@ -74,11 +74,11 @@ test("a five-column users file makes the school, classes, usernames and password
         "select count(*) from classes c join schools s on s.id = c.school_id where s.code = 'JED77'",
       ),
     ).toBe("1");
-    // Passwords are shown once, on the cards (no school code on them: "je" + 5 digits).
+    // Passwords are shown once, on the cards (no school code on them; usernames come from the names).
     await expect(page.locator("[data-login-card='code']")).toHaveCount(0);
     const loginOf = async (name: string): Promise<[string, string]> => {
       const card = await page.locator("[data-login-card]", { hasText: name }).innerText();
-      const m = /(je\d{5})\s+Password\s+(\S{8})/.exec(card);
+      const m = /([a-z0-9][a-z0-9._-]+)\s+Password\s+(\S{8})/.exec(card);
       return [m?.[1] ?? "", m?.[2] ?? ""];
     };
 

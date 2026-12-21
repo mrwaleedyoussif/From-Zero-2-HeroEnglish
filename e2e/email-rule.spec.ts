@@ -39,7 +39,8 @@ test("only the Owner and Andalus staff sign in by email; the Owner gives others 
     await row.getByRole("button", { name: "Make username & password" }).click();
     const shown = row.getByRole("status");
     await expect(shown).toBeVisible({ timeout: 15_000 });
-    const [, username, password] = /(ri\d{5}) · (\S{8})/.exec(await shown.innerText()) ?? [];
+    const [, username, password] =
+      /([a-z0-9][a-z0-9._-]+) · (\S{8})/.exec(await shown.innerText()) ?? [];
     expect(
       sql("select count(*) from audit_log where action = 'user.switched_to_username'"),
     ).not.toBe("0");

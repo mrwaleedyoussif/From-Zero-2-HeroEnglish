@@ -1,7 +1,8 @@
 import "server-only";
 import { ActionError, check } from "@/lib/action-result";
 import { pinPassword } from "@/lib/auth/pin-password";
-import { generatePassword, generateUsername, studentEmail } from "@/lib/auth/student-identity";
+import { generatePassword, studentEmail } from "@/lib/auth/student-identity";
+import { pickUsername } from "./pick-username";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface NewLogin {
@@ -19,8 +20,13 @@ export interface NewLogin {
 export async function switchToUsername(userId: string, schoolCode?: string): Promise<NewLogin> {
   const admin = createAdminClient();
   const password = generatePassword();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("full_name")
+    .eq("id", userId)
+    .maybeSingle();
   for (let tries = 0; ; tries++) {
-    const username = generateUsername(schoolCode);
+    const username = await pickUsername(profile?.full_name, schoolCode, tries);
     const email = studentEmail(undefined, username);
     const { error } = await admin.auth.admin.updateUserById(userId, {
       email,
@@ -31,6 +37,6 @@ export async function switchToUsername(userId: string, schoolCode?: string): Pro
       check(await admin.from("profiles").update({ username }).eq("id", userId));
       return { username, password, email };
     }
-    if (tries >= 5 || error.code !== "email_exists") throw new ActionError("failed");
+    if (tries >= 8 || error.code !== "email_exists") throw new ActionError("failed");
   }
 }

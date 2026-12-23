@@ -12,18 +12,32 @@ import {
   rejectLearner,
   startTrial,
 } from "@/features/learners/owner-actions";
-import { LearnerTeachers } from "@/features/learners/components/learner-teachers";
+import { AddLearnerCard } from "@/features/learners/components/add-learner";
+import { LearnerList } from "@/features/learners/components/learner-list";
+import { NO_CLASS } from "@/features/learners/place";
 import { inviteState } from "@/features/learners/invite-state";
+import { can } from "@/lib/auth/can";
 import { requirePermission } from "@/lib/auth/guard";
+import { platformTarget } from "@/lib/auth/scope";
 import { formatDate } from "@/lib/i18n-names";
 import { createClient } from "@/lib/supabase/server";
 
-/** Owner: who is waiting to join as a general learner, and the invitation codes. */
-export default async function OwnerLearnersPage({ params }: PageProps<"/[locale]/owner/learners">) {
+/** Owner: every learner and their class, who is waiting to join, and the invitation codes. */
+export default async function OwnerLearnersPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/owner/learners">) {
   const { locale } = await params;
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "users:invite", "page.owner.learners");
   const t = await getTranslations("OwnerLearners");
+  const sp = await searchParams;
+  const place = typeof sp.in === "string" ? sp.in : "";
+  const filters = {
+    q: typeof sp.q === "string" ? sp.q.slice(0, 60) : undefined,
+    in: place === NO_CLASS || /^[0-9a-f-]{36}$/i.test(place) ? place : undefined,
+  };
+  const mayPlace = !actor.viewAs && (await can(actor, "classes:manage", platformTarget));
   const db = await createClient();
   const [{ data: waiting }, { data: invites }] = await Promise.all([
     db
@@ -97,7 +111,9 @@ export default async function OwnerLearnersPage({ params }: PageProps<"/[locale]
         </CardContent>
       </Card>
 
-      <LearnerTeachers readOnly={!!actor.viewAs} />
+      <LearnerList filters={filters} locale={locale} readOnly={!mayPlace} />
+
+      {mayPlace && <AddLearnerCard />}
 
       <Card>
         <CardHeader>

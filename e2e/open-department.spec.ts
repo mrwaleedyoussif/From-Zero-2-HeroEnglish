@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { expect, type Browser, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school has no department list of its own, so its
-// student is offered nothing until the Owner opens a department for him alone.
+// Needs the seeded local Supabase. Every learner has the same list; here the Owner
+// changes it for one person: a department without lessons announced, an open one closed.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 
@@ -26,29 +26,35 @@ test("the Owner opens, closes or hides departments for any person", async ({ bro
     "select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'teacher@demo.linguapath.test'",
   );
   try {
-    // Before: no departments, and the handwriting page is closed to him.
+    // Before: the list everyone has, without the departments that have no lessons yet.
     const before = await student(browser);
-    await expect(before.locator("[data-department]")).toHaveCount(0);
+    await expect(before.locator("[data-department]")).toHaveCount(11);
+    await expect(before.locator("[data-department='ghars']")).toHaveCount(0);
 
-    // On his own page: Handwriting open for him.
+    // On his own page: Handwriting open for him, Ghars announced; it can't be opened yet.
     const owner = await (await browser.newContext()).newPage();
     await signInByEmail(owner, "owner@demo.linguapath.test");
     await owner.goto(`/en/owner/users/${omar}`);
     const box = owner.locator("[data-user-departments]");
     await box.getByLabel("Handwriting").selectOption("open");
+    const ghars = box.locator("[data-user-department='ghars'] select");
+    await expect(ghars.locator("option[value='open']")).toHaveCount(0);
+    await ghars.selectOption("soon");
     await box.locator("[data-user-departments-save]").click();
     await expect(owner.getByText("Saved", { exact: true })).toBeVisible();
     expect(
       sql(
-        `select department || ':' || state from student_departments where student_id = '${omar}'`,
+        `select string_agg(department || ':' || state, ',' order by department)
+         from student_departments where student_id = '${omar}'`,
       ),
-    ).toBe("handwriting:open");
+    ).toBe("ghars:soon,handwriting:open");
     expect(
       sql(
         `select count(*) from audit_log where action = 'user_departments.set' and target_id = '${omar}'`,
       ),
     ).toBe("1");
     const after = await student(browser);
+    await expect(after.locator("[data-department='ghars'][data-soon]")).toBeVisible();
     const card = after.locator("[data-department='handwriting']");
     await expect(card).not.toHaveAttribute("data-soon", "true");
     await card.getByRole("link").click();
@@ -87,11 +93,11 @@ test("the Owner opens, closes or hides departments for any person", async ({ bro
       "true",
     );
 
-    // Back to their list: nothing of their own is left.
+    // Back to their list: nothing of their own is left but Ghars.
     await many.getByRole("checkbox", { name: /omar\.s/ }).check();
     await many.getByRole("checkbox", { name: "Handwriting" }).check();
     await many.locator("[data-set-mode='normal']").click();
-    await expect(many.locator(`[data-opened-student='${omar}']`)).toHaveCount(0);
+    await expect(many.locator(`[data-opened-student='${omar}']`)).not.toContainText("Handwriting");
   } finally {
     sql("delete from student_departments");
     sql("delete from audit_log where action = 'user_departments.set'");

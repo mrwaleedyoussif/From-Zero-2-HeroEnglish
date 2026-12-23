@@ -16,12 +16,15 @@ export function ActionForm({
   className,
   successMessage = "saved",
   resetOnSuccess = true,
+  id,
 }: {
   action: (prev: Result, form: FormData) => Promise<Result>;
   children: ReactNode;
   className?: string;
   successMessage?: string;
   resetOnSuccess?: boolean;
+  /** So fields outside the form can belong to it (`form="id"`). */
+  id?: string;
 }) {
   const tErrors = useTranslations("Errors");
   const tDone = useTranslations("Done");
@@ -42,6 +45,7 @@ export function ActionForm({
   return (
     <form
       ref={ref}
+      id={id}
       className={className}
       aria-busy={pending}
       // Submit via a transition instead of action={...}: React would otherwise clear the

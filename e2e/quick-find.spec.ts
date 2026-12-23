@@ -26,7 +26,6 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
   browser,
 }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const omar = sql("select id from profiles where username = 'omar.s'");
   sql(`insert into course_units (id, strand, level, unit, title, content, hash)
        values ('RW-A1-U09', 'RW', 'A1', 9, 'Findable unit', '${content}'::jsonb, 'find')`);
@@ -61,6 +60,9 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await expect(teacher.locator("[data-find-empty]")).toContainText("Nothing found");
 
     // A student finds their pages, but no people, and no unit of a course closed to them.
+    sql(`insert into department_states (audience, department, state)
+      values ('general', 'readingWriting', 'soon')
+      on conflict (audience, department) do update set state = excluded.state`);
     const page = await (await browser.newContext()).newPage();
     await page.goto("/en/student-login");
     await page.locator("[data-code-toggle]").click();
@@ -77,12 +79,14 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await page.locator("[data-find-input]").fill("findable");
     await expect(page.locator("[data-find-empty]")).toBeVisible();
 
-    // Once the course is open to the school, the unit is found.
-    sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
+    // Once the course is open, the unit is found.
+    sql(`insert into department_states (audience, department, state)
+      values ('general', 'readingWriting', 'open')
+      on conflict (audience, department) do update set state = excluded.state`);
     await page.locator("[data-find-input]").fill("findable u");
     await expect(page.locator("[data-find-hit='/student/units/RW/RW-A1-U09']")).toBeVisible();
   } finally {
+    sql("delete from department_states where department = 'readingWriting'");
     sql("delete from course_units where id = 'RW-A1-U09'");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
 });

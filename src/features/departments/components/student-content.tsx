@@ -3,10 +3,10 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { LEVELS } from "@/features/units/schema";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { audienceFor, departmentHref } from "../catalog";
+import { departmentHref } from "../catalog";
 import { saveStudentContent } from "../content-actions";
 import { MOCKS } from "../content-limit";
-import { allDepartments, contentLimit, departmentsFor } from "../states";
+import { contentLimit, listedDepartments } from "../states";
 
 const box =
   "flex min-h-10 items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5";
@@ -21,8 +21,7 @@ export async function StudentContent({ studentId }: { studentId: string }) {
   const td = await getTranslations("Departments");
   const tu = await getTranslations("Units");
   const admin = createAdminClient();
-  const [{ data: person }, { data: units }, limit] = await Promise.all([
-    admin.from("profiles").select("schools(code, name_en)").eq("id", studentId).maybeSingle(),
+  const [{ data: units }, limit] = await Promise.all([
     admin
       .from("course_units")
       .select("id, strand, level, unit, title")
@@ -31,11 +30,8 @@ export async function StudentContent({ studentId }: { studentId: string }) {
       .limit(2000),
     contentLimit(studentId),
   ]);
-  // The student's own list of open departments; a school without a list: every one with content.
-  const audience = person?.schools && audienceFor(person.schools);
-  const departments = (
-    audience ? (await departmentsFor(audience)).filter((d) => !d.soon) : allDepartments()
-  ).filter((d) => departmentHref(d));
+  // What the Owner has opened for everyone; a department opened for this student alone is theirs.
+  const departments = (await listedDepartments()).filter((d) => !d.soon && departmentHref(d));
 
   return (
     <ActionForm action={saveStudentContent} resetOnSuccess={false} className="flex flex-col gap-4">

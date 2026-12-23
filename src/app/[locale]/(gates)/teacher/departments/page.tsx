@@ -17,8 +17,7 @@ export default async function TeacherDepartmentsPage({
     <>
       <PageHeader title={t("allForStaff")} description={t("staffHint")} />
       <DepartmentGrid
-        audience="all"
-        all={await departmentsForStaff(actor.effective.id)}
+        departments={await departmentsForStaff(actor.effective.id)}
         locale={lang}
         linked
         heading="h2"

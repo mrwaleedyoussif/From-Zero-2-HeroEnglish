@@ -153,7 +153,9 @@
     "unitNone": "Tick at least one lesson to give.",
     "openNothing": "Tick at least one student and one department.",
     "schoolEmail": "Andalus International Schools staff must use their school email (name@as.edu.sa).",
-    "staffOnly": "Only staff accounts that sign in by email can change it."
+    "staffOnly": "Only staff accounts that sign in by email can change it.",
+    "placeNothing": "Tick at least one learner and choose where they go.",
+    "oldCard": "One of these learners signs in with an older card that carries the school code, so they can only change class inside that school. Nobody was moved. To move them to another school, add them there as a new learner."
   },
   "Done": {
     "saved": "Saved",
@@ -166,7 +168,8 @@
     "redeemed": "It's yours!",
     "kudosSent": "Kudos sent",
     "messageSent": "Message sent",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "learnersMoved": "The learners were moved."
   },
   "Scopes": {
     "platform": "Whole platform",
@@ -486,7 +489,7 @@
         "integrations": "Integrations",
         "rewards": "Rewards",
         "insights": "Insights",
-        "learners": "General learners",
+        "learners": "Learners",
         "departments": "Departments",
         "messages": "Messages",
         "online": "Online now",
@@ -562,7 +565,7 @@
         "integrations": "Integrations",
         "rewards": "Rewards",
         "insights": "Insights",
-        "learners": "General learners",
+        "learners": "Learners",
         "departments": "Departments",
         "messages": "Messages",
         "online": "Online now",
@@ -1651,8 +1654,8 @@
     "loginContinue": "I wrote it down — continue"
   },
   "OwnerLearners": {
-    "title": "General learners",
-    "intro": "People outside a school. You decide who gets in: approve each request, or give out invitation codes that let people in at once.",
+    "title": "Learners",
+    "intro": "Everyone who learns here, in one list. New learners start without a class; you put each one in a school and class that you built. You also decide who may join: approve requests, or give out invitation codes.",
     "pending": "Waiting for your approval",
     "noPending": "No requests are waiting.",
     "name": "Name",
@@ -1683,18 +1686,30 @@
     "startTrial": "Start free trial",
     "trialUntil": "On a free trial until {date}",
     "trialOver": "Free trial ended",
-    "teachersTitle": "Learners and their teachers",
-    "teachersHelp": "A general learner is seen by you alone. Tick one or more learners and choose a teacher to give them to that teacher; no other teacher sees them.",
-    "noLearners": "No approved learners yet.",
     "onlyYou": "Seen by you only",
     "seenBy": "Teacher: {names}",
-    "teacher": "Teacher",
-    "chooseTeacher": "Choose a teacher",
-    "assign": "Give to this teacher",
-    "pair": "{learner} is with {teacher}",
     "takeBack": "Take back",
     "removeLearner": "Remove",
-    "askLearner": "Remove {name}? Their account is closed and they can no longer sign in. Their record is kept."
+    "askLearner": "Remove {name}? Their account is closed and they can no longer sign in. Their record is kept.",
+    "listTitle": "All learners",
+    "listHelp": "Tick learners, choose where they go, then press Move. A learner has one class at a time, and their results go with them.",
+    "show": "Show",
+    "everyone": "Everyone",
+    "noClass": "No class yet",
+    "search": "Name or username",
+    "showThem": "Show",
+    "moveTo": "Move the ticked learners to",
+    "choosePlace": "Choose…",
+    "takeOut": "No class (take out of the class)",
+    "oneTeacher": "One teacher, without a class",
+    "move": "Move",
+    "moveHelp": "Only you can move learners and change classes.",
+    "build": "Add a school or a class",
+    "buildFirst": "You have no classes yet: build a school and a class first",
+    "count": "{total, plural, =0 {No learners here.} one {1 learner.} other {{shown} of {total} learners.}}",
+    "chooseSees": "Choose what they see",
+    "addTitle": "Add a learner",
+    "addHelp": "They start without a class. The username and password are shown once: write them down."
   },
   "Journey": {
     "morning": "Good morning, {name}",
@@ -1746,10 +1761,6 @@
     "home": "Back to the start",
     "mine": "Your departments",
     "see": "See the departments",
-    "audience": {
-      "general": "General learners",
-      "andalus-international": "Andalus International Schools"
-    },
     "names": {
       "phonics": "Phonics",
       "listeningSpeaking": "Listening and Speaking",
@@ -1781,10 +1792,8 @@
     "division": {
       "exam": "Exam Preparation",
       "general": "General English",
-      "school": "My school",
       "examHint": "STEP, IELTS, MAP, GAT and SAT.",
       "generalHint": "Young learners, teens and adults: the skills, at each group's levels.",
-      "schoolHint": "Your school's own departments.",
       "group": "Your group: {group} · levels Pre-A1 to {top}",
       "levels": "levels Pre-A1 to {top}"
     },
@@ -1997,7 +2006,7 @@
       "badge": "Recommended by your teacher",
       "from": "Recommended by {name}",
       "hint": "Teachers: press \"Recommend this department\" above to send the department or one level to a class, a group or a student. To send one unit, open it and press \"Recommend\" beside its title.",
-      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you general learners, then you can recommend this unit.",
+      "noClass": "You do not teach a class yet. Ask the Owner to add you to a class, or to give you learners, then you can recommend this unit.",
       "courseOpen": "Recommend this department",
       "courseTitle": "Recommend this department or a level",
       "courseHelp": "Choose the whole department or one level, then who should do it. They get a notice and see it on their home page; a recommended level opens for them at once.",
@@ -2094,14 +2103,14 @@
   },
   "OwnerDepartments": {
     "title": "Departments",
-    "intro": "Choose, for each kind of learner, which departments are open, shown as \"Soon\", or hidden. Changes apply at once and are kept in the audit log.",
+    "intro": "Choose which departments learners see: open, shown as \"Soon\", or hidden. It applies to every learner at once, in a school or not, and is kept in the audit log. For one learner only, use the box below or their own page.",
     "state": {
       "open": "Open",
       "soon": "Soon",
       "hidden": "Hidden"
     },
     "stateHelp": "Open: learners can enter. Soon: shown, but closed. Hidden: not shown at all.",
-    "saved": "Saved: {name} is now {state} for {audience}.",
+    "saved": "Saved: {name} is now {state}.",
     "notSaved": "Could not save. Please try again.",
     "changed": "changed by you"
   },
@@ -2332,7 +2341,7 @@
     "title": "What {name} sees",
     "intro": "Choose the departments, levels and units this student is shown. Other students are not affected.",
     "mode": "This student sees",
-    "all": "Everything the school offers (normal)",
+    "all": "Everything that is open (normal)",
     "only": "Only what I tick below",
     "help": "Tick a whole department, or open it to tick single levels or units. What you tick here opens for the student at once; everything else is hidden from them.",
     "whole": "the whole department",

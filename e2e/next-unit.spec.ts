@@ -1,8 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment so its student is offered the Shadowing units.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const unit = (n: number) =>
@@ -23,9 +22,7 @@ test("a shadowing unit has a way on: finish it, go to the next unit, and come ba
   page,
 }) => {
   test.setTimeout(90_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const since = sql("select now()");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   for (const n of [1, 2])
     sql(`insert into course_units (id, strand, level, unit, title, content, hash)
          values ('SH-A1-U0${n}', 'SH', 'A1', ${n}, 'Shadow unit ${n}', '${unit(n)}'::jsonb, 'n${n}')`);
@@ -55,6 +52,5 @@ test("a shadowing unit has a way on: finish it, go to the next unit, and come ba
     sql(`delete from notifications where created_at >= '${since}'`);
     sql("delete from xp_events where source_key like 'unit:SH-A1-U0%'");
     sql("delete from course_units where id in ('SH-A1-U01', 'SH-A1-U02')");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
 });

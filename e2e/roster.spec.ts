@@ -6,7 +6,7 @@ import { signInByEmail } from "./helpers";
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 
-test("a teacher removes a student from a class, then the whole class", async ({ page }) => {
+test("the Owner alone removes a student from a class, then the whole class", async ({ page }) => {
   test.setTimeout(120_000);
   const since = sql("select now()");
   const teacher = sql("select id from profiles where email = 'teacher@demo.linguapath.test'");
@@ -27,11 +27,15 @@ test("a teacher removes a student from a class, then the whole class", async ({ 
       from roles r, classes c where r.key = 'teacher' and c.id = '${cls}'`);
 
     await signInByEmail(page, "teacher@demo.linguapath.test");
+    // A teacher teaches the class but no longer changes it.
     await page.goto(`/en/teacher/roster?class=${cls}`);
+    await expect(page).not.toHaveURL(/roster/);
+    await expect(page.locator("a[href$='/teacher/roster']")).toHaveCount(0);
+    await page.context().clearCookies();
+    await signInByEmail(page, "owner@demo.linguapath.test");
+    await page.goto(`/en/owner/roster?class=${cls}`);
     const card = page.locator("[data-roster-class='ZZ9']");
     await expect(card.locator("[data-roster-student]")).toHaveCount(2);
-    // A teacher may not close accounts, so that choice is not offered.
-    await expect(card.getByText("Also close the accounts")).toHaveCount(0);
 
     // Saying no to the question changes nothing.
     page.once("dialog", (d) => d.dismiss());

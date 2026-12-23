@@ -1,33 +1,28 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { type Audience, type Department, type Division, departmentHref } from "../catalog";
+import { type Department, type Division, departmentHref } from "../catalog";
 import { departmentIcon } from "../icons";
-import { departmentsFor, departmentsForLearner } from "../states";
+import { listedDepartments } from "../states";
 import "./department-grid.css";
 
 /**
- * One audience's departments as colour cards: icon, name in both languages, what is inside,
+ * Departments as colour cards: icon, name in both languages, what is inside,
  * and a "Soon" badge while the department has no content (visible, not clickable).
  */
 export async function DepartmentGrid({
-  audience,
   locale,
   linked = false,
-  all,
-  studentId,
+  departments: given,
   division,
   heading: Heading = "h3",
   stage,
 }: {
   /** Open the lessons at one stage's levels (staff looking at young learners, teens, adults). */
   stage?: string;
-  /** Only this division's departments (Exam Preparation, General English, the school's own). */
+  /** Only this division's departments (General English or Exam Preparation). */
   division?: Division;
-  /** A learner's own list: less whatever has been kept from this student. */
-  studentId?: string;
-  audience: Audience | "all";
-  /** Staff who may see content get every department (see `allDepartments`). */
-  all?: Department[];
+  /** One person's own list; left out: the list every learner has. */
+  departments?: Department[];
   locale: "en" | "ar";
   /** Inside the app an open department leads to its units; on public pages it only says "open". */
   linked?: boolean;
@@ -37,20 +32,14 @@ export async function DepartmentGrid({
   const other = locale === "ar" ? "en" : "ar";
   const t = await getTranslations({ locale, namespace: "Departments" });
   const o = await getTranslations({ locale: other, namespace: "Departments" });
-  const listed =
-    all ??
-    (audience === "all"
-      ? []
-      : studentId
-        ? await departmentsForLearner(audience, studentId)
-        : await departmentsFor(audience));
+  const listed = given ?? (await listedDepartments());
   const departments = division ? listed.filter((d) => d.division === division) : listed;
   if (!departments.length) return null;
 
   return (
     <ul
       className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-      data-departments={audience}
+      data-departments
       data-division={division}
     >
       {departments.map((d, i) => {

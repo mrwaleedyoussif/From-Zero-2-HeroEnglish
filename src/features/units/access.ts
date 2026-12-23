@@ -1,5 +1,4 @@
 import "server-only";
-import { audienceFor } from "@/features/departments/catalog";
 import { departmentOfStrand, showsMocks } from "@/features/departments/content-limit";
 import {
   allDepartments,
@@ -10,7 +9,6 @@ import {
 } from "@/features/departments/states";
 import { canSomewhere } from "@/lib/auth/can";
 import type { Actor } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
 
 /**
  * Who may open a strand's units: staff who may see content (to preview), and learners whose
@@ -23,16 +21,7 @@ export async function mayOpenStrand(actor: Actor, strand: string): Promise<boole
     // A course outside every department stays open to staff, as before.
     return mine ? !mine.soon : !departmentOfStrand(allDepartments(), strand);
   }
-  const schoolId = actor.effective.school_id;
-  if (!schoolId) return false;
-  const db = await createClient();
-  const { data: school } = await db
-    .from("schools")
-    .select("code, name_en")
-    .eq("id", schoolId)
-    .maybeSingle();
-  const audience = school && audienceFor(school);
-  return (await departmentsForLearner(audience ?? null, actor.effective.id)).some(
+  return (await departmentsForLearner(actor.effective.id)).some(
     (d) => !d.soon && (d.strand === strand || d.strands?.includes(strand)),
   );
 }
@@ -48,16 +37,7 @@ export async function openStrands(actor: Actor): Promise<string[] | null> {
       .filter((d) => !d.soon)
       .flatMap((d) => d.strands ?? (d.strand ? [d.strand] : []));
   }
-  const schoolId = actor.effective.school_id;
-  if (!schoolId) return [];
-  const db = await createClient();
-  const { data: school } = await db
-    .from("schools")
-    .select("code, name_en")
-    .eq("id", schoolId)
-    .maybeSingle();
-  const audience = school && audienceFor(school);
-  return (await departmentsForLearner(audience ?? null, actor.effective.id))
+  return (await departmentsForLearner(actor.effective.id))
     .filter((d) => !d.soon)
     .flatMap((d) => d.strands ?? (d.strand ? [d.strand] : []));
 }

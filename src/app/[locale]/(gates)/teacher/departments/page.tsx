@@ -21,6 +21,7 @@ export default async function TeacherDepartmentsPage({
         all={await departmentsForStaff(actor.effective.id)}
         locale={lang}
         linked
+        heading="h2"
       />
     </>
   );

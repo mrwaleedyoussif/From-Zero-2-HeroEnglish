@@ -16,6 +16,7 @@ export async function DepartmentGrid({
   all,
   studentId,
   division,
+  heading: Heading = "h3",
 }: {
   /** Only this division's departments (Exam Preparation, General English, the school's own). */
   division?: Division;
@@ -27,6 +28,8 @@ export async function DepartmentGrid({
   locale: "en" | "ar";
   /** Inside the app an open department leads to its units; on public pages it only says "open". */
   linked?: boolean;
+  /** Card title level: "h2" right under a page's h1, "h3" (default) under a section heading. */
+  heading?: "h2" | "h3";
 }) {
   const other = locale === "ar" ? "en" : "ar";
   const t = await getTranslations({ locale, namespace: "Departments" });
@@ -62,7 +65,7 @@ export async function DepartmentGrid({
               <span aria-hidden className="icon-tile size-12 rounded-xl [&_svg]:size-6">
                 <Icon />
               </span>
-              <h3 className="flex min-w-0 flex-1 flex-col text-base leading-tight font-bold">
+              <Heading className="flex min-w-0 flex-1 flex-col text-base leading-tight font-bold">
                 {t(`names.${d.key}`)}
                 <span
                   lang={other}
@@ -71,7 +74,7 @@ export async function DepartmentGrid({
                 >
                   {o(`names.${d.key}`)}
                 </span>
-              </h3>
+              </Heading>
               {d.soon ? (
                 <span className="dept-soon shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold">
                   {t("soon")}

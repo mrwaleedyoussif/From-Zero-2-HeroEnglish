@@ -77,7 +77,7 @@ export default async function DepartmentsPage({
             </p>
             <p className="max-w-xl text-[var(--z-soft)]">{t("intro")}</p>
           </div>
-          <DepartmentGrid audience={audience} locale={locale} />
+          <DepartmentGrid audience={audience} locale={locale} heading="h2" />
           <Link
             href="/"
             className="inline-flex min-h-11 items-center gap-1 self-start rounded-full px-4 text-[var(--z-soft)] outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"

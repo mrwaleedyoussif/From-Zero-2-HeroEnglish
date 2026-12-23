@@ -47,7 +47,7 @@ export default async function OwnerDepartmentsPage({
                     <span aria-hidden className="icon-tile size-9 rounded-lg">
                       <Icon className="size-5" />
                     </span>
-                    <span className="min-w-0 flex-1 font-medium">{td(`names.${d.key}`)}</span>
+                    <span className="min-w-32 flex-1 font-medium">{td(`names.${d.key}`)}</span>
                     <DepartmentSwitch
                       department={d.key}
                       name={td(`names.${d.key}`)}

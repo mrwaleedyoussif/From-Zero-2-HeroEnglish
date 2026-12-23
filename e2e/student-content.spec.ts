@@ -87,7 +87,7 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     // 4. Back to "everything": the limit is gone.
     await teacher.reload();
     await expect(teacher.locator("[data-content-mode='only']")).toBeVisible();
-    await teacher.getByRole("radio", { name: /Everything the school offers/ }).check();
+    await teacher.getByRole("radio", { name: /Everything that is open/ }).check();
     await teacher.locator("[data-content-save]").click();
     await expect(teacher.getByText("Saved", { exact: true })).toBeVisible();
     await page.goto("/en/student/units/RW");

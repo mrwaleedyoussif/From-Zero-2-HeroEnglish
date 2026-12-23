@@ -115,7 +115,7 @@ Off until you turn it on.
    (new learners allowed per day; 50 if not set). Redeploy.
    Add `OWNER_NOTIFY_EMAIL` = your own email address to get an email each time someone is waiting
    for approval.
-4. Owner → **General learners**:
+4. Owner → **Learners**:
    - *Waiting for your approval*: **Approve** (they get an email and can sign in) or **Reject**
      (the request and the account are deleted).
    - *Invitation codes*: create a code for a group (what it is for, how many people, last day).

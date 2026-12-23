@@ -88,7 +88,7 @@ export async function signInWithGoogle(form: FormData): Promise<void> {
     options: { redirectTo: callbackUrl(locale) },
   });
   if (error || !data.url) {
-    redirect({ href: { pathname: "/login", query: { error: "google_unavailable" } }, locale });
+    redirect({ href: { pathname: "/", query: { error: "google_unavailable" } }, locale });
     return;
   }
   // External URL (Google consent screen): plain redirect, not the locale-aware one.
@@ -162,5 +162,5 @@ export async function signOut(form: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
   (await cookies()).delete(VIEW_AS_COOKIE);
-  redirect({ href: "/login", locale });
+  redirect({ href: "/", locale });
 }

@@ -4,37 +4,35 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
-import { PublicSidebar } from "@/components/public-sidebar";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { AUDIENCES, isAudience } from "@/features/departments/catalog";
+import { isAudience } from "@/features/departments/catalog";
 import { DepartmentGrid } from "@/features/departments/components/department-grid";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { requireActor } from "@/lib/auth/guard";
 import "@/features/home/home.css";
 
 const LOGO: Partial<Record<string, string>> = {
   "andalus-international": "/brand/schools/andalus-international.webp",
 };
 
-export const generateStaticParams = () => AUDIENCES.map((audience) => ({ audience }));
-
-/** Public: what general learners, or a school's people, will find in the app. */
+/** Signed-in people only: what general learners, or a school's people, will find in the app. */
 export default async function DepartmentsPage({
   params,
 }: PageProps<"/[locale]/departments/[audience]">) {
   const { locale, audience } = await params;
   if (!hasLocale(routing.locales, locale) || !isAudience(audience)) notFound();
   setRequestLocale(locale);
+  await requireActor(locale);
   const other = locale === "ar" ? "en" : "ar";
   const t = await getTranslations({ locale, namespace: "Departments" });
   const o = await getTranslations({ locale: other, namespace: "Departments" });
   const logo = LOGO[audience];
 
   return (
-    <div className="z2h dark flex min-h-dvh flex-1 flex-col md:flex-row">
-      <PublicSidebar />
-      <div className="relative flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+    <div className="z2h dark flex min-h-dvh flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="z2h-aurora">
           <i />
           <i />
@@ -42,7 +40,7 @@ export default async function DepartmentsPage({
           <i />
         </div>
         <header className="relative flex flex-wrap items-center justify-between gap-2 p-4">
-          <AppNav />
+          <AppNav home="/home" />
           <div className="flex gap-2">
             <LocaleSwitcher />
             <ThemeToggle />
@@ -79,7 +77,7 @@ export default async function DepartmentsPage({
           </div>
           <DepartmentGrid audience={audience} locale={locale} heading="h2" />
           <Link
-            href="/"
+            href="/home"
             className="inline-flex min-h-11 items-center gap-1 self-start rounded-full px-4 text-[var(--z-soft)] outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white"
           >
             <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />

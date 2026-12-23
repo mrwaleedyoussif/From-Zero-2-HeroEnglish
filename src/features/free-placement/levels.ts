@@ -21,7 +21,7 @@ export const SKILLS = ["GR", "VO", "RD", "LS", "WR", "SP"] as const;
 export type Skill = (typeof SKILLS)[number];
 export const MCQ_SKILLS = ["GR", "VO", "RD", "LS"] as const satisfies readonly Skill[];
 /**
- * Who the questions are written for, and the General English groups: young learners (preschool
+ * Who the questions are written for, and the General English groups: young learners (KG2
  * to grade 6, up to 12), teens (grades 7–12, 13–17) and adults (18 and over, after school).
  */
 export const AGES = ["Y", "T", "A"] as const;
@@ -33,8 +33,10 @@ export const MAX_AGE = 99;
 /** The group for an age: young learners up to 12, teens 13–17, adults 18 and over. */
 export const ageGroup = (years: number): Age => (years <= 12 ? "Y" : years < 18 ? "T" : "A");
 
-/** The highest level each group is asked, placed at and taught: A2+, B2 and C2. */
-export const GROUP_TOP: Record<Age, Level> = { Y: "A2P", T: "B2", A: "C2" };
+/** The highest level each group is taught: B1, B2+ and C2. */
+export const GROUP_TOP: Record<Age, Level> = { Y: "B1", T: "B2P", A: "C2" };
+/** The test asks young learners up to A2+ first; B1 comes only to those who do well (below). */
+const TEST_TOP: Record<Age, Level> = { ...GROUP_TOP, Y: "A2P" };
 /**
  * A young learner who gets more than `above` of the questions right is given B1 questions in the
  * last `most` places of the test: `first` of them, then more while at least `keep` are right.
@@ -42,7 +44,7 @@ export const GROUP_TOP: Record<Age, Level> = { Y: "A2P", T: "B2", A: "C2" };
 export const CHILD_STRETCH = { level: "B1", above: 0.75, first: 5, most: 10, keep: 0.6 } as const;
 /** The highest level (index) a taker of this age is asked and placed at; no age = no limit. */
 export const topLevelFor = (years: number | null | undefined): number =>
-  years == null ? LEVELS.length - 1 : LEVELS.indexOf(GROUP_TOP[ageGroup(years)]);
+  years == null ? LEVELS.length - 1 : LEVELS.indexOf(TEST_TOP[ageGroup(years)]);
 
 /** The taker chooses how long the test is. */
 export const MIN_LENGTH = 60;

@@ -54,7 +54,7 @@ Table `supervision_links(supervisor_id, supervisee_id, school_id, kind, active_f
 ### Gates (interfaces)
 A **gate** is a portal with its own layout, nav, theme and home dashboard: `owner`, `leadership` (principal/VPs), `coach`, `teacher`, `student`. (Later: `parent`, `kiosk`.)
 - Config file per gate: `src/gates/<gate>.config.ts` → `{ key, basePath, roles[], theme, nav: NavItem[], homeWidgets: WidgetKey[] }`.
-- After login, the user lands on the highest-priority gate they can enter; a gate switcher appears if they have several.
+- One sign-in page for everyone (`/`); visitors can open nothing else. After login everyone lands on `/home`: cards for the pages they may open and the dashboard of their highest-priority gate. One menu holds all their gates; there is no gate switcher.
 - New gate = new config + route folder. No edits elsewhere. Provide `npm run gen:gate <name>` scaffold script.
 
 ### Registry

@@ -26,7 +26,7 @@ async function auditAll(page: Page, paths: string[]) {
 }
 
 test("public pages", async ({ page }) => {
-  await auditAll(page, ["/en", "/ar", "/en/login", "/ar/student-login"]);
+  await auditAll(page, ["/en", "/ar", "/en?join=1"]);
 });
 
 test("student pages (en + ar)", async ({ page }) => {
@@ -36,7 +36,7 @@ test("student pages (en + ar)", async ({ page }) => {
   await page.getByLabel("Username").fill("sara.k");
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
   await auditAll(page, [
     "/en/student",
     "/en/student/lessons",

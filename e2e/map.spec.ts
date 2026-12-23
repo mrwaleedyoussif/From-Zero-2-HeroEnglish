@@ -31,7 +31,7 @@ test("the Owner loads the MAP practice; a student does a RIT unit and a practice
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
 
     // The grade's two subjects: RIT units and five practice tests each.
     await page.goto("/en/student/map");

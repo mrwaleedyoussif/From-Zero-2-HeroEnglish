@@ -9,9 +9,10 @@ export interface NavLink {
   href: string;
   label: string;
   icon: string;
-  group?: string;
+  /** Pages of a further gate fold under its name in the menu. */
+  section?: string;
   badge?: NavBadge;
-  /** One of the gate's main pages: it has a place on the task bar. */
+  /** One of the person's main pages: it has a place on the task bar. */
   main?: boolean;
 }
 

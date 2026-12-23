@@ -10,6 +10,7 @@ const UNITS = [
   ["RW-A1-U71", "A1"],
   ["RW-A2P-U71", "A2+"],
   ["RW-B1-U71", "B1"],
+  ["RW-B2P-U71", "B2+"],
   ["RW-C1-U71", "C1"],
 ] as const;
 
@@ -20,7 +21,7 @@ async function signInStudent(page: Page) {
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
 }
 
 const shown = async (page: Page) => {
@@ -57,16 +58,17 @@ test("the student's page: Exam Preparation and General English at the group's le
     await expect(general).toContainText("General English");
     await expect(general.locator("[data-department='readingWriting']")).toBeVisible();
     await expect(page.locator("[data-division-section='school']")).toContainText("Ghars");
-    // No age yet: adults, every level.
-    await expect(general).toHaveAttribute("data-group", "A");
-    expect(await shown(page)).toEqual(UNITS.map(([id]) => id));
+    // Omar is in grade 4: a young learner, up to B1.
+    const young = ["RW-A1-U71", "RW-A2P-U71", "RW-B1-U71"];
+    await expect(general).toHaveAttribute("data-group", "Y");
+    expect(await shown(page)).toEqual(young);
 
-    // The Owner makes Omar a young learner (up to A2+), then a teen (up to B2).
+    // The Owner makes him a teen (up to B2+), then an adult (every level).
     const owner = await (await browser.newContext()).newPage();
     await signInByEmail(owner, "owner@demo.linguapath.test");
     for (const [group, ids] of [
-      ["Y", ["RW-A1-U71", "RW-A2P-U71"]],
-      ["T", ["RW-A1-U71", "RW-A2P-U71", "RW-B1-U71"]],
+      ["T", [...young, "RW-B2P-U71"]],
+      ["A", UNITS.map(([id]) => id)],
     ] as const) {
       await owner.goto(`/en/owner/users/${omar}`);
       const form = owner.locator("[data-learner-group]");
@@ -81,6 +83,18 @@ test("the student's page: Exam Preparation and General English at the group's le
       sql(`select count(*) from audit_log where action = 'learner_group.set'
            and target_id = '${omar}'`),
     ).toBe("2");
+
+    // Staff see General English divided into the three stages, each with its own levels.
+    await owner.goto("/en/student");
+    await expect(owner.locator("[data-stage]")).toHaveCount(3);
+    await owner.locator("[data-stage='T'] summary").click();
+    await owner.locator("[data-stage='T'] [data-department='readingWriting'] a").click();
+    await expect(owner).toHaveURL(/\/student\/units\/RW\?stage=T$/);
+    await expect(owner.locator("[data-unit='RW-B2P-U71']")).toBeVisible();
+    await expect(owner.locator("[data-unit='RW-C1-U71']")).toHaveCount(0);
+    await owner.locator("[data-stage-link='Y']").click();
+    await expect(owner.locator("[data-unit='RW-B2P-U71']")).toHaveCount(0);
+    await expect(owner.locator("[data-unit='RW-B1-U71']")).toBeVisible();
   } finally {
     sql(`delete from learner_groups where user_id = '${omar}'`);
     sql(`delete from course_units where id like 'RW-%-U71'`);

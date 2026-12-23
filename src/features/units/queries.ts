@@ -10,6 +10,7 @@ import { isVisible } from "@/lib/visibility/server";
 import { type LessonOf, lessonOf, type Part, PART_COLUMNS, partsOf, type UnitRow } from "./lessons";
 import { openUnits } from "./order";
 import { unitsTop } from "@/features/age-groups/cap";
+import type { Group } from "@/features/age-groups/groups";
 import { awaitsApproval } from "@/features/free-placement/approval";
 import { placedLevel } from "./placed-level";
 import { type Level, LEVELS, type Unit, unitSchema } from "./schema";
@@ -35,8 +36,12 @@ export interface UnitCard {
   parts: Part[];
 }
 
-/** A strand's units in course order, with the learner's progress on each. */
-export async function strandUnits(actor: Actor, strand: string): Promise<UnitCard[]> {
+/** A strand's units in course order, with the learner's progress on each (staff: one stage's). */
+export async function strandUnits(
+  actor: Actor,
+  strand: string,
+  stage?: Group,
+): Promise<UnitCard[]> {
   const admin = createAdminClient();
   const [{ data: units }, { data: progress }, { data: recs }, { data: courses }] =
     await Promise.all([
@@ -75,7 +80,7 @@ export async function strandUnits(actor: Actor, strand: string): Promise<UnitCar
   const mine = new Map((progress ?? []).map((p) => [p.unit_id, p]));
   const order = (l: string) => LEVELS.indexOf(l as Level);
   // General English shows the learner's group's levels (see age-groups).
-  const top = await unitsTop(actor, strand);
+  const top = await unitsTop(actor, strand, stage);
   const cards = ((units ?? []) as unknown as UnitRow[])
     .filter((u) => showsUnit(limit, dept, u))
     .map((u) => ({

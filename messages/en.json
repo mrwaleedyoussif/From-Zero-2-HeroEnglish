@@ -11,18 +11,13 @@
     "designedBy": "Designed by",
     "designer": "Waleed Youssef",
     "signIn": "Sign in",
-    "signUp": "Sign up",
-    "howSignIn": "How do you sign in?",
-    "student": "School student",
-    "studentHint": "Username and password from your school.",
-    "general": "Learner (not through a school)",
-    "learnerHint": "We email you a code.",
-    "staff": "Teachers and staff",
-    "staffHint": "Andalus work email, or the username and password you were given.",
     "signUpTitle": "Create your account",
     "signUpHint": "For learners outside a school. Type your email, we send you a code, then you take the free placement test.",
     "signUpSchool": "School students do not sign up: your school gives you your username and password.",
-    "signUpClosed": "Sign-up is closed for now. Please try again later."
+    "signUpClosed": "Sign-up is closed for now. Please try again later.",
+    "signInHint": "Use the username and password you were given. Andalus staff can also use their @as.edu.sa email.",
+    "newLearner": "New learner? Create an account",
+    "haveAccount": "I already have an account"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -47,32 +42,17 @@
     "navUpdate": "Update the app to the newest version",
     "nav": "App buttons",
     "account": "Account menu:",
-    "sideHome": "Home",
-    "sideLearner": "General learners",
-    "sideStudent": "Students",
-    "sideStaff": "Teachers and staff",
-    "sideDepartments": "Departments",
-    "sideLine": "Learn English, step by step",
     "install": "Install the app",
     "installHelpIos": "On iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”.",
     "installHelpMac": "On a Mac in Safari: open the File menu, then “Add to Dock”. In Chrome or Edge: use the install icon in the address bar.",
     "installHelpOther": "In your browser's menu, choose “Install app” or “Add to Home screen”.",
     "installed": "The app is installed on this device.",
-    "password": "Password",
-    "sidePlacement": "Placement test"
+    "password": "Password"
   },
   "Auth": {
-    "staffTitle": "Staff sign in",
-    "staffIntro": "We'll email you a sign-in link. No password needed.",
-    "email": "Work email",
     "sendLink": "Email me a sign-in link",
     "sent": "Check your inbox. If this email belongs to a Zero-2-Hero English account, a sign-in link is on its way.",
-    "or": "or",
     "google": "Continue with Google",
-    "studentLink": "Have a username and password? Sign in here",
-    "staffLink": "Staff? Sign in with email",
-    "studentTitle": "Sign in with a username",
-    "studentIntro": "Use the username and password you were given (login card, your school or the Owner).",
     "schoolCode": "School code",
     "username": "Username",
     "pin": "PIN (6 digits)",
@@ -95,29 +75,23 @@
       "pending": "Your account is still waiting for approval. You will get in once it is approved."
     },
     "password": "Password",
-    "passwordInstead": "Sign in with a password instead",
-    "passwordSignIn": "Sign in",
     "newPassword": "New password",
     "confirmPassword": "Type it again",
     "passwordRule": "At least 10 characters. Use one you don't use anywhere else.",
     "savePassword": "Save password",
-    "passwordSaved": "Password saved. Next time, choose “Sign in with a password instead” on the sign-in page.",
+    "passwordSaved": "Password saved. Next time, sign in with your email and this password.",
     "accountTitle": "Your password",
     "accountIntro": "Set a password for {email} so you can sign in without waiting for an email.",
     "accountBack": "Back to the app",
-    "passwordEmail": "Your email",
     "showSecret": "Show what I typed",
     "hideSecret": "Hide what I typed",
-    "studentPassword": "Password",
     "haveSchoolCode": "My card has a school code and a PIN",
     "noSchoolCode": "My card has only a username and a password",
-    "staffUsername": "No Andalus school email? Sign in with the username and password you were given."
+    "usernameOrEmail": "Username or email"
   },
   "Landing": {
     "welcome": "Welcome, {name}",
-    "yourRoles": "Your roles",
-    "comingSoon": "Your own portal arrives in the next build phase.",
-    "noRoles": "No roles yet. Ask the Owner to give you one.",
+    "yours": "Here is everything you can open.",
     "noGate": "Your account has no portal yet. Ask the platform owner to give you a role."
   },
   "Errors": {
@@ -720,7 +694,6 @@
   },
   "Gates": {
     "navLabel": "Sections",
-    "switcherLabel": "Switch portal",
     "welcome": "Signed in as {name}",
     "noWidgets": "Nothing to show here yet.",
     "comingSoon": "Coming soon",
@@ -739,7 +712,8 @@
     "more": "More",
     "shortcuts": "Shortcuts",
     "driveDown": "Google Drive is disconnected, so recordings, pictures and imports do not work.",
-    "driveFix": "Reconnect Google Drive"
+    "driveFix": "Reconnect Google Drive",
+    "home": "Home"
   },
   "Widgets": {
     "people": "{count} people",
@@ -1811,20 +1785,24 @@
       "examHint": "STEP, IELTS, MAP, GAT and SAT.",
       "generalHint": "Young learners, teens and adults: the skills, at each group's levels.",
       "schoolHint": "Your school's own departments.",
-      "group": "Your group: {group} · levels Pre-A1 to {top}"
+      "group": "Your group: {group} · levels Pre-A1 to {top}",
+      "levels": "levels Pre-A1 to {top}"
     },
     "group": {
-      "Y": "Young learners (preschool to grade 6)",
+      "Y": "Young learners (KG2 to grade 6)",
       "T": "Teens (grades 7 to 12)",
       "A": "Adults (after school)"
     },
     "groupForm": {
       "title": "General English group",
-      "help": "Which levels this learner's General English lessons show. It follows the age they gave in the placement test unless you choose a group here.",
+      "help": "Which levels this learner's General English lessons show. It follows their school grade, or the age they gave in the placement test, unless you choose a group here.",
       "byAge": "By age: {group}",
-      "noAge": "By age (no test yet): Adults",
-      "save": "Save group"
-    }
+      "noAge": "No grade or age yet: Adults",
+      "save": "Save group",
+      "byGrade": "By grade: {group}"
+    },
+    "stages": "Stages",
+    "allStages": "All stages"
   },
   "Units": {
     "listIntro": "{done} of {total} units finished. Work through them in order, or open any unit.",
@@ -2597,9 +2575,6 @@
     "minutesLeft": "{n, plural, one {One minute left} other {# minutes left}}",
     "skip": "Skip for now: go to my courses",
     "toCourses": "Go to my courses",
-    "signUpFirst": "The test is free. Sign up first, then take it.",
-    "signUp": "Sign up free",
-    "signIn": "I already have an account: sign in",
     "age": {
       "title": "How old are you?",
       "Y": "young learners (up to 12)",
@@ -2610,7 +2585,7 @@
       "years": "years old",
       "set": "Your questions are written for: {group}",
       "childTop": "Young learners (up to 12) are asked questions up to level A2+. Those who get more than 75% right are then given 5 to 10 B1 questions.",
-      "teenTop": "Teens (13 to 17) are asked questions up to level B2."
+      "teenTop": "Teens (13 to 17) are asked questions up to level B2+."
     },
     "tasks": {
       "title": "Show your writing and speaking (optional)",

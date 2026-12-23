@@ -29,7 +29,7 @@ test("only the Owner and Andalus staff sign in by email; the Owner gives others 
     ruleOn();
     // Their session ends at once: the next page sends them to sign in.
     await principal.goto("/en/leadership");
-    await expect(principal).not.toHaveURL(/\/en\/leadership$/);
+    await expect(principal).toHaveURL(/\/en$/);
 
     // The Owner still signs in by email.
     await signInByEmail(page, "owner@demo.linguapath.test");
@@ -45,15 +45,14 @@ test("only the Owner and Andalus staff sign in by email; the Owner gives others 
       sql("select count(*) from audit_log where action = 'user.switched_to_username'"),
     ).not.toBe("0");
 
-    // The principal now signs in with the username (staff door on the home page).
+    // The principal now signs in with the username (the same form as everyone).
     await principal.context().clearCookies();
     await principal.goto("/en");
-    await principal.locator("[data-door='staff']").click();
-    const form = principal.locator("[data-staff-username]");
+    const form = principal.locator("[data-sign-in]");
     await form.getByLabel("Username").fill(username ?? "");
     await form.getByLabel("Password").fill(password ?? "");
     await form.getByRole("button", { name: "Sign in" }).click();
-    await expect(principal).toHaveURL(/\/en\/leadership$/, { timeout: 15_000 });
+    await expect(principal).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     await page.reload();
     await expect(page.locator(`[data-blocked="${id}"]`)).toHaveCount(0);
   } finally {

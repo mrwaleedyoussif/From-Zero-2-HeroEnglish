@@ -13,7 +13,7 @@ async function studentSignIn(page: Page) {
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 }
 
 /** Answer whatever item is on screen (right or wrong doesn't matter here). */

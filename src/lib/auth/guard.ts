@@ -8,7 +8,7 @@ import { type Actor, getActor } from "./session";
 export async function requireActor(locale: string): Promise<Actor> {
   const actor = await getActor();
   if (!actor) {
-    redirect({ href: "/login", locale });
+    redirect({ href: "/", locale });
     throw new Error("unreachable");
   }
   return actor;

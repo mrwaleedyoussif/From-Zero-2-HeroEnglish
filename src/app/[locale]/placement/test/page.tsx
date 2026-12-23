@@ -18,7 +18,7 @@ export default async function FreePlacementTestPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  if (!(await signedUp())) return redirect({ href: "/placement", locale });
+  if (!(await signedUp())) return redirect({ href: "/", locale });
   const sitting = await currentSitting();
   if (!sitting) return redirect({ href: "/placement", locale });
   if (sitting.finishedAt) return redirect({ href: `/placement/result/${sitting.id}`, locale });

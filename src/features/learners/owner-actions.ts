@@ -66,7 +66,7 @@ export async function approveLearner(_p: unknown, form: FormData): Promise<Actio
     });
     if (learner.email) {
       const locale = learner.locale === "ar" ? "ar" : "en";
-      const url = `${serverEnv().NEXT_PUBLIC_APP_URL}/${locale}/learner`;
+      const url = `${serverEnv().NEXT_PUBLIC_APP_URL}/${locale}`;
       // The approval stands even if the email can't be sent.
       await (
         await getMailer()
@@ -104,7 +104,7 @@ export async function startTrial(_p: unknown, form: FormData): Promise<ActionRes
     });
     if (learner.email) {
       const locale = learner.locale === "ar" ? "ar" : "en";
-      const url = `${serverEnv().NEXT_PUBLIC_APP_URL}/${locale}/learner`;
+      const url = `${serverEnv().NEXT_PUBLIC_APP_URL}/${locale}`;
       await (
         await getMailer()
       )

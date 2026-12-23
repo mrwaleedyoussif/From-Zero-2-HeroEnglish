@@ -9,7 +9,7 @@ import { StartForm } from "@/features/free-placement/components/start-form";
 import { bankPool, freeSettings } from "@/features/free-placement/pool";
 import { needsPlacement } from "@/features/free-placement/required";
 import { signedUp } from "@/features/free-placement/signed";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { getActor } from "@/lib/auth/session";
 import { routing } from "@/i18n/routing";
 
@@ -20,11 +20,11 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (!(await signedUp())) redirect({ href: "/", locale });
   const t = await getTranslations("FreeTest");
   const settings = await freeSettings();
   const ready = settings.open && (await bankPool(settings.levelTests).catch(() => [])).length > 0;
-  const signed = await signedUp();
-  const sitting = ready && signed ? await currentSitting() : null;
+  const sitting = ready ? await currentSitting() : null;
   // Someone who has just signed up lands here; they may go straight to their courses.
   const actor = await getActor();
   const member = !!actor;
@@ -58,19 +58,6 @@ export default async function FreePlacementPage({ params }: PageProps<"/[locale]
           <p className="font-semibold" data-free-closed>
             {t("closed")}
           </p>
-        ) : !signed ? (
-          <div className="flex flex-col items-start gap-3" data-free-signup>
-            <p className="font-semibold">{t("signUpFirst")}</p>
-            <Link
-              href={{ pathname: "/", query: { join: "1" } }}
-              className="inline-flex min-h-12 items-center rounded-full bg-[#fcd34d] px-6 font-bold text-[#0e223d]"
-            >
-              {t("signUp")}
-            </Link>
-            <Link href="/" className="text-sm underline underline-offset-4">
-              {t("signIn")}
-            </Link>
-          </div>
         ) : (
           <>
             <ul className="mb-5 flex list-disc flex-col gap-1.5 ps-5 text-[var(--z-soft)]">

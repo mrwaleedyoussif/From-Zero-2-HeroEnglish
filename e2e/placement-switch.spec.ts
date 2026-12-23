@@ -15,7 +15,7 @@ test("with the placement switch off, students see no level test anywhere", async
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     await expect(page.locator("a[href$='/student/placement']")).toHaveCount(0);
     // The page behaves as if it did not exist (inside the portal the status can stream as 200).
     await page.goto("/en/student/placement");

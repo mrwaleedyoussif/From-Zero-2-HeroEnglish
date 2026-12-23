@@ -21,8 +21,8 @@ export const coachGate = defineGate({
       permission: "coaching:log",
     },
     { key: "nav.coach.reports", main: true, href: "/coach/reports", permission: "reports:view" },
-    { key: "nav.coach.calendar", main: true, href: "/coach/calendar" },
-    { key: "nav.coach.messages", main: true, href: "/coach/messages" },
+    { key: "nav.coach.calendar", shared: true, main: true, href: "/coach/calendar" },
+    { key: "nav.coach.messages", shared: true, main: true, href: "/coach/messages" },
   ],
   homeWidgets: [
     "widget.coach.supportedTeachers",

@@ -24,14 +24,15 @@ test("a signed-up person takes the free placement test: live questions, every le
     });
     expect(sql("select count(*) from placement_bank_items where status = 'active'")).toBe("3500");
 
-    // No account: the test asks to sign up first, which leads to the home page's sign-up.
+    // No account: there is nothing to see but the sign-in page.
     const page = await (await browser.newContext()).newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en/placement");
-    await expect(page.locator("[data-free-signup]")).toContainText("Sign up free");
+    // Only people who signed up reach the test: a visitor gets the sign-in page.
+    await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator("[data-free-start]")).toHaveCount(0);
     await page.goto("/en/placement/test");
-    await expect(page).toHaveURL(/\/en\/placement$/);
+    await expect(page).toHaveURL(/\/en$/);
     // With an account the test opens.
     await signInByEmail(page, "teacher@demo.linguapath.test");
     await page.goto("/en/placement");

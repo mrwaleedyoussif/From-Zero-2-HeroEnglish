@@ -59,7 +59,7 @@ test("a new student gets an app-made username and password and signs in without 
     await old.getByLabel("Username").fill("omar.s");
     await old.getByLabel("PIN (6 digits)").fill("246810");
     await old.getByRole("button", { name: "Sign in" }).click();
-    await expect(old).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(old).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
   } finally {
     sql(
       "delete from auth.users where id in (select id from profiles where full_name = 'Pass Word Test')",

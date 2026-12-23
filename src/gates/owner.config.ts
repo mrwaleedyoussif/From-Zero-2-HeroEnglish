@@ -8,7 +8,7 @@ export const ownerGate = defineGate({
   theme: "staff",
   nav: [
     { key: "nav.owner.home", main: true, href: "/owner" },
-    { key: "nav.owner.calendar", href: "/owner/calendar" },
+    { key: "nav.owner.calendar", shared: true, href: "/owner/calendar" },
     {
       key: "nav.owner.users",
       main: true,
@@ -37,6 +37,7 @@ export const ownerGate = defineGate({
     { key: "nav.owner.roles", href: "/owner/roles", permission: "roles:view", group: "people" },
     {
       key: "nav.owner.messages",
+      shared: true,
       main: true,
       href: "/owner/messages",
       permission: "messages:monitor",

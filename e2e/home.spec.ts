@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { signInByEmail } from "./helpers";
 
 // The public home page (needs the seeded local database for the demo school).
 const audit = async (page: Page) => {
@@ -9,55 +10,27 @@ const audit = async (page: Page) => {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
 };
 
-for (const c of [
-  {
-    path: "/en",
-    signIn: "Sign in",
-    signUp: "Sign up",
-    student: /School student/,
-    staff: /Teachers and staff/,
-    learner: /Learner \(not through a school\)/,
-  },
-  {
-    path: "/ar",
-    signIn: "تسجيل الدخول",
-    signUp: "إنشاء حساب",
-    student: /طالب مدرسة/,
-    staff: /المعلمون والموظفون/,
-    learner: /متعلّم \(ليس عن طريق مدرسة\)/,
-  },
-]) {
-  test(`home ${c.path}: only signing in or signing up`, async ({ page }) => {
+for (const path of ["/en", "/ar"]) {
+  test(`front page ${path}: one form for everyone, and a small link to join`, async ({ page }) => {
     // Colours are measured once things stand still: ask for reduced motion, as some users do.
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(c.path);
-    await expect(page.getByRole("tab", { name: c.signIn })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    // School student first: the username and password form.
-    await expect(page.getByRole("radio", { name: c.student })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    await expect(page.locator("[data-door-form='student'] input[name='pin']")).toBeVisible();
+    await page.goto(path);
+    await expect(page.locator("form[data-sign-in]")).toHaveCount(1);
+    await expect(page.locator("#who")).toBeVisible();
+    await expect(page.locator("#pin")).toBeVisible();
+    // The sign-in link is offered only to an email address.
+    await expect(page.locator("button[name='link']")).toHaveCount(0);
+    await page.locator("#who").fill("someone@as.edu.sa");
+    await expect(page.locator("button[name='link']")).toBeVisible();
+    await page.locator("#who").fill("omar.s");
+    await expect(page.locator("button[name='link']")).toHaveCount(0);
     await audit(page);
-    await page.getByRole("radio", { name: c.staff }).click();
-    await expect(
-      page.locator("[data-door-form='staff'] input[name='email']").first(),
-    ).toBeVisible();
-    await page.getByRole("radio", { name: c.learner }).click();
-    await expect(page.locator("[data-door-form='learner']")).toBeVisible();
-    // The last way in is remembered.
-    await page.reload();
-    await expect(page.getByRole("radio", { name: c.learner })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    await page.getByRole("tab", { name: c.signUp }).click();
+    await page.locator("[data-entry-switch]").click();
     await expect(page.locator("[data-entry='signUp']")).toBeVisible();
     await expect(page.locator("[data-school-note]")).toBeVisible();
     await audit(page);
+    await page.locator("[data-entry-switch]").click();
+    await expect(page.locator("form[data-sign-in]")).toBeVisible();
   });
 }
 
@@ -79,6 +52,7 @@ for (const c of [
 ]) {
   test(`departments ${c.path}: every one is shown, all marked Soon`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await signInByEmail(page, "owner@demo.linguapath.test");
     await page.goto(`${c.path}/departments/general`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(c.title);
     const cards = page.locator("[data-department]");

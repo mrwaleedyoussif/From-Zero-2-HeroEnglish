@@ -2,11 +2,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
-import { PublicSidebar } from "@/components/public-sidebar";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { StaffLoginForm } from "@/features/auth/components/staff-login-form";
-import { StudentLoginForm } from "@/features/auth/components/student-login-form";
+import { LinkSession } from "@/features/auth/components/link-session";
+import { SignInForm } from "@/features/auth/components/sign-in-form";
 import { Entry } from "@/features/home/components/entry";
 import { HomeExperience } from "@/features/home/components/home-experience";
 import { HOME_KEYS, type HomeCopy } from "@/features/home/copy";
@@ -15,6 +14,9 @@ import { learnersOpen } from "@/features/learners/general";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getActor } from "@/lib/auth/session";
+import { schoolCodeSchema } from "@/lib/auth/student-identity";
+
+const knownErrors = ["link_invalid", "no_account", "use_username", "google_unavailable"] as const;
 
 async function copyFor(locale: "en" | "ar"): Promise<HomeCopy> {
   const t = await getTranslations({ locale, namespace: "Home" });
@@ -22,14 +24,16 @@ async function copyFor(locale: "en" | "ar"): Promise<HomeCopy> {
 }
 
 /**
- * Public front door: sign in or sign up, nothing else. Someone already signed in goes on to their
- * own pages (/home picks them: the placement test first for a learner without a level).
+ * The only page for people who are not signed in: one form for everyone. After it, /home shows
+ * each person what they are allowed to use (a learner without a level takes the test first).
  */
 export default async function HomePage({ params, searchParams }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  if (await getActor()) redirect({ href: "/home", locale });
+  const { join, link, error, school } = await searchParams;
+  // An invitation link still has to be exchanged here, whoever is signed in on this browser.
+  if (link !== "1" && (await getActor())) redirect({ href: "/home", locale });
   const other = locale === "ar" ? "en" : "ar";
   const texts = {
     main: { lang: locale, copy: await copyFor(locale) },
@@ -37,13 +41,14 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
   } as const;
   const open = learnersOpen();
   const closed = <p className="font-semibold">{texts.main.copy.signUpClosed}</p>;
-  const { join } = await searchParams;
+  const known = knownErrors.find((e) => e === error);
+  // Older login cards open the page with their school's code already filled in.
+  const code = schoolCodeSchema.safeParse(school);
   const tAuth = await getTranslations({ locale, namespace: "Auth" });
 
   return (
     <HomeExperience
       texts={texts}
-      sidebar={<PublicSidebar />}
       controls={
         <>
           <AppNav />
@@ -54,23 +59,19 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
     >
       <Entry
         texts={texts}
-        startOn={join === "1" && open ? "signUp" : "signIn"}
-        forms={{
-          student: <StudentLoginForm />,
-          // Learners sign in with the username and password they got at sign-up.
-          learner: <StudentLoginForm />,
-          // Andalus staff (and the Owner) by email; everyone else by username.
-          staff: (
-            <div className="flex flex-col gap-6">
-              <StaffLoginForm />
-              <div className="flex flex-col gap-3 border-t pt-4" data-staff-username>
-                <p className="text-sm font-semibold">{tAuth("staffUsername")}</p>
-                <StudentLoginForm />
-              </div>
-            </div>
-          ),
-          signUp: open ? <LearnerForm /> : closed,
-        }}
+        startOn={join === "1" ? "signUp" : "signIn"}
+        signIn={
+          <div className="flex flex-col gap-4">
+            {known && (
+              <p role="alert" className="text-sm text-destructive">
+                {tAuth(`errors.${known}`)}
+              </p>
+            )}
+            <LinkSession fromLink={link === "1"} />
+            <SignInForm defaultSchool={code.success ? code.data : undefined} />
+          </div>
+        }
+        signUp={open ? <LearnerForm /> : closed}
       />
     </HomeExperience>
   );

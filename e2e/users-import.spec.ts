@@ -84,10 +84,10 @@ test("a five-column users file makes the school, classes, usernames and password
 
     const teacher = await (await browser.newContext()).newPage();
     await passwordSignIn(teacher, await loginOf("Mona Ali"));
-    await expect(teacher).toHaveURL(/\/en\/teacher$/, { timeout: 15_000 });
+    await expect(teacher).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     const vp = await (await browser.newContext()).newPage();
     await passwordSignIn(vp, await loginOf("Huda Saleh"));
-    await expect(vp).toHaveURL(/\/en\/leadership$/, { timeout: 15_000 });
+    await expect(vp).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     const student = await (await browser.newContext()).newPage();
     await passwordSignIn(student, await loginOf("Sara Khalid"));
     await expect(student).toHaveURL(/\/en\/(student|placement)(\/|$)/, { timeout: 15_000 });

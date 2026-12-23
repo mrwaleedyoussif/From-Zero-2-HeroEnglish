@@ -20,7 +20,7 @@ export async function startViewAs(form: FormData): Promise<void> {
     locale: form.get("locale"),
   });
   const actor = await getActor();
-  if (!actor) return redirect({ href: "/login", locale });
+  if (!actor) return redirect({ href: "/", locale });
   if (actor.viewAs) return redirect({ href: "/home", locale }); // no nesting
 
   await assertCan({ ...actor, effective: actor.real }, "users:impersonate", { userId });

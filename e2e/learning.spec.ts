@@ -14,7 +14,7 @@ async function student(page: Page, username: string) {
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 }
 
 test("acceptance: assign to a group → students see it → completion updates the tracker", async ({

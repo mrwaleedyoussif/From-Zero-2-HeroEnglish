@@ -25,7 +25,13 @@ jobs:
       - run: npm run test
       - run: npm run test:coverage
       - run: npm run sim:placement
+      # The pages for search engines (robots.txt, sitemap.xml) are made during the build and need the
+      # public settings. These are placeholders, not the live site's values.
       - run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
 
   # RLS / permission tests against a real local Supabase (migrations + demo seed).
   database:

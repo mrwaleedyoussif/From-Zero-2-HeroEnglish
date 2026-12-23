@@ -2,6 +2,7 @@ import { ArrowRight, Coins, Flame, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ProgressRing } from "@/components/progress-ring";
 import { learnerLevels } from "@/features/learning/profile/queries";
+import { studentOverview } from "@/features/placement/queries";
 import { rewardsSummary } from "@/features/rewards/queries";
 import { nextStep } from "@/features/units/next-step";
 import { Link } from "@/i18n/navigation";
@@ -52,9 +53,14 @@ export async function StudentJourneyWidget({ actor }: WidgetProps) {
   const tasksDone = (tasks ?? []).filter((x) => x.status === "done").length;
   const { current, next, progress } = summary.level;
   const first = actor.effective.full_name.split(/\s+/)[0] ?? "";
-  const testOn = await isVisible(actor, "module.placement");
   // The one next step: the teacher's work, else the unit left unfinished, else as before.
   const step = await nextStep(actor);
+  // "Find your level" only when a test can really be taken (else the card below says none).
+  const testOn =
+    !step &&
+    !placed &&
+    (await isVisible(actor, "module.placement")) &&
+    (await studentOverview(actor)).some((d) => d.placement?.ok || d.progress?.ok);
   const next_ = step
     ? {
         href: step.href,

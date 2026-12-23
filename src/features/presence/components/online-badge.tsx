@@ -26,10 +26,12 @@ export async function OnlineBadge({ actor, gate }: { actor: Actor; gate: string 
         className={`size-2 shrink-0 rounded-full ${count ? "bg-emerald-400" : "bg-white/40"}`}
       />
       <span className="sr-only">{t("badgeLabel")}</span>
-      <span className="truncate" dir="auto">
+      {/* On a phone just the number, so no one's name sits under the person's own picture. */}
+      <span className="sm:hidden">{count ? t("onlineCount", { count }) : t("badgeNone")}</span>
+      <span className="hidden truncate sm:inline" dir="auto">
         {count ? names.join(t("comma")) : t("badgeNone")}
       </span>
-      {count > SHOWN && <span className="shrink-0">+{count - SHOWN}</span>}
+      {count > SHOWN && <span className="hidden shrink-0 sm:inline">+{count - SHOWN}</span>}
     </>
   );
   const look =

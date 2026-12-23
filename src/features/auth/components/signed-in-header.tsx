@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { AppNav } from "@/components/app-nav";
+import { AppNav, UpdateAppButton } from "@/components/app-nav";
 import { InstallApp } from "@/components/install-app";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -24,10 +24,13 @@ const initials = (name: string) =>
 export async function SignedInHeader({
   actor,
   extra,
+  switcher,
   under,
 }: {
   actor: Actor;
   extra?: ReactNode;
+  /** The portal switch: its own full-width row on a phone, so no label is cut off. */
+  switcher?: ReactNode;
   /** A small line under the person's name (who is online). */
   under?: ReactNode;
 }) {
@@ -51,9 +54,9 @@ export async function SignedInHeader({
         </div>
       )}
       {/* Brand bar: navy with a gold edge, the same in every portal (dark scope for its buttons). */}
-      <header className="dark flex items-center justify-between gap-3 border-b-2 border-[#e2bd72] bg-[linear-gradient(100deg,#0e223d,#16356b_55%,#3b2a7a)] px-4 py-2.5 text-white print:hidden">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <AppNav home="/home" />
+      <header className="dark flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b-2 border-[#e2bd72] bg-[linear-gradient(100deg,#0e223d,#16356b_55%,#3b2a7a)] px-4 py-2.5 text-white print:hidden">
+        <div className="flex min-w-0 items-center gap-x-1 sm:flex-wrap sm:gap-x-3 sm:gap-y-1">
+          <AppNav home="/home" compact />
           <Link
             href="/home"
             className="hidden text-lg font-extrabold tracking-tight text-[#f6dc9c] sm:inline"
@@ -61,6 +64,7 @@ export async function SignedInHeader({
             {t("appName")}
           </Link>
           {extra}
+          {switcher && <div className="hidden min-w-0 sm:block">{switcher}</div>}
         </div>
         {/* Account menu: language, theme and sign-out live behind the initials (no script needed). */}
         <div className="flex shrink-0 flex-col items-end gap-0.5">
@@ -87,6 +91,9 @@ export async function SignedInHeader({
                   <Link href="/account">{t("password")}</Link>
                 </Button>
               )}
+              <div className="sm:hidden">
+                <UpdateAppButton />
+              </div>
               <InstallApp />
               <form action={signOut}>
                 <input type="hidden" name="locale" value={locale} />
@@ -98,6 +105,7 @@ export async function SignedInHeader({
           </details>
           {under}
         </div>
+        {switcher && <div className="w-full min-w-0 sm:hidden">{switcher}</div>}
       </header>
     </>
   );

@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Zero-2-Hero English",
-    "description": "Adaptive English learning for schools"
+    "description": "Learn English step by step: a free placement test, lessons from Pre-A1 to C2, and STEP and MAP preparation, for schools and individual learners."
   },
   "Home": {
     "brand": "Zero-2-Hero English",
@@ -18,7 +18,7 @@
     "general": "Learner (not through a school)",
     "learnerHint": "We email you a code.",
     "staff": "Teachers and staff",
-    "staffHint": "Your work email or Google account.",
+    "staffHint": "Andalus work email, or the username and password you were given.",
     "signUpTitle": "Create your account",
     "signUpHint": "For learners outside a school. Type your email, we send you a code, then you take the free placement test.",
     "signUpSchool": "School students do not sign up: your school gives you your username and password.",
@@ -665,7 +665,8 @@
         "leaderboard": "Class leaderboard",
         "progress": "My progress",
         "journey": "My journey",
-        "departments": "Departments"
+        "departments": "Departments",
+        "startHere": "Start here"
       },
       "teacher": {
         "assignmentTracker": "Assignment tracker",
@@ -1460,7 +1461,7 @@
     "calibratedItems": "Calibrated questions",
     "lessonsNoPractice": "Lessons without practice",
     "missingMedia": "Missing media files",
-    "calibrationNote": "Questions are calibrated once they have 200+ answers (npm run calibrate).",
+    "calibrationNote": "A question's difficulty can be measured once 200 or more students have answered it. This is a maintenance step, done on request.",
     "lessonsFourWeeks": "{n, plural, one {# lesson} other {# lessons}} finished in 4 weeks",
     "myLevelOverTime": "My level over time",
     "noIntervention": "No student has two warning signs or falling scores right now. Students with one sign are counted in “Need attention” above."
@@ -2229,7 +2230,8 @@
     "staff": "Staff",
     "badgeLabel": "Here now:",
     "badgeNone": "No one else is here",
-    "comma": ", "
+    "comma": ", ",
+    "onlineCount": "{count} online"
   },
   "Monitor": {
     "title": "Monitor",
@@ -2801,5 +2803,72 @@
     "save": "Change email",
     "andalusFix": "Andalus staff: open their page and enter their @as.edu.sa email.",
     "makeLogin": "Make username & password"
+  },
+  "StartHere": {
+    "title": "Start here",
+    "step1": "Find your level",
+    "step1Hint": "Take the placement test when your teacher opens it, or start from the lessons.",
+    "step2": "Learn",
+    "step2Hint": "Open a lesson. Work from your teacher shows on this page too.",
+    "step3": "Collect stars",
+    "step3Hint": "Every lesson earns points, badges and a streak.",
+    "go": "Go to my lessons"
+  },
+  "AuditLabel": {
+    "tables": {
+      "schools": "School",
+      "grades": "Grade",
+      "classes": "Class",
+      "permissions": "Permission",
+      "roles": "Role",
+      "role_permissions": "Role permission",
+      "user_roles": "Someone's role",
+      "user_permission_overrides": "Personal permission",
+      "supervision_links": "Supervision link",
+      "supervision_defaults": "Supervision setting",
+      "visibility_rules": "Show/hide rule",
+      "feature_flags": "Feature switch",
+      "department_states": "Department open/closed",
+      "learner_invites": "Learner invitation code",
+      "profiles": "Person",
+      "import_jobs": "Import"
+    },
+    "verbs": {
+      "insert": "{thing} added",
+      "update": "{thing} changed",
+      "delete": "{thing} removed"
+    },
+    "actions": {
+      "content_import": "Content imported",
+      "visibility_free_placement": "Free placement test switched",
+      "view_as_start": "Started viewing as someone",
+      "view_as_stop": "Stopped viewing as someone",
+      "users_import": "People imported from a file",
+      "users_cleared": "School accounts cleared",
+      "user_switched_to_username": "Moved to username and password",
+      "user_email_changed": "Sign-in email changed",
+      "user_disable": "Account switched off",
+      "user_removed": "Account removed",
+      "student_export": "Student data exported",
+      "student_erase": "Student data erased",
+      "pin_reset_class": "Class PINs reset",
+      "pin_reset": "PIN or password reset",
+      "learner_unassign_teacher": "Teacher taken off a learner",
+      "learner_trial": "Free trial given",
+      "learner_reject": "Learner turned down",
+      "learner_assign_teacher": "Teacher given to a learner",
+      "learner_approve": "Learner approved",
+      "integration_google_disconnect": "Google Drive disconnected",
+      "integration_google_connect": "Google Drive connected",
+      "content_archive": "Content archived",
+      "user_departments_set": "Departments set for a person",
+      "student_departments_set": "Departments set for a student",
+      "student_content_set": "Content set for a student",
+      "learning_closed": "Learning closed",
+      "learning_approved": "Learning approved",
+      "learner_group_set": "Learner group set",
+      "class_remove_student": "Student taken out of a class",
+      "class_remove": "Class removed"
+    }
   }
 }

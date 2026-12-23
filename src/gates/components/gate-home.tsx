@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { PrintButton } from "@/features/insights/components/print-button";
+import { isStarter } from "@/features/learning/starter";
 import { requireActor } from "@/lib/auth/guard";
 import { requireVisible, visibleOnly } from "@/lib/visibility/server";
 import type { GateConfig } from "../types";
@@ -20,7 +21,10 @@ export async function GateHome({
   await requireVisible(actor, `page.${gate.key}.home`);
   const t = await getTranslations("Registry");
   const tg = await getTranslations("Gates");
-  const widgets = await visibleOnly(actor, gate.homeWidgets, (k) => k);
+  const hide = gate.starterHides?.length && (await isStarter(actor)) ? gate.starterHides : [];
+  const widgets = (await visibleOnly(actor, gate.homeWidgets, (k) => k)).filter(
+    (k) => !hide.includes(k),
+  );
 
   return (
     <>

@@ -8,6 +8,7 @@ import { UpButton } from "@/components/up-button";
 import { ThemeProvider } from "@/components/theme-provider";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { directionOf, routing } from "@/i18n/routing";
+import { publicEnv } from "@/lib/env.public";
 import "../globals.css";
 
 // Only the student font is preloaded (student pages are the performance target, SPEC); the
@@ -33,9 +34,22 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Meta" });
+  const other = locale === "ar" ? "en" : "ar";
   return {
+    metadataBase: new URL(publicEnv().NEXT_PUBLIC_APP_URL),
     title: t("title"),
     description: t("description"),
+    // The picture, title and text shown when the link is shared (WhatsApp, X, email…).
+    openGraph: {
+      type: "website",
+      siteName: "Zero-2-Hero English",
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "ar" ? "ar_SA" : "en_US",
+      alternateLocale: other === "ar" ? "ar_SA" : "en_US",
+      images: [{ url: "/brand/og.jpg", width: 1200, height: 630, alt: t("title") }],
+    },
+    twitter: { card: "summary_large_image", images: ["/brand/og.jpg"] },
     applicationName: "Zero-2-Hero English",
     // Lets iPhones and iPads open the installed app full-screen, without the browser's bars.
     appleWebApp: { capable: true, title: "Zero-2-Hero", statusBarStyle: "black-translucent" },

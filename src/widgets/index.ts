@@ -1,3 +1,4 @@
+import { StudentStartHereWidget } from "./student-start-here";
 import type { ComponentType } from "react";
 import type { Actor } from "@/lib/auth/session";
 import {
@@ -74,6 +75,7 @@ export const widgets: Partial<Record<string, ComponentType<WidgetProps>>> = {
   "widget.teacher.atRiskStudents": TeacherAtRiskWidget,
   "widget.teacher.skillHeatmap": TeacherSkillHeatmapWidget,
   "widget.student.journey": StudentJourneyWidget,
+  "widget.student.startHere": StudentStartHereWidget,
   "widget.student.departments": StudentDepartmentsWidget,
   "widget.student.progress": StudentProgressWidget,
   "widget.student.placementCta": StudentPlacementCtaWidget,

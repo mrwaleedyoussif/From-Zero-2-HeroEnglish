@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { signInByEmail } from "./helpers";
+
+const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const activeStudents = () =>
+  execFileSync("psql", [
+    DB,
+    "-qtAc",
+    `select count(distinct p.id) from profiles p join user_roles ur on ur.user_id = p.id
+     join roles r on r.id = ur.role_id where r.key = 'student' and p.status = 'active'`,
+  ])
+    .toString()
+    .trim();
 
 // The Owner narrows the users list by school, grade, class, type, role and status (demo seed:
 // RIY01 grade 4 has 4A with 10 students and Demo Teacher, 4B with 10 and Demo Teacher 4B).
@@ -39,7 +51,8 @@ test("the Owner filters users by school, grade, class, role, type and status", a
   await expect(rows.filter({ hasText: "Demo Teacher" })).toHaveCount(0);
   await bar.getByLabel("Status", { exact: true }).selectOption({ label: "Active" });
   await page.waitForURL(/status=active/);
-  await expect(found).toHaveAttribute("data-users-found", "20");
+  // Other tests add students, so count the active ones rather than expect the seed's 20.
+  await expect(found).toHaveAttribute("data-users-found", activeStudents());
   await bar.getByLabel("Search", { exact: true }).fill("Omar");
   await bar.getByRole("button", { name: "Filter" }).click();
   await page.waitForURL(/q=Omar/);

@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Zero-2-Hero English",
-    "description": "تعلّم تكيّفي للغة الإنجليزية في المدارس"
+    "description": "تعلّم الإنجليزية خطوة بخطوة: اختبار تحديد مستوى مجاني، ودروس من Pre-A1 إلى C2، وتحضير لاختباري STEP وMAP، للمدارس والمتعلّمين."
   },
   "Home": {
     "brand": "Zero-2-Hero English",
@@ -18,7 +18,7 @@
     "general": "متعلّم (ليس عن طريق مدرسة)",
     "learnerHint": "نرسل لك رمزًا على بريدك.",
     "staff": "المعلمون والموظفون",
-    "staffHint": "بريد العمل أو حساب Google.",
+    "staffHint": "بريد الأندلس للعمل، أو اسم المستخدم وكلمة المرور المعطاة لك.",
     "signUpTitle": "أنشئ حسابك",
     "signUpHint": "للمتعلمين من خارج المدارس. اكتب بريدك، نرسل لك رمزًا، ثم تؤدي اختبار تحديد المستوى المجاني.",
     "signUpSchool": "طلاب المدارس لا ينشئون حسابًا: تعطيك مدرستك اسم المستخدم وكلمة المرور.",
@@ -665,7 +665,8 @@
         "leaderboard": "لوحة صدارة الفصل",
         "progress": "تقدّمي",
         "journey": "رحلتي",
-        "departments": "الأقسام"
+        "departments": "الأقسام",
+        "startHere": "ابدأ من هنا"
       },
       "teacher": {
         "assignmentTracker": "متابعة الواجبات",
@@ -1460,7 +1461,7 @@
     "calibratedItems": "الأسئلة المعايَرة",
     "lessonsNoPractice": "دروس بلا تدريب",
     "missingMedia": "ملفات وسائط مفقودة",
-    "calibrationNote": "تُعاير الأسئلة بعد 200 إجابة أو أكثر (npm run calibrate).",
+    "calibrationNote": "يمكن قياس صعوبة السؤال بعد أن يجيب عنه 200 طالب أو أكثر. هذه خطوة صيانة تُنفَّذ عند الطلب.",
     "lessonsFourWeeks": "{n, plural, one {درس واحد} two {درسان} few {# دروس} other {# درسًا}} في 4 أسابيع",
     "myLevelOverTime": "مستواي عبر الزمن",
     "noIntervention": "لا يوجد الآن طالب لديه علامتا تنبيه أو درجات متراجعة. الطلاب الذين لديهم علامة واحدة محسوبون في «يحتاجون متابعة» أعلاه."
@@ -2229,7 +2230,8 @@
     "staff": "موظف",
     "badgeLabel": "موجودون الآن:",
     "badgeNone": "لا أحد غيرك هنا",
-    "comma": "، "
+    "comma": "، ",
+    "onlineCount": "{count} متصل الآن"
   },
   "Monitor": {
     "title": "المتابعة",
@@ -2801,5 +2803,72 @@
     "save": "تغيير البريد",
     "andalusFix": "موظف في الأندلس: افتح صفحته وأدخل بريده ‎@as.edu.sa.",
     "makeLogin": "إنشاء اسم مستخدم وكلمة مرور"
+  },
+  "StartHere": {
+    "title": "ابدأ من هنا",
+    "step1": "اعرف مستواك",
+    "step1Hint": "أجرِ اختبار تحديد المستوى عندما يفتحه معلمك، أو ابدأ من الدروس.",
+    "step2": "تعلّم",
+    "step2Hint": "افتح درسًا. واجبات معلمك تظهر في هذه الصفحة أيضًا.",
+    "step3": "اجمع النجوم",
+    "step3Hint": "كل درس يمنحك نقاطًا وشارات وسلسلة أيام.",
+    "go": "إلى دروسي"
+  },
+  "AuditLabel": {
+    "tables": {
+      "schools": "مدرسة",
+      "grades": "صف دراسي",
+      "classes": "فصل",
+      "permissions": "صلاحية",
+      "roles": "دور",
+      "role_permissions": "صلاحية دور",
+      "user_roles": "دور شخص",
+      "user_permission_overrides": "صلاحية خاصة",
+      "supervision_links": "رابط إشراف",
+      "supervision_defaults": "إعداد إشراف",
+      "visibility_rules": "قاعدة إظهار/إخفاء",
+      "feature_flags": "مفتاح ميزة",
+      "department_states": "فتح/إغلاق قسم",
+      "learner_invites": "رمز دعوة متعلّم",
+      "profiles": "شخص",
+      "import_jobs": "استيراد"
+    },
+    "verbs": {
+      "insert": "إضافة: {thing}",
+      "update": "تعديل: {thing}",
+      "delete": "حذف: {thing}"
+    },
+    "actions": {
+      "content_import": "استيراد محتوى",
+      "visibility_free_placement": "تبديل اختبار تحديد المستوى المجاني",
+      "view_as_start": "بدء العرض بحساب شخص",
+      "view_as_stop": "إنهاء العرض بحساب شخص",
+      "users_import": "استيراد أشخاص من ملف",
+      "users_cleared": "حذف حسابات المدارس",
+      "user_switched_to_username": "تحويل إلى اسم مستخدم وكلمة مرور",
+      "user_email_changed": "تغيير بريد الدخول",
+      "user_disable": "إيقاف حساب",
+      "user_removed": "حذف حساب",
+      "student_export": "تصدير بيانات طالب",
+      "student_erase": "مسح بيانات طالب",
+      "pin_reset_class": "إعادة تعيين رموز الفصل",
+      "pin_reset": "إعادة تعيين الرمز أو كلمة المرور",
+      "learner_unassign_teacher": "إزالة معلم عن متعلّم",
+      "learner_trial": "منح تجربة مجانية",
+      "learner_reject": "رفض متعلّم",
+      "learner_assign_teacher": "تعيين معلم لمتعلّم",
+      "learner_approve": "قبول متعلّم",
+      "integration_google_disconnect": "فصل Google Drive",
+      "integration_google_connect": "ربط Google Drive",
+      "content_archive": "أرشفة محتوى",
+      "user_departments_set": "تحديد أقسام لشخص",
+      "student_departments_set": "تحديد أقسام لطالب",
+      "student_content_set": "تحديد محتوى لطالب",
+      "learning_closed": "إغلاق التعلّم",
+      "learning_approved": "اعتماد التعلّم",
+      "learner_group_set": "تحديد مجموعة متعلّم",
+      "class_remove_student": "إخراج طالب من فصل",
+      "class_remove": "حذف فصل"
+    }
   }
 }

@@ -12,6 +12,8 @@ export async function StudentPlacementCtaWidget({ actor }: WidgetProps) {
   const tp = await getTranslations("Placement");
   const locale = await getLocale();
   const departments = await studentOverview(actor);
+  // No test to take and none taken: nothing to say, so no empty card.
+  if (departments.length === 0) return null;
   const todo = departments.some((d) => d.placement?.ok || d.progress?.ok);
 
   return (
@@ -27,7 +29,6 @@ export async function StudentPlacementCtaWidget({ actor }: WidgetProps) {
               <span className="font-medium">{d.last?.cefr ?? tp("notTakenShort")}</span>
             </li>
           ))}
-          {departments.length === 0 && <li className="text-muted-foreground">{tp("none")}</li>}
         </ul>
         <Button asChild variant={todo ? "default" : "outline"} className="self-start">
           <Link href="/student/placement">{todo ? tp("goTest") : tp("seeResults")}</Link>

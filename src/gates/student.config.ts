@@ -34,10 +34,20 @@ export const studentGate = defineGate({
   sidebar: ["continue", "departments"],
   homeWidgets: [
     "widget.student.journey",
+    "widget.student.startHere",
     "widget.student.fromMyTeacher",
     "widget.student.placementCta",
     "widget.student.recommended",
     "widget.student.departments",
+    "widget.student.progress",
+    "widget.student.streak",
+    "widget.student.badges",
+    "widget.student.leaderboard",
+  ],
+  // A new learner sees one "Start here" card instead of these, which would all be empty.
+  starterHides: [
+    "widget.student.fromMyTeacher",
+    "widget.student.recommended",
     "widget.student.progress",
     "widget.student.streak",
     "widget.student.badges",

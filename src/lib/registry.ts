@@ -141,6 +141,7 @@ export const registry = [
   ...group("widget", 8, ["leadership.reportArchive"]),
   ...group("widget", 10, [
     "student.journey",
+    "student.startHere",
     "student.departments",
     "owner.todo",
     "teacher.headline",

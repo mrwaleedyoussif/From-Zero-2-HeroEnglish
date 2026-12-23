@@ -71,11 +71,12 @@ export function AuthShell({
         <div className="flex flex-1 flex-col items-center justify-start gap-5 px-4 pt-2 pb-16 sm:justify-center">
           <Link href="/" tabIndex={-1} aria-hidden className="z2h-logo-wrap block w-full max-w-56">
             <Image
-              src="/brand/wordmark.webp"
+              src="/brand/wordmark-512.webp"
               alt=""
-              width={900}
-              height={589}
+              width={512}
+              height={335}
               priority
+              unoptimized
               className="z2h-logo h-auto w-full"
             />
           </Link>

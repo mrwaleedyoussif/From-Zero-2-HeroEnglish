@@ -200,8 +200,11 @@ test("after the result: a writing task waits for the Owner's approval, a speakin
       .first(),
   ).toBeVisible();
 
-  // Someone else with the result link sees the result but not the tasks.
+  // The result link asks a visitor to sign in; someone else signed in sees the result, not the tasks.
   const other = await (await browser.newContext()).newPage();
+  await other.goto(result);
+  await expect(other).toHaveURL(/\/en$/);
+  await signInByEmail(other, "teacher@demo.linguapath.test");
   await other.goto(result);
   await expect(other.locator("[data-free-result]").first()).toBeVisible();
   await expect(other.locator("[data-free-tasks]")).toHaveCount(0);

@@ -83,7 +83,7 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByText("This email already has an account")).toBeVisible();
   await page.goto("/en/student");
-  await expect(page).not.toHaveURL(/\/en\/home$/);
+  await expect(page).toHaveURL(/\/en$/);
 
   const owner = await (await browser.newContext()).newPage();
   await signInAsOwner(owner);
@@ -145,7 +145,7 @@ test("the Owner gives a free trial: the learner is in for 3 days, then waits aga
   await page.goto("/en/student");
   await expect(page.getByText("Your free trial has ended")).toBeVisible();
   await page.goto("/en/student");
-  await expect(page).not.toHaveURL(/\/en\/home$/);
+  await expect(page).toHaveURL(/\/en$/);
   await owner.reload();
   await expect(row.locator("[data-trial='over']")).toBeVisible();
   // Approving lets them stay for good.

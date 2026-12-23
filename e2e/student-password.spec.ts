@@ -49,7 +49,7 @@ test("a new student gets an app-made username and password and signs in without 
     await expect(student.getByText("Username or password is not right")).toBeVisible();
     await student.getByLabel("Password").fill(password ?? "");
     await student.getByRole("button", { name: "Sign in" }).click();
-    await expect(student).toHaveURL(/\/en\/(student|placement)(\/|$)/, { timeout: 15_000 });
+    await expect(student).toHaveURL(/\/en\/(home|placement)(\/|$)/, { timeout: 15_000 });
 
     // Older cards still work: school code + username + PIN behind the link.
     const old = await (await browser.newContext()).newPage();

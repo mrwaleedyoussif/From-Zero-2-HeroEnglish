@@ -90,7 +90,7 @@ test("a five-column users file makes the school, classes, usernames and password
     await expect(vp).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     const student = await (await browser.newContext()).newPage();
     await passwordSignIn(student, await loginOf("Sara Khalid"));
-    await expect(student).toHaveURL(/\/en\/(student|placement)(\/|$)/, { timeout: 15_000 });
+    await expect(student).toHaveURL(/\/en\/(home|placement)(\/|$)/, { timeout: 15_000 });
 
     // The same file again: everyone is already there.
     await page.goto("/en/owner/users/import");

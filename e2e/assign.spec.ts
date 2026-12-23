@@ -33,7 +33,7 @@ test("a teacher assigns lessons to several students at once, starting from a les
   try {
     await signInByEmail(page, "teacher@demo.linguapath.test");
     // The menu has the page, and every lesson in the list has an Assign button.
-    await page.goto("/en/teacher");
+    await page.goto("/en/home");
     await expect(
       page.locator("[data-taskbar]").getByRole("link", { name: "Assign lessons" }),
     ).toBeVisible();

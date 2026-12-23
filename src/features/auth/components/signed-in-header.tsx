@@ -24,13 +24,10 @@ const initials = (name: string) =>
 export async function SignedInHeader({
   actor,
   extra,
-  switcher,
   under,
 }: {
   actor: Actor;
   extra?: ReactNode;
-  /** The portal switch: its own full-width row on a phone, so no label is cut off. */
-  switcher?: ReactNode;
   /** A small line under the person's name (who is online). */
   under?: ReactNode;
 }) {
@@ -64,7 +61,6 @@ export async function SignedInHeader({
             {t("appName")}
           </Link>
           {extra}
-          {switcher && <div className="hidden min-w-0 sm:block">{switcher}</div>}
         </div>
         {/* Account menu: language, theme and sign-out live behind the initials (no script needed). */}
         <div className="flex shrink-0 flex-col items-end gap-0.5">
@@ -105,7 +101,6 @@ export async function SignedInHeader({
           </details>
           {under}
         </div>
-        {switcher && <div className="w-full min-w-0 sm:hidden">{switcher}</div>}
       </header>
     </>
   );

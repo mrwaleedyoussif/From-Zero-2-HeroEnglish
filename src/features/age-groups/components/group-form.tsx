@@ -7,11 +7,11 @@ import { learnerGroup } from "../queries";
 
 /**
  * Owner, on a learner's page: their General English group (which levels their lessons show).
- * By default it follows the age given in the placement test. The page has checked the right.
+ * By default it follows their grade, or the age given in the placement test. The page has checked the right.
  */
 export async function GroupForm({ userId }: { userId: string }) {
   const t = await getTranslations("Departments");
-  const { group, byHand, fromAge } = await learnerGroup(userId);
+  const { group, byHand, auto } = await learnerGroup(userId);
   return (
     <section
       className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
@@ -29,8 +29,10 @@ export async function GroupForm({ userId }: { userId: string }) {
           className="min-h-11 rounded-xl border border-input bg-background px-3 text-sm"
         >
           <option value="">
-            {fromAge
-              ? t("groupForm.byAge", { group: t(`group.${fromAge}`) })
+            {auto
+              ? t(auto.from === "grade" ? "groupForm.byGrade" : "groupForm.byAge", {
+                  group: t(`group.${auto.group}`),
+                })
               : t("groupForm.noAge")}
           </option>
           {GROUPS.map((g) => (

@@ -15,7 +15,7 @@ test("acceptance: hiding a widget for class 4A removes it only for 4A's teacher"
   test.setTimeout(90_000); // three people sign in by email
   const owner = await (await browser.newContext()).newPage();
   await signInByEmail(owner, "owner@demo.linguapath.test");
-  await expect(owner).toHaveURL(/\/en\/owner$/);
+  await expect(owner).toHaveURL(/\/en\/home$/);
 
   // Owner adds the rule in the Visibility Studio.
   await owner.goto(`/en/owner/visibility?key=${WIDGET}`);
@@ -29,13 +29,13 @@ test("acceptance: hiding a widget for class 4A removes it only for 4A's teacher"
   try {
     const t4a = await (await browser.newContext()).newPage();
     await signInByEmail(t4a, "teacher@demo.linguapath.test");
-    await expect(t4a).toHaveURL(/\/en\/teacher$/);
+    await expect(t4a).toHaveURL(/\/en\/home$/);
     await expect(t4a.locator('[data-widget="widget.teacher.classRoster"]')).toBeVisible();
     await expect(t4a.locator(widget)).toHaveCount(0);
 
     const t4b = await (await browser.newContext()).newPage();
     await signInByEmail(t4b, "teacher.4b@demo.linguapath.test");
-    await expect(t4b).toHaveURL(/\/en\/teacher$/);
+    await expect(t4b).toHaveURL(/\/en\/home$/);
     await expect(t4b.locator(widget)).toBeVisible();
 
     // "Check a person" explains the decision.
@@ -50,15 +50,31 @@ test("acceptance: hiding a widget for class 4A removes it only for 4A's teacher"
   }
 });
 
-test("owner lands on the owner gate and can switch to other gates they hold", async ({ page }) => {
+test("one home page: each person sees the cards and the menu of what they may use", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(60_000);
   await signInByEmail(page, "owner@demo.linguapath.test");
-  await expect(page).toHaveURL(/\/en\/owner$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
   await expect(page.locator('[data-widget="widget.owner.schools"]')).toBeVisible();
-  const switcher = page.getByRole("navigation", { name: "Switch portal" });
-  await expect(switcher.getByRole("link", { name: "Teaching" })).toBeVisible();
-  // A click made while the page is still waking up can be lost on a slow machine: try again.
-  await expect(async () => {
-    await switcher.getByRole("link", { name: "School leadership" }).click();
-    await expect(page).toHaveURL(/\/en\/leadership$/, { timeout: 4000 });
-  }).toPass({ timeout: 20_000 });
+  await expect(page.locator("[data-home-card='/owner/users']")).toBeVisible();
+  // The Owner's other areas wait folded, here and in the menu; messages appear once.
+  await expect(page.locator("[data-home-card$='/messages']")).toHaveCount(1);
+  await expect(page.locator("[data-home-card='/teacher/units']")).toBeHidden();
+  await page.locator("[data-home-section='teacher'] summary").click();
+  await expect(page.locator("[data-home-card='/teacher/units']")).toBeVisible();
+  await page.locator("[data-menu-button]").click();
+  const menu = page.locator("#side-menu");
+  await menu.locator("[data-side-section] summary", { hasText: "School leadership" }).click();
+  await menu.locator("a[href='/en/leadership']").click();
+  await expect(page).toHaveURL(/\/en\/leadership$/);
+
+  // A teacher sees teaching pages and nothing of the Owner's.
+  const teacher = await (await browser.newContext()).newPage();
+  await signInByEmail(teacher, "teacher@demo.linguapath.test");
+  await expect(teacher.locator("[data-home-card='/teacher/units']")).toBeVisible();
+  await expect(teacher.locator("a[href*='/owner']")).toHaveCount(0);
+  await teacher.goto("/en/teacher");
+  await expect(teacher).toHaveURL(/\/en\/home$/);
 });

@@ -21,8 +21,8 @@ export const leadershipGate = defineGate({
     },
     { key: "nav.leadership.reports", href: "/leadership/reports", permission: "reports:view" },
     { key: "nav.leadership.roster", href: "/leadership/roster", permission: "classes:remove" },
-    { key: "nav.leadership.calendar", main: true, href: "/leadership/calendar" },
-    { key: "nav.leadership.messages", main: true, href: "/leadership/messages" },
+    { key: "nav.leadership.calendar", shared: true, main: true, href: "/leadership/calendar" },
+    { key: "nav.leadership.messages", shared: true, main: true, href: "/leadership/messages" },
   ],
   homeWidgets: [
     "widget.leadership.headline",

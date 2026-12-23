@@ -93,7 +93,7 @@ Until `APP_URL` is set, both workflows stay switched off.
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run owner:create -- --email you@example.com --name "Your Name"
    ```
-2. Open `https://<your domain>/en/login`, enter that email, click the link in the email.
+2. Open `https://<your domain>/en`, enter that email, press "Email me a sign-in link", then click the link in the email.
 3. Owner console → **Integrations** → *Connect Google* → *Create Drive folders* (makes `LinguaPath/00_Config … 06_Backups`).
 4. Put your content sheets (Departments, Skills, Passages, Questions, Lessons, CutScores, Badges — see
    `docs/DATA_TEMPLATES.md`) in `LinguaPath/01_Content` and media in `02_Media`, then **Content → Check sheets → Apply**.

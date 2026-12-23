@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { StageLinks } from "@/features/age-groups/components/stage-links";
+import { isGroup } from "@/features/age-groups/groups";
 import { CATALOG } from "@/features/departments/catalog";
 import { LevelRoad } from "@/features/units/components/level-road";
 import { UnitGroups } from "@/features/units/components/unit-group";
@@ -23,7 +25,7 @@ export default async function UnitsPage({
   searchParams,
 }: PageProps<"/[locale]/student/units/[strand]">) {
   const { locale, strand } = await params;
-  const { recommend, class: classId, at } = await searchParams;
+  const { recommend, class: classId, at, stage: asked } = await searchParams;
   setRequestLocale(locale);
   const actor = await requirePermission(locale, "learning:self", "page.student.units");
   if (!/^[A-Z]{1,8}$/.test(strand) || !(await mayOpenStrand(actor, strand))) notFound();
@@ -35,7 +37,10 @@ export default async function UnitsPage({
   const department = Object.values(CATALOG)
     .flat()
     .find((d) => d.strand === strand);
-  const units = await strandUnits(actor, strand);
+  // General English is divided into three stages; staff may look at one at a time.
+  const staff = department?.division === "general" && (await canSomewhere(actor, "content:view"));
+  const stage = staff && isGroup(asked) ? asked : undefined;
+  const units = await strandUnits(actor, strand, stage);
   const done = units.filter((u) => u.done).length;
   const lessons = units.some((u) => u.lessonOf);
   // Where to carry on: the first lesson or unit that is open and not finished.
@@ -67,6 +72,7 @@ export default async function UnitsPage({
           ) : undefined
         }
       />
+      {staff && <StageLinks here={here} stage={stage} />}
       {mayRecommend && recommend && (
         <RecommendUnit
           actor={actor}

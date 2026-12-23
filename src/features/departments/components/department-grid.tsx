@@ -17,7 +17,10 @@ export async function DepartmentGrid({
   studentId,
   division,
   heading: Heading = "h3",
+  stage,
 }: {
+  /** Open the lessons at one stage's levels (staff looking at young learners, teens, adults). */
+  stage?: string;
   /** Only this division's departments (Exam Preparation, General English, the school's own). */
   division?: Division;
   /** A learner's own list: less whatever has been kept from this student. */
@@ -81,7 +84,7 @@ export async function DepartmentGrid({
                 </span>
               ) : linked && departmentHref(d) ? (
                 <Link
-                  href={departmentHref(d) ?? ""}
+                  href={`${departmentHref(d)}${stage && d.strand ? `?stage=${stage}` : ""}`}
                   className="dept-soon inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-sm font-bold underline-offset-2 hover:underline"
                 >
                   {t("open")} →

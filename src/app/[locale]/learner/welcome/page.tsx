@@ -14,7 +14,7 @@ export default async function LearnerWelcomePage({
   setRequestLocale(locale);
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return redirect({ href: "/learner", locale });
+  if (!data.user) return redirect({ href: { pathname: "/", query: { join: "1" } }, locale });
   // Service role: a learner who is waiting for approval can't see their own row.
   const { data: profile } = await createAdminClient()
     .from("profiles")

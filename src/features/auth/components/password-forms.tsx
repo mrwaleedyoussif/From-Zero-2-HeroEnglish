@@ -1,66 +1,15 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useActionState } from "react";
+import { useTranslations } from "next-intl";
+import { useActionState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SecretInput } from "@/components/secret-input";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { FormState } from "../actions";
-import { passwordSignIn, setPassword } from "../password-actions";
+import { setPassword } from "../password-actions";
 
 const initial: FormState = { status: "idle" };
-
-/** Sign in with email and password: for staff who set one in Account → Password. */
-export function PasswordSignIn() {
-  const t = useTranslations("Auth");
-  const locale = useLocale();
-  const [state, action, pending] = useActionState(passwordSignIn, initial);
-  return (
-    <form
-      action={action}
-      className="flex flex-col gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        startTransition(() => action(data));
-      }}
-    >
-      <input type="hidden" name="locale" value={locale} />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="pw-email">{t("passwordEmail")}</Label>
-        <Input
-          id="pw-email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          dir="ltr"
-          defaultValue={state.values?.email}
-          required
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="pw-password">{t("password")}</Label>
-        <SecretInput
-          id="pw-password"
-          name="password"
-          autoComplete="current-password"
-          dir="ltr"
-          required
-        />
-      </div>
-      {state.status === "error" && state.message && (
-        <p role="alert" className="text-sm text-destructive">
-          {t(`errors.${state.message}`)}
-        </p>
-      )}
-      <Button type="submit" disabled={pending}>
-        {t("passwordSignIn")}
-      </Button>
-    </form>
-  );
-}
 
 /** Choose or change the password used on the sign-in page. */
 export function SetPasswordForm() {

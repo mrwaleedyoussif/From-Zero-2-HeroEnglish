@@ -1,5 +1,6 @@
 /**
- * A gate is a portal (SPEC §4) — its own layout, nav, theme and home dashboard.
+ * A gate is a portal (SPEC §4) — its own nav, theme and dashboard. Everyone signs in to one home
+ * page (/home) and one menu, made of the gates they may enter: see person-menu.ts.
  * Entry is a permission (`gate:<key>`), never a role name, so the Owner controls it in
  * the Roles matrix. A gate can also be hidden with visibility key `gate.<key>`.
  */
@@ -14,6 +15,8 @@ export interface GateNavItem {
   group?: string;
   /** A main page: one of the few shortcuts in the side menu (the task bar holds every page). */
   main?: boolean;
+  /** The same page in every portal (messages, calendar): one link is enough in a person's menu. */
+  shared?: boolean;
 }
 
 /** Blocks a gate may show above its menu (see gates/components/sidebar-extras.tsx). */

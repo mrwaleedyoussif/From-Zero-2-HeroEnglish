@@ -6,7 +6,7 @@ test("owner: a short task bar, a menu of every page that closes by itself, and g
   page,
 }) => {
   await signInByEmail(page, "owner@demo.linguapath.test");
-  await page.goto("/en/owner");
+  await page.goto("/en/home");
 
   // The top bar fills the screen with the app, and gives the browser back.
   const full = page.locator("[data-full-screen]");
@@ -54,7 +54,7 @@ test("owner: a short task bar, a menu of every page that closes by itself, and g
   // Phone: the bar fits the screen without scrolling; "More" reaches every other page, and
   // the open page then has its own place on the bar.
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto("/en/owner");
+  await page.goto("/en/home");
   expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await bar.getByRole("link").filter({ visible: true }).count()).toBeLessThanOrEqual(4);
   await page.locator("[data-bar-more]").click();

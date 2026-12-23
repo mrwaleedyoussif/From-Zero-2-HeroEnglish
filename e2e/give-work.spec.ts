@@ -94,7 +94,7 @@ test("from a student's page a teacher assigns a unit and recommends a skill", as
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     const pick = page.locator("[data-recommended='RW-A1-U08']");
     await expect(pick.locator("[data-work-tag='required']")).toContainText("Required");
   } finally {

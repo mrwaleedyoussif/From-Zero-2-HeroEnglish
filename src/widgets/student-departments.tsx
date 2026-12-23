@@ -1,7 +1,7 @@
 import { GraduationCap, Languages, School } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { groupTop } from "@/features/age-groups/groups";
+import { GROUPS, groupTop } from "@/features/age-groups/groups";
 import { learnerGroup } from "@/features/age-groups/queries";
 import { audienceFor, type Department, type Division } from "@/features/departments/catalog";
 import { DepartmentGrid } from "@/features/departments/components/department-grid";
@@ -74,7 +74,28 @@ export async function StudentDepartmentsWidget(props: WidgetProps) {
               </h2>
               <p className="text-sm text-muted-foreground">{note[division]}</p>
             </div>
-            <DepartmentGrid audience="all" all={items} locale={locale} linked />
+            {division === "general" && staff ? (
+              GROUPS.map((g) => (
+                <details
+                  key={g}
+                  open={g === "Y"}
+                  data-stage={g}
+                  className="rounded-2xl border border-border bg-card p-4 open:pb-5"
+                >
+                  <summary className="min-h-11 cursor-pointer content-center font-bold">
+                    {t(`group.${g}`)}{" "}
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {t("division.levels", { top: groupTop(g) })}
+                    </span>
+                  </summary>
+                  <div className="pt-3">
+                    <DepartmentGrid audience="all" all={items} locale={locale} linked stage={g} />
+                  </div>
+                </details>
+              ))
+            ) : (
+              <DepartmentGrid audience="all" all={items} locale={locale} linked />
+            )}
           </section>
         );
       })}

@@ -24,7 +24,7 @@ test("no script is blocked by the CSP and the pages hydrate", async ({ page }) =
       problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
-  for (const path of ["/en", "/ar/login", "/en/student-login"]) {
+  for (const path of ["/en", "/ar", "/en?join=1"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }
@@ -37,7 +37,7 @@ test("no script is blocked by the CSP and the pages hydrate", async ({ page }) =
 
 test("signed-out visitors can't reach portals or private data", async ({ page, request }) => {
   await page.goto("/en/student");
-  await expect(page).toHaveURL(/\/(en\/)?(login|student-login)/);
+  await expect(page).toHaveURL(/\/en$/);
   for (const path of ["/api/export/classes", "/api/media/00000000-0000-4000-8000-000000000000"])
     expect([401, 404]).toContain((await request.get(path)).status());
   expect((await request.post("/api/cron/tick")).status()).toBe(401);

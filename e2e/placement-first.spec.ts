@@ -160,7 +160,7 @@ test("a school student without a level takes the test first, then waits for the 
   await expect(page.locator("[data-waiting-result]")).toBeVisible();
   sql(`insert into learning_approvals (user_id) select id from profiles where username = 'omar.s'`);
   await page.locator("[data-waiting-check]").click();
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 });
 
 test("after the result: a writing task waits for the Owner's approval, a speaking task to say", async ({
@@ -174,7 +174,7 @@ test("after the result: a writing task waits for the Owner's approval, a speakin
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
   await page.goto("/en/placement");
   const latest = await quickTest(page);
   const result = page.url();
@@ -200,8 +200,11 @@ test("after the result: a writing task waits for the Owner's approval, a speakin
       .first(),
   ).toBeVisible();
 
-  // Someone else with the result link sees the result but not the tasks.
+  // The result link asks a visitor to sign in; someone else signed in sees the result, not the tasks.
   const other = await (await browser.newContext()).newPage();
+  await other.goto(result);
+  await expect(other).toHaveURL(/\/en$/);
+  await signInByEmail(other, "teacher@demo.linguapath.test");
   await other.goto(result);
   await expect(other.locator("[data-free-result]").first()).toBeVisible();
   await expect(other.locator("[data-free-tasks]")).toHaveCount(0);

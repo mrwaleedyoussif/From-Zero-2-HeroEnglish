@@ -83,7 +83,7 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByText("This email already has an account")).toBeVisible();
   await page.goto("/en/student");
-  await expect(page).not.toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en$/);
 
   const owner = await (await browser.newContext()).newPage();
   await signInAsOwner(owner);
@@ -93,8 +93,10 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await expect(row).toHaveCount(0);
 
   await signInWith(page, login);
-  await expect(page).toHaveURL(/\/en\/student$/);
-  await expect(page.getByText("Signed in as Layla Learner")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/home$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Welcome, Layla Learner" }),
+  ).toBeVisible();
 
   // The learner is the Owner's alone until the Owner gives them to a teacher, and can be taken back.
   await owner.reload();
@@ -107,7 +109,7 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   await owner.locator("[data-unassign]").first().click();
   await expect(mine).toContainText("Seen by you only");
   await page.goto("/en/owner/users");
-  await expect(page).toHaveURL(/\/en\/student$/); // a learner never reaches staff pages
+  await expect(page).toHaveURL(/\/en\/home$/); // a learner never reaches staff pages
 });
 
 test("the Owner gives a free trial: the learner is in for 3 days, then waits again", async ({
@@ -136,21 +138,21 @@ test("the Owner gives a free trial: the learner is in for 3 days, then waits aga
   expect(days).toBe("3");
 
   await signInWith(page, login);
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
   // The three days pass: the next page says the trial is over, and the account waits again.
   sql(`update learner_requests r set trial_ends_at = now() - interval '1 minute'
        from profiles p where p.id = r.user_id and p.email = '${email}'`);
   await page.goto("/en/student");
   await expect(page.getByText("Your free trial has ended")).toBeVisible();
   await page.goto("/en/student");
-  await expect(page).not.toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en$/);
   await owner.reload();
   await expect(row.locator("[data-trial='over']")).toBeVisible();
   // Approving lets them stay for good.
   await row.getByRole("button", { name: "Approve" }).click();
   await expect(row).toHaveCount(0);
   await signInWith(page, login);
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 });
 
 test("an invitation code lets a learner in at once, until its places run out", async ({
@@ -181,7 +183,7 @@ test("an invitation code lets a learner in at once, until its places run out", a
   // In at once: the free placement test comes first, and may be skipped.
   await expect(page).toHaveURL(/\/en\/placement$/);
   await page.locator("[data-free-skip]").click();
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 
   // The one place is taken: the next person with the same code is refused.
   await owner.reload();

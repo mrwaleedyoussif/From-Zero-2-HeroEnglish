@@ -12,7 +12,7 @@ async function studentSignIn(page: import("@playwright/test").Page) {
   await page.getByLabel("Username").fill("omar.s");
   await page.getByLabel("PIN (6 digits)").fill("246810");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
 }
 
 test("a teacher writes to a class inside the app; the student reads it and cannot write; both show as online", async ({

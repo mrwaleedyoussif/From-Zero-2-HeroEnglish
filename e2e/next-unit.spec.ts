@@ -36,7 +36,7 @@ test("a shadowing unit has a way on: finish it, go to the next unit, and come ba
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
 
     // Nothing to answer here, and the next unit is still closed: one button finishes and moves on.
     await page.goto("/en/student/units/SH/SH-A1-U01");

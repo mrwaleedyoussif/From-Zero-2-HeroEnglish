@@ -12,20 +12,22 @@ import { freePlaced } from "@/features/free-placement/placed";
 import { Review } from "@/features/free-placement/components/review";
 import { TasksPanel } from "@/features/free-placement/components/tasks-panel";
 import { itemContents } from "@/features/free-placement/pool";
-import { Link } from "@/i18n/navigation";
+import { signedUp } from "@/features/free-placement/signed";
+import { Link, redirect } from "@/i18n/navigation";
 import { getActor } from "@/lib/auth/session";
 import { routing } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false } };
 
-/** Public: a finished test's result. Whoever holds the link can open it again. */
+/** A finished test's result: anyone signed in who holds the link can open it again. */
 export default async function FreePlacementResultPage({
   params,
 }: PageProps<"/[locale]/placement/result/[id]">) {
   const { locale, id } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  if (!(await signedUp())) redirect({ href: "/", locale });
   const sitting = await finishedSitting(id);
   if (!sitting?.result) notFound();
   const t = await getTranslations("FreeTest");

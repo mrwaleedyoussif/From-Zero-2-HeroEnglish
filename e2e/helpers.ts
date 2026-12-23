@@ -34,12 +34,12 @@ export async function mailLink(email: string, since: number): Promise<string> {
 /** Staff sign-in via magic link, read from the local Mailpit inbox (local Supabase only). */
 export async function signInByEmail(page: Page, email: string): Promise<void> {
   const since = Date.now() - 1000;
-  await page.goto("/en/login");
-  await page.getByLabel("Work email").fill(email);
+  await page.goto("/en");
+  await page.getByLabel("Username or email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByText("Check your inbox")).toBeVisible();
 
   const link = await mailLink(email, since);
   await page.goto(link);
-  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/en\/(home|placement|learner)/);
 }

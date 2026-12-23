@@ -15,8 +15,8 @@ export const studentGate = defineGate({
       href: "/student/lessons",
       permission: "learning:self",
     },
-    { key: "nav.student.calendar", main: true, href: "/student/calendar" },
-    { key: "nav.student.messages", main: true, href: "/student/messages" },
+    { key: "nav.student.calendar", shared: true, main: true, href: "/student/calendar" },
+    { key: "nav.student.messages", shared: true, main: true, href: "/student/messages" },
     { key: "nav.student.placement", href: "/student/placement", permission: "placement:take" },
     {
       key: "nav.student.rewards",

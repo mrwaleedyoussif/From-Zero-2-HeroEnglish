@@ -16,9 +16,9 @@ describe("one-time code email", () => {
   });
 
   it("tells an approved learner where to sign in, in both languages", () => {
-    const m = approvedEmail("a@b.test", "https://x.test/ar/learner", "ar");
+    const m = approvedEmail("a@b.test", "https://x.test/ar", "ar");
     expect(m.subject).toContain("تمت الموافقة");
-    expect(m.html).toContain('href="https://x.test/ar/learner"');
+    expect(m.html).toContain('href="https://x.test/ar"');
     expect(m.text).toContain("You're in!");
   });
 });

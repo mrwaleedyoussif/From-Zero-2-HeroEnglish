@@ -44,7 +44,11 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await expect(teacher).toHaveURL(/\/en\/teacher\/monitor$/);
 
     // A student of the teacher's classes, and a unit by its title (Ctrl+K opens it too).
-    await teacher.keyboard.press("Control+k");
+    // (Pressed in the instant the new page's header takes over it is lost: press again.)
+    await expect(async () => {
+      await teacher.keyboard.press("Control+k");
+      await expect(teacher.locator("[data-find-input]")).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
     await teacher.locator("[data-find-input]").fill("omar");
     await expect(results.locator(`[data-find-hit='/teacher/groups/${omar}']`)).toContainText(
       "Omar",
@@ -64,7 +68,7 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await page.getByLabel("Username").fill("omar.s");
     await page.getByLabel("PIN (6 digits)").fill("246810");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/en\/student$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
     await openFind(page);
     await page.locator("[data-find-input]").fill("rew");
     await expect(page.locator("[data-find-hit='/student/rewards']")).toBeVisible();

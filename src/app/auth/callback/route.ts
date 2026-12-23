@@ -15,11 +15,11 @@ export async function GET(request: NextRequest) {
   const locale = routing.locales.find((l) => l === requested) ?? routing.defaultLocale;
   const code = searchParams.get("code");
   const fail = (error: string) =>
-    NextResponse.redirect(new URL(`/${locale}/login?error=${error}`, origin));
+    NextResponse.redirect(new URL(`/${locale}?error=${error}`, origin));
 
   // No code: an invitation link (tokens in the URL fragment, which only the browser sees) or a
   // dead link. The sign-in page finishes the first and explains the second.
-  if (!code) return NextResponse.redirect(new URL(`/${locale}/login?link=1`, origin));
+  if (!code) return NextResponse.redirect(new URL(`/${locale}?link=1`, origin));
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);

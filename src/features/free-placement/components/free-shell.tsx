@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app-nav";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { PublicSidebar } from "@/components/public-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "@/features/home/home.css";
 import "@/features/home/home-cards.css";
@@ -11,11 +10,8 @@ import "../free-test.css";
 /** The frame of the free placement test's pages, in the public pages' look. */
 export function FreeShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="z2h fp dark flex min-h-dvh flex-1 flex-col md:flex-row">
-      <div className="fp-noprint contents">
-        <PublicSidebar />
-      </div>
-      <div className="relative flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+    <div className="z2h fp dark flex min-h-dvh flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="z2h-aurora">
           <i />
           <i />

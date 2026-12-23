@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app-nav";
-import { PublicSidebar } from "@/components/public-sidebar";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/i18n/navigation";
@@ -41,9 +40,8 @@ export function AuthShell({
   badge?: ReactNode;
 }) {
   return (
-    <div className="z2h dark flex min-h-dvh flex-1 flex-col md:flex-row">
-      <PublicSidebar />
-      <main className="relative flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+    <div className="z2h dark flex min-h-dvh flex-1 flex-col">
+      <main className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="z2h-aurora">
           <i />
           <i />

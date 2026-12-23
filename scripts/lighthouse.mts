@@ -13,10 +13,10 @@ import { chromium } from "playwright";
 const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 const chrome = process.env.CHROME_PATH ?? "/opt/pw-browsers/chromium";
 const pages = process.env.LH_PAGES?.split(",") ?? [
-  "/en/student",
+  "/en/home",
   "/en/student/lessons",
   "/en/student/rewards",
-  "/ar/student",
+  "/ar/home",
   "/ar/student/lessons",
 ];
 const MIN = 90;
@@ -24,12 +24,13 @@ const MIN = 90;
 const browser = await chromium.launch({ executablePath: chrome });
 const context = await browser.newContext();
 const page = await context.newPage();
-await page.goto(`${base}/en/student-login`);
+await page.goto(`${base}/en`);
+await page.locator("[data-code-toggle]").click();
 await page.getByLabel("School code").fill("riy01");
 await page.getByLabel("Username").fill("sara.k");
 await page.getByLabel("PIN (6 digits)").fill("246810");
 await page.getByRole("button", { name: "Sign in" }).click();
-await page.waitForURL(/\/en\/student$/);
+await page.waitForURL(/\/en\/home$/);
 const cookie = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
 await browser.close();
 

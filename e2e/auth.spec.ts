@@ -31,26 +31,26 @@ test("student signs in with school code, username and PIN", async ({ page }) => 
   await expect(pin).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Sign in" }).click();
   // Lands on the student gate (highest-priority gate the student may enter).
-  await expect(page).toHaveURL(/\/en\/student$/);
-  await expect(page.getByText("Signed in as Omar Saleh")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/home$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome, Omar Saleh" })).toBeVisible();
 
   // Students cannot enter the owner gate: they are sent back to their own gate.
   await page.goto("/en/owner/users");
-  await expect(page).toHaveURL(/\/en\/student$/);
+  await expect(page).toHaveURL(/\/en\/home$/);
 });
 
 test("an Arabic reader gets the portal in Arabic after signing in", async ({ page }) => {
   await page.goto("/ar/student-login");
   await page.locator("[data-code-toggle]").click();
   await page.locator("#schoolCode").fill("riy01");
-  await page.locator("#username").fill("omar.s");
+  await page.locator("#who").fill("omar.s");
   await page.locator('input[name="pin"]').fill("246810");
-  await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/ar\/student$/);
+  await page.locator('[data-sign-in] button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/ar\/home$/);
   // Pages after sign-in once fell back to English: the page's language was not passed on.
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("تعلّمي");
-  await expect(page.getByRole("link", { name: "دروسي" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/مرحب/);
+  await expect(page.locator("[data-home-card='/student/lessons']")).toBeVisible();
   // No sideways scrolling on a phone.
   await page.setViewportSize({ width: 390, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -58,7 +58,7 @@ test("an Arabic reader gets the portal in Arabic after signing in", async ({ pag
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/en/owner/roles");
-  await expect(page).toHaveURL(/\/en\/login$/);
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("Andalus staff are invited by their school email and sign in from the invitation", async ({
@@ -84,8 +84,10 @@ test("Andalus staff are invited by their school email and sign in from the invit
     // The invitation link carries its tokens in the URL fragment (no PKCE code).
     const invited = await (await browser.newContext()).newPage();
     await invited.goto(await mailLink(email, since));
-    await expect(invited).toHaveURL(/\/en\/leadership$/);
-    await expect(invited.getByText("Signed in as Invited Principal")).toBeVisible();
+    await expect(invited).toHaveURL(/\/en\/home$/);
+    await expect(
+      invited.getByRole("heading", { level: 1, name: "Welcome, Invited Principal" }),
+    ).toBeVisible();
   } finally {
     sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
@@ -110,13 +112,14 @@ test("other staff get a username and a strong password instead of an email", asy
   await helper.getByLabel("Username").fill(username ?? "");
   await helper.getByLabel("Password").fill(password ?? "");
   await helper.getByRole("button", { name: "Sign in" }).click();
-  await expect(helper).toHaveURL(/\/en\/leadership$/, { timeout: 15_000 });
+  await expect(helper).toHaveURL(/\/en\/home$/, { timeout: 15_000 });
   sql(
     "delete from auth.users where id in (select id from profiles where full_name = 'Platform Helper')",
   );
 });
 
 test("staff can set a password and then sign in with it, without an email", async ({ page }) => {
+  const password = `a-long-school-password-${Date.now()}`; // never the one saved by an earlier run
   await signInByEmail(page, "principal@demo.linguapath.test");
   await page.goto("/en/account");
   await page.getByLabel("New password").fill("short");
@@ -126,20 +129,48 @@ test("staff can set a password and then sign in with it, without an email", asyn
   await expect(page.locator("main form").getByRole("alert")).toContainText(
     "at least 10 characters",
   );
-  await page.getByLabel("New password").fill("a-long-school-password");
-  await page.getByLabel("Type it again").fill("a-long-school-password");
+  await page.getByLabel("New password").fill(password);
+  await page.getByLabel("Type it again").fill(password);
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page.locator("main form").getByRole("status")).toContainText("Password saved");
 
   await page.context().clearCookies();
-  await page.goto("/en/login");
-  await page.getByText("Sign in with a password instead").click();
-  const form = page.locator("[data-password-signin]");
-  await form.getByLabel("Your email").fill("principal@demo.linguapath.test");
+  await page.goto("/en");
+  const form = page.locator("[data-sign-in]");
+  await form.getByLabel("Username or email").fill("principal@demo.linguapath.test");
   await form.getByLabel("Password").fill("not-the-password");
-  await form.getByRole("button", { name: "Sign in" }).click();
+  await form.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(form.getByRole("alert")).toContainText("don't match");
-  await form.getByLabel("Password").fill("a-long-school-password");
-  await form.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/en\/leadership$/);
+  await expect(form.getByLabel("Username or email")).toHaveValue("principal@demo.linguapath.test");
+  await form.getByLabel("Password").fill(password);
+  await form.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/home$/);
+});
+
+test("old sign-in addresses lead to the one sign-in page", async ({ page }) => {
+  await page.goto("/en/login?error=no_account");
+  await expect(page).toHaveURL(/\/en\?error=no_account$/);
+  await expect(page.getByRole("alert").first()).toContainText("no Zero-2-Hero English account");
+  await page.goto("/ar/student-login?school=riy01");
+  await expect(page).toHaveURL(/\/ar\?school=riy01$/);
+  await expect(page.locator("#schoolCode")).toHaveValue("RIY01");
+  await page.goto("/en/learner");
+  await expect(page).toHaveURL(/\/en\?join=1$/);
+  await expect(page.locator("[data-entry='signUp']")).toBeVisible();
+});
+
+test("someone not signed in can open the sign-in page only", async ({ page }) => {
+  for (const path of [
+    "/departments/general",
+    "/placement",
+    "/placement/test",
+    "/home",
+    "/student",
+    "/teacher/units",
+    "/account",
+  ]) {
+    await page.goto(`/en${path}`);
+    await expect(page, path).toHaveURL(/\/en$/);
+    await expect(page.locator("[data-sign-in]")).toBeVisible();
+  }
 });

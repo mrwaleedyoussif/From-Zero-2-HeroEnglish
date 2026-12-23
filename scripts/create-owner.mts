@@ -6,7 +6,7 @@
  * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment
  * (e.g. `node --env-file=.env.local …`). Uses the service role because no Owner exists yet
  * to authorise the change; the audit log records it with no actor. Safe to re-run.
- * After this, sign in at /login with that email (magic link) or Google.
+ * After this, sign in on the front page with that email (magic link) or Google.
  */
 import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
@@ -80,7 +80,7 @@ async function main(address: string) {
       .insert({ user_id: id, role_id: role.id, scope_type: "platform" });
     if (grant.error) throw grant.error;
   }
-  console.log(`Owner ready: ${address}. Sign in at /login.`);
+  console.log(`Owner ready: ${address}. Sign in on the front page.`);
 }
 
 main(email).catch((e: unknown) => {

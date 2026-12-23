@@ -18,24 +18,20 @@ const FLOATERS = [
   ["★", 93, 8, "violet"],
 ] as const;
 
-/** The home page: the logo, the schools, then signing in or signing up (children). */
+/** The front page: the logo, the way in (children), then the schools. */
 export function HomeExperience({
   texts,
   controls,
-  sidebar,
   children,
 }: {
   texts: HomeTexts;
   controls: ReactNode;
-  /** The public menu, beside the page (a bar at the bottom on phones). */
-  sidebar: ReactNode;
   children: ReactNode;
 }) {
   const t = texts.main.copy;
   return (
-    <div className="z2h dark flex min-h-dvh flex-1 flex-col md:flex-row">
-      {sidebar}
-      <div className="relative flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+    <div className="z2h dark flex min-h-dvh flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="z2h-aurora">
           <i />
           <i />
@@ -77,7 +73,7 @@ export function HomeExperience({
 
           <SchoolStrip texts={texts} />
           <footer className="mt-auto flex flex-col items-center gap-3 pt-6 text-center text-sm text-[var(--z-soft)]">
-            <div className="w-full max-w-xs md:hidden">
+            <div className="w-full max-w-xs">
               <InstallApp />
             </div>
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#13284a] py-1.5 ps-1.5 pe-5 text-[#dbe4f5]">

@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import type { Actor } from "@/lib/auth/session";
 import type { GateConfig } from "../types";
 import { navBadges } from "../nav-badges";
-import { navItemsFor } from "../nav-items";
+import { menuLabel } from "../merge-sections";
+import { menuFor } from "../person-menu";
 import { GateSidebar } from "./gate-sidebar";
 import { SidebarExtras } from "./sidebar-extras";
 
@@ -16,15 +17,16 @@ const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
-/** Nav items from the gate config, minus hidden ones and ones the user lacks permission for. */
-export async function GateNav({ gate, actor }: { gate: GateConfig; actor: Actor }) {
+/** The person's one menu: home, their first gate's pages, then a section for each other gate. */
+export async function GateNav({ gates, actor }: { gates: readonly GateConfig[]; actor: Actor }) {
   const t = await getTranslations("Registry");
   const tg = await getTranslations("Gates");
-  const items = await navItemsFor(actor, gate);
-  if (items.length <= 1) return null;
-  const badges = await navBadges(actor, gate.key);
+  const [first] = gates;
+  const sections = await menuFor(actor, gates);
+  if (!first || sections.length === 0) return null;
+  const badges = await navBadges(actor, first.key);
   const name = actor.effective.full_name;
-  const blocks = gate.sidebar ?? [];
+  const blocks = first.sidebar ?? [];
 
   return (
     <GateSidebar
@@ -35,19 +37,25 @@ export async function GateNav({ gate, actor }: { gate: GateConfig; actor: Actor 
         more: tg("more"),
         shortcuts: tg("shortcuts"),
       }}
-      profile={{ initials: initials(name), name, line: t(`gate.${gate.key}`) }}
+      profile={{ initials: initials(name), name, line: t(`gate.${first.key}`) }}
       extra={{
         top: <SidebarExtras blocks={blocks.filter((b) => b === "continue")} actor={actor} />,
         bottom: <SidebarExtras blocks={blocks.filter((b) => b !== "continue")} actor={actor} />,
       }}
-      items={items.map((item) => ({
-        href: item.href,
-        label: t(item.key),
-        icon: item.key.split(".").at(-1) ?? "",
-        group: item.group ? tg(`groups.${item.group}`) : undefined,
-        badge: badges[item.key],
-        main: item.main,
-      }))}
+      items={[
+        { href: "/home", label: tg("home"), icon: "home", main: true },
+        ...sections.flatMap(({ gate, items }) =>
+          items.map((item) => ({
+            href: item.href,
+            label: t(menuLabel(gate, item)),
+            icon: item.key.split(".").at(-1) ?? "",
+            section: gate.key === first.key ? undefined : t(`gate.${gate.key}`),
+            badge: badges[item.key],
+            // The bar holds the main pages of the person's first gate only, so it stays short.
+            main: gate.key === first.key && item.main,
+          })),
+        ),
+      ]}
     />
   );
 }

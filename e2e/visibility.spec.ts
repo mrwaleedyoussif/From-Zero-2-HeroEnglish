@@ -12,6 +12,7 @@ const widget = `[data-widget="${WIDGET}"]`;
 test("acceptance: hiding a widget for class 4A removes it only for 4A's teacher", async ({
   browser,
 }) => {
+  test.setTimeout(90_000); // three people sign in by email
   const owner = await (await browser.newContext()).newPage();
   await signInByEmail(owner, "owner@demo.linguapath.test");
   await expect(owner).toHaveURL(/\/en\/owner$/);

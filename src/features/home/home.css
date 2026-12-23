@@ -27,7 +27,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  filter: blur(70px);
+  overflow: hidden;
 }
 .z2h-aurora i {
   position: absolute;
@@ -35,24 +35,28 @@
   height: 46vmax;
   border-radius: 50%;
   opacity: 0.55;
+  /* Soft edges come from the gradient itself: a blur filter over moving shapes made phones
+     repaint the whole screen on every frame. */
+  background: radial-gradient(closest-side, var(--c), transparent);
+  will-change: transform;
   animation: z2h-orbit 16s ease-in-out infinite alternate;
 }
 .z2h-aurora i:nth-child(1) {
   top: -18vmax;
   left: -12vmax;
-  background: #2563eb;
+  --c: #2563eb;
 }
 .z2h-aurora i:nth-child(2) {
   right: -16vmax;
   top: 4vmax;
-  background: #7c3aed;
+  --c: #7c3aed;
   animation-duration: 21s;
   animation-delay: -6s;
 }
 .z2h-aurora i:nth-child(3) {
   bottom: -22vmax;
   left: 12vmax;
-  background: #db2777;
+  --c: #db2777;
   opacity: 0.35;
   animation-duration: 19s;
   animation-delay: -3s;
@@ -60,7 +64,7 @@
 .z2h-aurora i:nth-child(4) {
   right: -8vmax;
   bottom: -20vmax;
-  background: #f59e0b;
+  --c: #f59e0b;
   opacity: 0.4;
   animation-duration: 24s;
   animation-delay: -10s;
@@ -94,7 +98,7 @@
   inset: 0;
   background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.7) 50%, transparent 58%);
   background-size: 250% 100%;
-  mask: url("/brand/wordmark.webp") center / contain no-repeat;
+  mask: url("/brand/wordmark-512.webp") center / contain no-repeat;
   animation:
     z2h-sheen 5s ease-in-out infinite,
     z2h-float 6s ease-in-out infinite;
@@ -137,8 +141,7 @@
 }
 @keyframes z2h-pop {
   from {
-    opacity: 0;
-    transform: scale(0.7) rotate(-4deg);
+    transform: scale(0.85) rotate(-3deg);
   }
 }
 @keyframes z2h-sheen {

@@ -1,3 +1,4 @@
+import { studentOverview } from "@/features/placement/queries";
 import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { audienceFor, departmentHref } from "@/features/departments/catalog";
@@ -21,7 +22,11 @@ async function Continue({ actor }: { actor: Actor }) {
     .select("student_id", { count: "exact", head: true })
     .eq("student_id", actor.effective.id);
   // While the level test is switched off, Continue always leads to learning.
-  const placed = (count ?? 0) > 0 || !(await isVisible(actor, "module.placement"));
+  // So does a student with no test to take (the home page says the same).
+  const placed =
+    (count ?? 0) > 0 ||
+    !(await isVisible(actor, "module.placement")) ||
+    !(await studentOverview(actor)).some((d) => d.placement?.ok || d.progress?.ok);
   // The same next step as the home page: the teacher's work, else the unfinished unit.
   const step = await nextStep(actor);
   return (

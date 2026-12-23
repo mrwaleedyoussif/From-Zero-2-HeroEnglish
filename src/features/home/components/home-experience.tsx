@@ -62,11 +62,12 @@ export function HomeExperience({
           <h1 className="sr-only">{t.brand}</h1>
           <div className="z2h-logo-wrap w-full max-w-64">
             <Image
-              src="/brand/wordmark.webp"
+              src="/brand/wordmark-512.webp"
               alt=""
-              width={900}
-              height={589}
+              width={512}
+              height={335}
               priority
+              unoptimized
               className="z2h-logo h-auto w-full"
             />
           </div>
@@ -87,12 +88,14 @@ export function HomeExperience({
                 height={48}
                 className="size-12 rounded-full border-2 border-[var(--z-gold)] object-cover"
               />
-              <span>
-                {t.designedBy} <strong className="text-white">{t.designer}</strong>
+              <span className="flex flex-col text-start leading-snug">
+                <span>
+                  {t.designedBy} <strong className="text-white">{t.designer}</strong>
+                </span>
                 <span
                   lang={texts.other.lang}
                   dir={texts.other.lang === "ar" ? "rtl" : "ltr"}
-                  className="ms-2 inline-block"
+                  className="block font-semibold text-white"
                 >
                   {texts.other.copy.designer}
                 </span>

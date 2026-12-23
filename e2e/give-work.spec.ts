@@ -78,8 +78,9 @@ test("from a student's page a teacher assigns a unit and recommends a skill", as
     // A skill: the whole department, as a recommendation.
     await box.locator("[data-give='skill']").click();
     await expect(teacher).toHaveURL(/give=skill&course=RW/);
-    // No library lessons exist, so that choice is not offered.
-    await expect(box.locator("[data-give='lesson']")).toHaveCount(0);
+    // The library choice is offered only when active library lessons exist (other tests may add some).
+    const library = Number(sql("select count(*) from lessons where status = 'active'"));
+    await expect(box.locator("[data-give='lesson']")).toHaveCount(library > 0 ? 1 : 0);
     await box.locator("[data-give-send]").click();
     await expect(teacher.locator("[data-title]", { hasText: "Recommended" }).last()).toBeVisible();
     await teacher.reload();

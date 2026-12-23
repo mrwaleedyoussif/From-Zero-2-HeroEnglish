@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { auditLabeler } from "@/features/audit-label";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/i18n-names";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ export async function OwnerAuditLogWidget() {
   const t = await getTranslations("Registry");
   const tw = await getTranslations("Widgets");
   const locale = await getLocale();
+  const label = await auditLabeler();
   const db = await createClient();
   const { data } = await db
     .from("audit_log")
@@ -24,10 +26,8 @@ export async function OwnerAuditLogWidget() {
         <ul className="flex flex-col gap-1 text-sm">
           {(data ?? []).map((r) => (
             <li key={r.id} className="flex justify-between gap-2">
-              <code dir="ltr" className="text-xs">
-                {r.target_table}.{r.action}
-              </code>
-              <span className="text-xs text-muted-foreground">
+              <span title={`${r.target_table}.${r.action}`}>{label(r.target_table, r.action)}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">
                 {formatDateTime(r.created_at, locale)}
               </span>
             </li>

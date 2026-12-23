@@ -71,6 +71,7 @@ const unit = {
 test("owner imports unit files from Drive; a unit teaches with hints and keeps the answer on the server", async ({
   page,
 }) => {
+  test.setTimeout(120_000); // import, a whole unit, an accessibility scan and the staff view
   const folder = join(DRIVE ?? "", "LinguaPath/01_Content/Units/RW/A1P");
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "unit_01.json"), JSON.stringify(unit));

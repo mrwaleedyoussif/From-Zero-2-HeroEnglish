@@ -67,8 +67,10 @@ export async function GateLayout({
           <>
             <QuickFind pages={await findablePages(actor, others)} />
             <NotificationBell actor={actor} />
-            <GateSwitcher current={shell.key} gates={others} />
           </>
+        }
+        switcher={
+          others.length >= 2 ? <GateSwitcher current={shell.key} gates={others} /> : undefined
         }
       />
       <FreePeriodBanner actor={actor} />

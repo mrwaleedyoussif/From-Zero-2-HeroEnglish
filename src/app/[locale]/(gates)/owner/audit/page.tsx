@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { auditLabeler } from "@/features/audit-label";
 import { requirePermission } from "@/lib/auth/guard";
 import { formatDateTime } from "@/lib/i18n-names";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export default async function AuditPage({
   setRequestLocale(locale);
   await requirePermission(locale, "audit:view", "page.owner.audit");
   const t = await getTranslations("Audit");
+  const label = await auditLabeler();
   const requested = (await searchParams).table;
   const table = tables.find((x) => x === requested);
   const db = await createClient();
@@ -98,8 +100,8 @@ export default async function AuditPage({
               <TableCell>
                 {r.actor_id ? (actorName.get(r.actor_id) ?? r.actor_id.slice(0, 8)) : t("system")}
               </TableCell>
-              <TableCell dir="ltr" className="text-start font-mono text-xs">
-                {r.target_table}.{r.action}
+              <TableCell title={`${r.target_table}.${r.action}`}>
+                {label(r.target_table, r.action)}
               </TableCell>
               <TableCell dir="ltr" className="text-start font-mono text-xs">
                 {summary(r)}

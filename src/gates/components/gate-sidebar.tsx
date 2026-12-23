@@ -92,7 +92,10 @@ export function GateSidebar({
         title={labels.expand}
         data-menu-button
         hidden={open}
-        className="side-tab dark fixed end-0 top-1/2 z-40 flex h-12 w-8 -translate-y-1/2 items-center justify-center rounded-s-2xl sm:w-12 print:hidden"
+        className={`side-tab dark fixed end-0 top-1/2 z-40 flex h-12 w-8 -translate-y-1/2 items-center justify-center rounded-s-2xl sm:w-12 print:hidden ${
+          // On a phone the bar's "More" opens the same menu: one button, not two.
+          taskbar ? "max-sm:hidden" : ""
+        }`}
       >
         <Menu aria-hidden className="size-6" />
         <span className="sr-only">{labels.expand}</span>
@@ -175,10 +178,15 @@ export function GateSidebar({
             data-bar-more
             className="side-bar-item flex min-h-14 max-w-24 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight"
           >
-            <span aria-hidden data-hue="slate" className="icon-tile size-8 rounded-lg">
+            <span aria-hidden data-hue="slate" className="icon-tile relative size-8 rounded-lg">
               <Menu className="size-[18px]" />
+              {waiting > 0 && (
+                <span className="absolute -end-2 -top-2 min-w-5 rounded-full bg-[#be123c] px-1 text-center text-[10px] leading-5 font-bold text-white sm:hidden">
+                  {waiting > 99 ? "99+" : waiting}
+                </span>
+              )}
             </span>
-            <span className="w-full truncate text-center">{labels.more}</span>
+            <span className="line-clamp-2 w-full text-center break-words">{labels.more}</span>
           </button>
         </nav>
       )}

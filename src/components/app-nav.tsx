@@ -26,7 +26,14 @@ async function updateApp() {
  * page), update (newest version of the app) and full screen. Useful where the browser's are hidden, as on
  * a phone's home-screen app.
  */
-export function AppNav({ home = "/" }: { home?: "/" | "/home" }) {
+export function AppNav({
+  home = "/",
+  compact = false,
+}: {
+  home?: "/" | "/home";
+  /** Signed-in pages: on a phone, "update" and "full screen" move into the account menu. */
+  compact?: boolean;
+}) {
   const t = useTranslations("Shell");
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
@@ -62,16 +69,35 @@ export function AppNav({ home = "/" }: { home?: "/" | "/home" }) {
           className={refreshing ? "animate-spin text-emerald-300" : "text-emerald-300"}
         />
       </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("navUpdate")}
-        title={t("navUpdate")}
-        onClick={() => void updateApp()}
-      >
-        <CloudDownload aria-hidden className="text-violet-300" />
-      </Button>
-      <FullScreenButton />
+      <span className={compact ? "hidden sm:contents" : "contents"}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("navUpdate")}
+          title={t("navUpdate")}
+          onClick={() => void updateApp()}
+        >
+          <CloudDownload aria-hidden className="text-violet-300" />
+        </Button>
+        <FullScreenButton />
+      </span>
     </nav>
+  );
+}
+
+/** The same "update" as a labelled button, for the account menu on a phone. */
+export function UpdateAppButton() {
+  const t = useTranslations("Shell");
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="w-full"
+      onClick={() => void updateApp()}
+    >
+      <CloudDownload aria-hidden className="text-violet-300" />
+      {t("navUpdate")}
+    </Button>
   );
 }

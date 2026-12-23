@@ -66,7 +66,9 @@ export function NavItem({
           </span>
         )}
       </span>
-      <span className={bar ? "w-full truncate text-center" : "flex-1 truncate"}>{item.label}</span>
+      <span className={bar ? "line-clamp-2 w-full text-center break-words" : "flex-1 truncate"}>
+        {item.label}
+      </span>
     </Link>
   );
 }

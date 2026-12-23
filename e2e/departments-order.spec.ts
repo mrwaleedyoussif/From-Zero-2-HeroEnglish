@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment, so the demo student sees that list; everything is put back afterwards.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 
@@ -32,9 +31,7 @@ async function signInStudent(page: Page) {
 
 test("the Owner opens a department; its units open one after another", async ({ browser }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const since = sql("select now()");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   for (const n of [1, 2])
     sql(`insert into course_units (id, strand, level, unit, title, content, hash)
          values ('RW-A1-U0${n}', 'RW', 'A1', ${n}, 'Order unit ${n}', '${unit(n)}'::jsonb, 'x${n}')
@@ -42,21 +39,21 @@ test("the Owner opens a department; its units open one after another", async ({ 
   sql(`insert into course_units (id, strand, level, unit, title, content, hash)
        values ('RW-B1-U01', 'RW', 'B1', 1, 'Far unit', '{}'::jsonb, 'far') on conflict (id) do nothing`);
   try {
-    // 1. The Owner closes Reading and Writing for Andalus, then opens it again.
+    // 1. The Owner closes Reading and Writing for everyone, then opens it again.
     const owner = await (await browser.newContext()).newPage();
     await signInByEmail(owner, "owner@demo.linguapath.test");
     await owner.goto("/en/owner/departments");
-    const sw = owner.locator("[data-switch='andalus-international:readingWriting']");
+    const sw = owner.locator("[data-switch='readingWriting']");
     await expect(sw).toHaveAttribute("data-state", "open");
     await sw.getByRole("radio", { name: "Soon" }).click();
     await expect(sw).toHaveAttribute("data-state", "soon");
     await sw.getByRole("radio", { name: "Open" }).click();
     await expect(sw).toHaveAttribute("data-state", "open");
-    // Hiding one takes it off the public list.
-    const phonics = owner.locator("[data-switch='andalus-international:phonics']");
+    // Hiding one takes it off the list.
+    const phonics = owner.locator("[data-switch='phonics']");
     await phonics.getByRole("radio", { name: "Hidden" }).click();
     await expect(phonics).toHaveAttribute("data-state", "hidden"); // saved before leaving
-    await owner.goto("/en/departments/andalus-international");
+    await owner.goto("/en/departments");
     await expect(owner.locator("[data-department='phonics']")).toHaveCount(0);
     await expect(owner.locator("[data-department='readingWriting']")).not.toHaveAttribute(
       "data-soon",
@@ -136,8 +133,7 @@ test("the Owner opens a department; its units open one after another", async ({ 
     sql(`delete from notifications where created_at >= '${since}'`);
     sql("delete from course_recommendations where strand = 'RW'");
     sql("delete from course_units where id = 'RW-B1-U01'");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
-    sql("delete from department_states where audience = 'andalus-international'");
+    sql("delete from department_states where audience = 'general'");
     sql("delete from course_units where id in ('RW-A1-U01', 'RW-A1-U02')");
   }
 });

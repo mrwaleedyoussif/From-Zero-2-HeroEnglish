@@ -53,21 +53,20 @@ for (const c of [
   test(`departments ${c.path}: every one is shown, all marked Soon`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await signInByEmail(page, "owner@demo.linguapath.test");
-    await page.goto(`${c.path}/departments/general`);
+    await page.goto(`${c.path}/departments`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(c.title);
     const cards = page.locator("[data-department]");
     await expect(cards).toHaveCount(11);
     // The unit departments (Phonics too), handwriting and STEP are open; the rest say Soon
-    // (IELTS, MAP, GAT and SAT).
-    await expect(page.locator("[data-department][data-soon]")).toHaveCount(4);
+    // (IELTS, GAT and SAT).
+    await expect(page.locator("[data-department][data-soon]")).toHaveCount(3);
     await expect(page.locator('[data-department="step"]')).toContainText(c.step);
     await expect(page.locator('[data-department="step"]')).not.toHaveAttribute("data-soon", /.*/);
     await expect(page.locator("[data-department] a, [data-department] button")).toHaveCount(0);
     await audit(page);
 
+    // The old address of a school's own list leads to the one list.
     await page.goto(`${c.path}/departments/andalus-international`);
-    await expect(page.locator("[data-department]")).toHaveCount(14);
-    await expect(page.locator('[data-department="ghars"]')).toContainText("غرس");
-    await audit(page);
+    await expect(page).toHaveURL(new RegExp(`${c.path}/departments$`));
   });
 }

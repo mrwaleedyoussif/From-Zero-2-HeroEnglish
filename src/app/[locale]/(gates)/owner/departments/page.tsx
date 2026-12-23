@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
-import { AUDIENCES, CATALOG } from "@/features/departments/catalog";
+import { CATALOG, defaultState, DIVISIONS } from "@/features/departments/catalog";
 import { OpenForStudents } from "@/features/departments/components/open-for-students";
 import { DepartmentSwitch } from "@/features/departments/components/department-switches";
 import { departmentIcon } from "@/features/departments/icons";
@@ -8,7 +8,7 @@ import { departmentStates } from "@/features/departments/states";
 import { requirePermission } from "@/lib/auth/guard";
 import "@/features/departments/components/department-grid.css";
 
-/** Owner: open, close or hide every department, separately for each kind of learner. */
+/** Owner: open, close or hide every department, for every learner at once. */
 export default async function OwnerDepartmentsPage({
   params,
   searchParams,
@@ -27,17 +27,17 @@ export default async function OwnerDepartmentsPage({
       <OpenForStudents query={typeof q === "string" ? q : undefined} />
       <p className="text-sm text-muted-foreground">{t("stateHelp")}</p>
       <div className="grid gap-6 xl:grid-cols-2">
-        {AUDIENCES.map((audience) => (
+        {DIVISIONS.map((division) => (
           <section
-            key={audience}
-            data-audience={audience}
+            key={division}
+            data-division={division}
             className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
           >
-            <h2 className="text-lg font-bold">{td(`audience.${audience}`)}</h2>
+            <h2 className="text-lg font-bold">{td(`division.${division}`)}</h2>
             <ul className="flex flex-col divide-y divide-border">
-              {CATALOG[audience].map((d) => {
+              {CATALOG.filter((d) => d.division === division).map((d) => {
                 const Icon = departmentIcon(d.key);
-                const state = chosen.get(audience)?.get(d.key) ?? (d.soon ? "soon" : "open");
+                const state = chosen.get(d.key) ?? defaultState(d);
                 return (
                   <li
                     key={d.key}
@@ -49,10 +49,8 @@ export default async function OwnerDepartmentsPage({
                     </span>
                     <span className="min-w-0 flex-1 font-medium">{td(`names.${d.key}`)}</span>
                     <DepartmentSwitch
-                      audience={audience}
                       department={d.key}
                       name={td(`names.${d.key}`)}
-                      audienceName={td(`audience.${audience}`)}
                       initial={state}
                     />
                   </li>

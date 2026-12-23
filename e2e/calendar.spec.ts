@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment so its student is offered the course units.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const content = JSON.stringify({
@@ -22,13 +21,11 @@ test("a unit recommended with a date shows on the student's and the teacher's ca
   browser,
 }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const since = sql("select now()");
   // The 20th of next month: a day that is never in the past and never today.
   const due = sql(
     "select to_char(date_trunc('month', now()) + interval '1 month 19 days', 'YYYY-MM-DD')",
   );
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   sql(`insert into course_units (id, strand, level, unit, title, content, hash)
        values ('RW-A1-U07', 'RW', 'A1', 7, 'Calendar unit', '${content}'::jsonb, 'cal')`);
   try {
@@ -79,6 +76,5 @@ test("a unit recommended with a date shows on the student's and the teacher's ca
   } finally {
     sql(`delete from notifications where created_at >= '${since}'`);
     sql("delete from course_units where id = 'RW-A1-U07'");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
 });

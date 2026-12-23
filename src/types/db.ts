@@ -2587,6 +2587,9 @@ isOneToOne: false
 "assign_class":
 { Args: { "p_class": string,"p_role": string,"p_user": string }; Returns: undefined
                            },
+"place_learners":
+{ Args: { "p_class"?: string,"p_students": string[] }; Returns: number
+                           },
 "assign_learner_teacher":
 { Args: { "p_learner": string,"p_teacher": string }; Returns: string
                            },

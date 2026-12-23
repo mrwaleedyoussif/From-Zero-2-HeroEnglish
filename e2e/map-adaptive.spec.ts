@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment so its student is offered the MAP Test department.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const keyOf = (id: string) =>
@@ -15,11 +14,9 @@ test("the adaptive MAP test gets harder after a right answer and easier after a 
   browser,
 }) => {
   test.setTimeout(300_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const since = sql("select now()");
   const had = sql("select count(*) from mock_exams where id like 'MAP-%'") !== "0";
   const omar = sql("select id from profiles where username = 'omar.s'");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   try {
     if (!had) {
       const owner = await (await browser.newContext()).newPage();
@@ -93,7 +90,6 @@ test("the adaptive MAP test gets harder after a right answer and easier after a 
   } finally {
     sql(`delete from map_adaptive_attempts where student_id = '${omar}'`);
     sql(`delete from notifications where created_at >= '${since}'`);
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
     if (!had) {
       sql("delete from mock_exams where id like 'MAP-%'");
       sql("delete from course_units where strand in ('MR', 'ML')");

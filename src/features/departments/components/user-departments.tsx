@@ -9,7 +9,7 @@ import { allDepartments, userStates } from "../states";
 const field = "min-h-11 rounded-xl border border-input bg-background px-3 text-sm";
 
 /**
- * Owner, on any person's page: every department with lessons, each one as their list says
+ * Owner, on any person's page: every department, each one as the list says
  * (the usual case) or open, closed ("Soon") or hidden for this person alone. The page that
  * renders this has already checked the Owner's right.
  */
@@ -17,7 +17,7 @@ export async function UserDepartments({ userId }: { userId: string }) {
   const t = await getTranslations("UserDepartments");
   const td = await getTranslations("Departments");
   const mine = await userStates(userId);
-  const departments = allDepartments().filter((d) => departmentHref(d));
+  const departments = allDepartments();
   return (
     <section
       className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
@@ -56,7 +56,8 @@ export async function UserDepartments({ userId }: { userId: string }) {
                   className={field}
                 >
                   <option value="">{t("asList")}</option>
-                  {DEPARTMENT_STATES.map((s) => (
+                  {/* A department with no lessons yet can be announced or hidden, not opened. */}
+                  {DEPARTMENT_STATES.filter((s) => s !== "open" || departmentHref(d)).map((s) => (
                     <option key={s} value={s}>
                       {t(`states.${s}`)}
                     </option>

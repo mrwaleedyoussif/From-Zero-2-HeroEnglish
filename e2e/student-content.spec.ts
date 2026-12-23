@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment, so the demo student has a department list; everything is put back afterwards.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 
@@ -34,9 +33,7 @@ test("a teacher chooses what one student is shown; the student sees only that", 
   browser,
 }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const omar = sql("select id from profiles where username = 'omar.s'");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   for (const n of [1, 2])
     sql(`insert into course_units (id, strand, level, unit, title, content, hash)
          values ('RW-A1-U0${n}', 'RW', 'A1', ${n}, 'Shown unit ${n}', '${unit(n)}'::jsonb, 's${n}')
@@ -98,7 +95,6 @@ test("a teacher chooses what one student is shown; the student sees only that", 
     await expect(page.locator("[data-unit='RW-A1-U02']")).toBeVisible();
   } finally {
     sql(`delete from student_content where student_id = '${omar}'`);
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
     sql("delete from course_units where id in ('RW-A1-U01', 'RW-A1-U02')");
   }
 });

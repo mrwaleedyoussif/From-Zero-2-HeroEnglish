@@ -13,17 +13,16 @@ import { allDepartments } from "./states";
 const key = z.string().regex(/^[A-Za-z]{2,40}$/);
 type Choices = Map<string, DepartmentState>;
 
-/** Only the Owner (visibility:manage), and only departments that have lessons behind them. */
-async function owner(keys: readonly string[]) {
+/** Only the Owner (visibility:manage), and only departments with lessons can be opened. */
+async function owner(choices: readonly (readonly [string, DepartmentState | "normal"])[]) {
   const actor = await getActor();
   if (!actor) throw new ActionError("signedOut");
   await assertCanWrite(actor, "visibility:manage", platformTarget);
-  const real = new Set(
-    allDepartments()
-      .filter((d) => departmentHref(d))
-      .map((d) => d.key),
-  );
-  if (keys.some((k) => !real.has(k))) throw new ActionError("invalid");
+  const all = new Map(allDepartments().map((d) => [d.key, d]));
+  for (const [k, state] of choices) {
+    const d = all.get(k);
+    if (!d || (state === "open" && !departmentHref(d))) throw new ActionError("invalid");
+  }
   return createClient();
 }
 
@@ -53,7 +52,7 @@ export async function saveUserDepartments(_p: unknown, form: FormData): Promise<
       if (!name.startsWith("state:") || !value) continue;
       mine.set(key.parse(name.slice(6)), z.enum(DEPARTMENT_STATES).parse(value));
     }
-    await save(await owner([...mine.keys()]), user, mine);
+    await save(await owner([...mine]), user, mine);
     revalidatePath("/", "layout");
     return undefined;
   }).then(done);
@@ -78,7 +77,7 @@ export async function setForUsers(_p: unknown, form: FormData): Promise<ActionRe
     });
     if (!parsed.success) throw new ActionError("openNothing");
     const i = parsed.data;
-    const db = await owner(i.departments);
+    const db = await owner(i.departments.map((d) => [d, i.mode]));
     const { data: rows, error } = await db
       .from("student_departments")
       .select("student_id, department, state")

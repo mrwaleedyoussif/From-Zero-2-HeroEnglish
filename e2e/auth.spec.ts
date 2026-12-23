@@ -161,7 +161,7 @@ test("old sign-in addresses lead to the one sign-in page", async ({ page }) => {
 
 test("someone not signed in can open the sign-in page only", async ({ page }) => {
   for (const path of [
-    "/departments/general",
+    "/departments",
     "/placement",
     "/placement/test",
     "/home",

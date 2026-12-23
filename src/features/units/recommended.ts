@@ -87,9 +87,7 @@ export async function courseLabel(
   locale: string,
 ) {
   const td = await getTranslations({ locale, namespace: "Departments" });
-  const department = Object.values(CATALOG)
-    .flat()
-    .find((d) => d.strand === strand);
+  const department = CATALOG.find((d) => d.strand === strand);
   let name = strand;
   if (STEP_BOOKLETS.includes(strand)) {
     const ts = await getTranslations({ locale, namespace: "Step" });

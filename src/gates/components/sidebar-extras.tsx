@@ -1,7 +1,7 @@
 import { studentOverview } from "@/features/placement/queries";
 import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { audienceFor, departmentHref } from "@/features/departments/catalog";
+import { departmentHref } from "@/features/departments/catalog";
 import { departmentsForLearner, departmentsForStaff } from "@/features/departments/states";
 import { departmentIcon } from "@/features/departments/icons";
 import { Link } from "@/i18n/navigation";
@@ -48,16 +48,9 @@ async function Continue({ actor }: { actor: Actor }) {
 /** The person's departments, each in its colour; "Soon" until it opens. */
 async function Departments({ actor }: { actor: Actor }) {
   const staff = await canSomewhere(actor, "content:view");
-  const schoolId = actor.effective.school_id;
-  const db = await createClient();
-  const { data: school } =
-    staff || !schoolId
-      ? { data: null }
-      : await db.from("schools").select("code, name_en").eq("id", schoolId).maybeSingle();
-  const audience = school && audienceFor(school);
   const list = staff
     ? await departmentsForStaff(actor.effective.id)
-    : await departmentsForLearner(audience ?? null, actor.effective.id);
+    : await departmentsForLearner(actor.effective.id);
   if (list.length === 0) return null;
   const locale = (await getLocale()) === "ar" ? "ar" : "en";
   const t = await getTranslations({ locale, namespace: "Departments" });

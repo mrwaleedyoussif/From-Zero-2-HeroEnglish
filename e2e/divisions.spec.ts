@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment, so the demo student sees that list; everything is put back afterwards.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const UNITS = [
@@ -32,13 +31,11 @@ const shown = async (page: Page) => {
   return out;
 };
 
-test("the student's page: Exam Preparation and General English at the group's levels", async ({
+test("the student's page: General English and Exam Preparation at the group's levels", async ({
   browser,
 }) => {
   test.setTimeout(150_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const omar = sql("select id from profiles where username = 'omar.s'");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   for (const [id, level] of UNITS)
     sql(`insert into course_units (id, strand, level, unit, title, content, hash)
          values ('${id}', 'RW', '${level}', 71, 'Group ${level}', '{}'::jsonb, '${id}')
@@ -46,7 +43,8 @@ test("the student's page: Exam Preparation and General English at the group's le
   try {
     const page = await (await browser.newContext()).newPage();
     await signInStudent(page);
-    // Two divisions, then the school's own departments.
+    // Two divisions, the same for every learner.
+    await expect(page.locator("[data-division-section]")).toHaveCount(2);
     const exam = page.locator("[data-division-section='exam']");
     await expect(exam).toContainText("Exam Preparation");
     await expect(exam.locator("[data-department]")).toHaveCount(5);
@@ -57,7 +55,8 @@ test("the student's page: Exam Preparation and General English at the group's le
     const general = page.locator("[data-division-section='general']");
     await expect(general).toContainText("General English");
     await expect(general.locator("[data-department='readingWriting']")).toBeVisible();
-    await expect(page.locator("[data-division-section='school']")).toContainText("Ghars");
+    // No lessons yet: not shown until the Owner chooses.
+    await expect(page.locator("[data-department='ghars']")).toHaveCount(0);
     // Omar is in grade 4: a young learner, up to B1.
     const young = ["RW-A1-U71", "RW-A2P-U71", "RW-B1-U71"];
     await expect(general).toHaveAttribute("data-group", "Y");
@@ -98,6 +97,5 @@ test("the student's page: Exam Preparation and General English at the group's le
   } finally {
     sql(`delete from learner_groups where user_id = '${omar}'`);
     sql(`delete from course_units where id like 'RW-%-U71'`);
-    sql(`update schools set name_en = '${name.replace(/'/g, "''")}' where code = 'RIY01'`);
   }
 });

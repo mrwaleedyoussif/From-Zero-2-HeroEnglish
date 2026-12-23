@@ -4,39 +4,29 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { type ContentLimit, limitFrom, showsDepartment } from "./content-limit";
 import {
   applyStates,
-  AUDIENCES,
-  type Audience,
   CATALOG,
   type Department,
   departmentHref,
   type DepartmentState,
-  isAudience,
+  LIST,
 } from "./catalog";
 
 /**
- * The Owner's choices for every audience, read once per request. The table is not secret (the
- * public departments page shows the result), so it is read with the server's own client.
+ * The Owner's choices for everyone, read once per request. The table is not secret (every
+ * learner sees the result), so it is read with the server's own client.
  */
-export const departmentStates = cache(
-  async (): Promise<Map<Audience, Map<string, DepartmentState>>> => {
-    const { data } = await createAdminClient()
-      .from("department_states")
-      .select("audience, department, state")
-      .limit(1000);
-    const out = new Map<Audience, Map<string, DepartmentState>>();
-    for (const row of data ?? []) {
-      if (!isAudience(row.audience)) continue;
-      const list = out.get(row.audience) ?? new Map<string, DepartmentState>();
-      list.set(row.department, row.state as DepartmentState);
-      out.set(row.audience, list);
-    }
-    return out;
-  },
-);
+export const departmentStates = cache(async (): Promise<Map<string, DepartmentState>> => {
+  const { data } = await createAdminClient()
+    .from("department_states")
+    .select("department, state")
+    .eq("audience", LIST)
+    .limit(1000);
+  return new Map((data ?? []).map((d) => [d.department, d.state as DepartmentState]));
+});
 
-/** The departments an audience sees, in order: open ones, "soon" ones; hidden ones left out. */
-export async function departmentsFor(audience: Audience): Promise<Department[]> {
-  return applyStates(audience, (await departmentStates()).get(audience) ?? new Map());
+/** The departments learners see, in order: open ones, "soon" ones; hidden ones left out. */
+export async function listedDepartments(): Promise<Department[]> {
+  return applyStates(await departmentStates());
 }
 
 /**
@@ -63,20 +53,14 @@ export const userStates = cache(async (userId: string): Promise<Map<string, Depa
 function withMine(list: Department[], mine: Map<string, DepartmentState>): Department[] {
   if (mine.size === 0) return list;
   const all = allDepartments();
-  const extra = all.filter(
-    (d) =>
-      // "Soon" is shown too, as its name says, even where their list has no such department.
-      (mine.get(d.key) === "open" || mine.get(d.key) === "soon") &&
-      departmentHref(d) &&
-      !list.some((l) => l.key === d.key),
-  );
-  return [...list, ...extra].flatMap((d) => {
-    const state = mine.get(d.key);
-    const full = all.find((x) => x.key === d.key);
+  // In the catalogue's order, whether the list has the department or only this person does.
+  return all.flatMap((full) => {
+    const state = mine.get(full.key);
+    const listed = list.find((l) => l.key === full.key);
     if (state === "hidden") return [];
-    if (state === "soon") return [{ ...d, soon: true }];
-    if (state === "open" && full && departmentHref(full)) return [{ ...full, soon: false }];
-    return [d];
+    if (state === "soon") return [{ ...full, soon: true }];
+    if (state === "open" && departmentHref(full)) return [{ ...full, soon: false }];
+    return listed ? [listed] : [];
   });
 }
 
@@ -99,17 +83,12 @@ export const contentLimit = cache(async (studentId: string): Promise<ContentLimi
 });
 
 /**
- * One learner's departments: their audience's list, less what has been kept from them, with
+ * One learner's departments: the list everyone has, less what has been kept from them, with
  * the Owner's choices for them alone (opened, closed or hidden).
  */
-export async function departmentsForLearner(
-  audience: Audience | null,
-  studentId: string,
-): Promise<Department[]> {
+export async function departmentsForLearner(studentId: string): Promise<Department[]> {
   const [limit, mine] = await Promise.all([contentLimit(studentId), userStates(studentId)]);
-  const list = audience
-    ? (await departmentsFor(audience)).filter((d) => showsDepartment(limit, d.key))
-    : [];
+  const list = (await listedDepartments()).filter((d) => showsDepartment(limit, d.key));
   return withMine(list, mine);
 }
 
@@ -119,12 +98,8 @@ export async function departmentsForStaff(userId: string): Promise<Department[]>
 }
 
 /**
- * Every department of every list, for staff who may see content: each one that has lessons
- * behind it can be opened, whatever learners are shown.
+ * Every department, for staff who may see content: each one that has lessons behind it can be
+ * opened, whatever learners are shown.
  */
-export function allDepartments(): Department[] {
-  const seen = new Map<string, Department>();
-  for (const d of AUDIENCES.flatMap((a) => CATALOG[a]))
-    if (!seen.has(d.key) || departmentHref(d)) seen.set(d.key, { ...d, soon: !departmentHref(d) });
-  return [...seen.values()];
-}
+export const allDepartments = (): Department[] =>
+  CATALOG.map((d) => ({ ...d, hidden: undefined, soon: !departmentHref(d) }));

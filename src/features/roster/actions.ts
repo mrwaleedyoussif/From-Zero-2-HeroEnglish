@@ -6,7 +6,6 @@ import { ActionError, type ActionResult, check, runAction } from "@/lib/action-r
 import { assertCanWrite, can } from "@/lib/auth/can";
 import { classTarget } from "@/lib/auth/scope";
 import { getActor } from "@/lib/auth/session";
-import { GENERAL_CODE } from "@/features/learners/general";
 import { createClient } from "@/lib/supabase/server";
 import { closeAccount } from "./disable";
 
@@ -67,7 +66,7 @@ export async function removeClass(_p: unknown, form: FormData): Promise<ActionRe
   });
 }
 
-/** Owner: remove a general learner. Their account is closed; their record is kept. */
+/** Owner: remove a learner. Their account is closed; their record is kept. */
 export async function removeLearner(_p: unknown, form: FormData): Promise<ActionResult> {
   return runAction(async () => {
     const { user_id } = z.object({ user_id: z.guid() }).parse(Object.fromEntries(form.entries()));
@@ -75,12 +74,8 @@ export async function removeLearner(_p: unknown, form: FormData): Promise<Action
     if (user_id === a.real.id) throw new ActionError("notYourself");
     await assertCanWrite(a, "users:disable", { userId: user_id });
     const db = await createClient();
-    const { data: p } = await db
-      .from("profiles")
-      .select("kind, schools(code)")
-      .eq("id", user_id)
-      .maybeSingle();
-    if (p?.kind !== "student" || p.schools?.code !== GENERAL_CODE) throw new ActionError("invalid");
+    const { data: p } = await db.from("profiles").select("kind").eq("id", user_id).maybeSingle();
+    if (p?.kind !== "student") throw new ActionError("invalid");
     await db.from("enrolments").update({ status: "left" }).eq("student_id", user_id);
     await closeAccount(user_id);
     done();

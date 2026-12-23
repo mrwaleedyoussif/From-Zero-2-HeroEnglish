@@ -103,8 +103,9 @@ test("without a code a learner waits until the Owner approves", async ({ page, b
   const mine = owner.locator(`[data-learner="${email}"]`);
   await expect(mine).toContainText("Seen by you only");
   await mine.getByRole("checkbox").check();
-  await owner.locator("select[name='teacher']").selectOption({ index: 1 });
-  await owner.locator("[data-assign-teacher]").click();
+  const oneTeacher = owner.locator("select[name='to'] option[value^='teacher:']").first();
+  await owner.locator("select[name='to']").selectOption(await oneTeacher.getAttribute("value"));
+  await owner.locator("[data-place]").click();
   await expect(mine.locator("[data-teachers='1']")).toContainText("Teacher:");
   await owner.locator("[data-unassign]").first().click();
   await expect(mine).toContainText("Seen by you only");

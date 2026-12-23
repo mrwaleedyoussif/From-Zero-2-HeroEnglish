@@ -26,7 +26,6 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
   browser,
 }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const omar = sql("select id from profiles where username = 'omar.s'");
   sql(`insert into course_units (id, strand, level, unit, title, content, hash)
        values ('RW-A1-U09', 'RW', 'A1', 9, 'Findable unit', '${content}'::jsonb, 'find')`);
@@ -78,11 +77,9 @@ test("quick find jumps to a page, a student or a unit, within each person's righ
     await expect(page.locator("[data-find-empty]")).toBeVisible();
 
     // Once the course is open to the school, the unit is found.
-    sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
     await page.locator("[data-find-input]").fill("findable u");
     await expect(page.locator("[data-find-hit='/student/units/RW/RW-A1-U09']")).toBeVisible();
   } finally {
     sql("delete from course_units where id = 'RW-A1-U09'");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
 });

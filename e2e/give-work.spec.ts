@@ -2,8 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { signInByEmail } from "./helpers";
 
-// Needs the seeded local Supabase. The demo school is renamed to an Andalus International one
-// for a moment so its student is offered the course units.
+// Needs the seeded local Supabase.
 const DB = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
 const sql = (q: string) => execFileSync("psql", [DB, "-qtAc", q]).toString().trim();
 const content = JSON.stringify({
@@ -20,11 +19,9 @@ test("from a student's page a teacher assigns a unit and recommends a skill", as
   browser,
 }) => {
   test.setTimeout(120_000);
-  const name = sql("select name_en from schools where code = 'RIY01'");
   const since = sql("select now()");
   const omar = sql("select id from profiles where username = 'omar.s'");
   const due = sql("select to_char(now() + interval '1 day', 'YYYY-MM-DD')");
-  sql("update schools set name_en = 'Andalus International School Riyadh' where code = 'RIY01'");
   sql(`insert into course_units (id, strand, level, unit, title, content, hash)
        values ('RW-A1-U08', 'RW', 'A1', 8, 'Given unit', '${content}'::jsonb, 'give')`);
   // Two lessons of one unit, as the Pathway books come.
@@ -101,6 +98,5 @@ test("from a student's page a teacher assigns a unit and recommends a skill", as
     sql(`delete from notifications where created_at >= '${since}'`);
     sql("delete from course_recommendations where strand = 'RW'");
     sql("delete from course_units where id like 'RW-A1-U0%' and hash = 'give'");
-    sql(`update schools set name_en = '${name.replaceAll("'", "''")}' where code = 'RIY01'`);
   }
 });

@@ -4,7 +4,7 @@ const NO_PAGE = [
   /^\/student\/map\/(tests|adaptive)$/,
   /^\/owner\/classes(\/[^/]+)?$/,
   /^\/placement\/result$/,
-  /^\/(departments|reports)$/,
+  /^\/reports$/,
 ];
 
 /** The page one level above this address; undefined at the top. */
